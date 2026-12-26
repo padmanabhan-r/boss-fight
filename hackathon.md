@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-26T05:41:08Z
+- **Last updated:** 2026-12-26T08:36:38Z
 
 ## Partner evidence
 
@@ -101,3 +101,13 @@ The character page has a footer with the five partners the game is made with, ea
 ### 2026-12-26 - bf3fc0e
 A boss's name and title now land in front of its entrance film, as it roars. They were being drawn behind the film
 (`index.html`).
+
+### 2026-12-26 - fa33a59
+AUNT-O-MATIC 3000 joins as the sixth ready boss. She was made on the live site from one line, "my old aunt, armed with a
+cooking ladle, keeps nagging me to meet the relatives": all 30 pieces in 74 seconds (`convex/make.ts`, `README.md`).
+
+### 2026-12-26 - 236ac2a
+If the money runs out while a character is being made, its player is told and gets their turn back. Refused characters no
+longer use up the day's five, a late piece can't restart one that was given up, and a spoken line is cut at twelve seconds.
+FIVE O'CLOCK and AUNT-O-MATIC 3000 now stand on the opening screen. Type check, tests and a build run on every push
+(`convex/bosses.ts`, `convex/purse.ts`, `convex/speak.ts`, `test/purse.test.ts`, `public/title/`, `.github/workflows/ci.yml`).
