@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.jpg" width="100%" alt="Boss Fight. Whatever drives you mad, go and fight it. A furious desk calendar with a tie, brass fists and jagged teeth roars on a bedside table. Beside it, a phone shows the same calendar in the middle of a fight." />
+<img src="assets/banner.jpg" width="100%" alt="Boss Fight. Whatever drives you mad, go and fight it. In a browser window, a furious desk calendar with a tie and jagged teeth roars at a tiny hero in striped pyjamas, and three glowing red shockwaves race across the table." />
 
 # Boss Fight
 
