@@ -4,6 +4,13 @@
 
 # Boss Fight
 
+**Love boss fights? Ever wanted to fight something that drives you mad, or any character?**
+
+Describe it, and this browser game brings it to life instantly.<br />
+Hedra gives it moves and a voice. Convex runs the show.
+
+Now you can finally fight that boss who books meetings at 5 on a Friday.
+
 [![Build Break: week 2 entry](assets/badges/build-break-week-2.svg)](https://buildbreak.sh/)
 
 [![Play it now](https://img.shields.io/badge/Play_it_now-e2442b?style=for-the-badge&logo=googlechrome&logoColor=white)](https://affable-wombat-185.convex.site)
