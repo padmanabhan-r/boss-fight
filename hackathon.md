@@ -13,7 +13,7 @@
 - **Auth:** WorkOS AuthKit, through Convex's WorkOS integration (a checked email, or Google, Microsoft, GitHub or Apple)
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-26T04:11:12Z
+- **Last updated:** 2026-12-26T05:25:19Z
 
 ## Partner evidence
 
@@ -87,3 +87,10 @@ When you lose, the last line says what hit you (`src/main.ts`).
 
 ### 2026-12-26 - b212a3d
 On the opening screen the name lands first, then who it is made with (`src/title.ts`, `src/style.css`).
+
+### 2026-12-26 - d114140
+Players log in with WorkOS, so a character belongs to a checked email. How to play has its own page before the practice,
+and the practice ends with a clear start to the real fight. The boss stands in full colour from the first move, and at
+higher levels its anger glows round its edge. While a character is being made it stands in the room, with its flat backdrop
+cut away in the browser. New characters are closed for now, and the ready bosses are free to fight (`convex/users.ts`,
+`src/home.tsx`, `src/cut.tsx`, `src/main.ts`, `src/film.ts`).
