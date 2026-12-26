@@ -99,7 +99,7 @@ function feel(e: Ev) {
     case 'lost': slow = 0.35; stopMusic(1); film.play('ring'); setTimeout(() => { say('every'); play('roar', 0.4) }, 500); setTimeout(() => finish(false), 800); show(); break
   }
 }
-const up = (s: string) => s[0].toUpperCase() + s.slice(1), GOT = { slam: 'Its slam', roar: 'Its roar', throws: up(card.throws ?? 'a flying number'), falls: up(card.falls ?? 'a falling cog'), swings: up(card.swings ?? 'the minute hand') }
+const up = (s: string) => s[0].toUpperCase() + s.slice(1).split(',')[0], GOT = { slam: 'Its slam', roar: 'Its roar', throws: up(card.throws ?? 'a flying number'), falls: up(card.falls ?? 'a falling cog'), swings: up(card.swings ?? 'the minute hand') }
 function finish(won: boolean) {
   if (!ours) void server.mutation(api.bosses.fought, { slug, won }).catch(() => {})
   if (mode !== 'fight') return; mode = 'end'; losses = won ? 0 : losses + 1; beat = won; $('hud').hidden = $('pad').hidden = true; $('end').hidden = false; const n = f.g.taken, s = Math.round(f.g.t)
