@@ -48,6 +48,8 @@ function needs(name: string) {
 
 /** How long a piece may stay silent before it is started again. */
 const SILENT = 8 * 60_000
+/** Writing tries itself again a few times, so it is given longer. */
+const WRITING = 20 * 60_000
 
 const partsOf = (ctx: QueryCtx, boss: Id<'bosses'>) =>
   ctx.db
@@ -124,6 +126,7 @@ export const make = mutation({
       beaten: 0,
     })
     await ctx.scheduler.runAfter(0, internal.make.write, { boss, words, tries: 0 })
+    await ctx.scheduler.runAfter(WRITING, internal.bosses.stuck, { boss }) // in case the writing goes silent
     return slug
   },
 })
@@ -348,6 +351,8 @@ export const stuck = internalMutation({
   returns: v.null(),
   handler: async (ctx, { boss }) => {
     const b = await ctx.db.get('bosses', boss)
+    if (b?.status === 'writing' && Date.now() - b._creationTime >= WRITING)
+      await ctx.db.patch('bosses', boss, { status: 'failed', note: SLOW })
     if (b?.status !== 'making') return null
     let any = false
     for (const p of await partsOf(ctx, boss))
