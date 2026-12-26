@@ -40,7 +40,8 @@ export function opening() {
     void Promise.all([ready, Promise.race([wake(), new Promise(r => setTimeout(r, 900))])]).then(() => {
       setTimeout(() => land('a', 0.5), 80); setTimeout(() => land('b', 0.98), 560)
       setTimeout(() => { play('begin'); tune(0.35); shake(18); el.classList.add('roar') }, 1080)
-      setTimeout(() => el.classList.add('go'), 2250); setTimeout(() => { document.documentElement.classList.remove('held'); bits?.stop(); el.remove() }, calm ? 2300 : 2750)
+      setTimeout(() => el.classList.add('made'), 1350) // who it is made with, once the name has landed
+      setTimeout(() => el.classList.add('go'), 3150); setTimeout(() => { document.documentElement.classList.remove('held'); bits?.stop(); el.remove() }, calm ? 3200 : 3650)
     })
   }
 }
