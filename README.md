@@ -1,0 +1,312 @@
+<div align="center">
+
+<img src="assets/banner.jpg" width="100%" alt="Boss Fight. Whatever drives you mad, go and fight it. A furious desk calendar with a tie, brass fists and jagged teeth roars on a bedside table. Beside it, a phone shows the same calendar in the middle of a fight." />
+
+# Boss Fight
+
+[![Build Break: week 2 entry](assets/badges/build-break-week-2.svg)](https://buildbreak.sh/)
+
+[![Play it now](https://img.shields.io/badge/Play_it_now-e2442b?style=for-the-badge&logo=googlechrome&logoColor=white)](https://affable-wombat-185.convex.site)
+[![Fight FIVE O'CLOCK, no login](https://img.shields.io/badge/Fight_FIVE_O'CLOCK-no_login-c26a00?style=for-the-badge&logo=threedotjs&logoColor=white)](https://affable-wombat-185.convex.site/?boss=five-oclock)
+[![Set up and run](https://img.shields.io/badge/Set_up_and_run-24506e?style=for-the-badge&logo=gitbook&logoColor=white)](SETUP.md)
+[![Build log](https://img.shields.io/badge/Build_log-3a3a52?style=for-the-badge&logo=readdotcv&logoColor=white)](hackathon.md)
+
+[![Build Break](https://img.shields.io/badge/Build_Break-week_2-e2442b?style=flat-square&labelColor=0a0a10)](https://buildbreak.sh/)
+[![Status](https://img.shields.io/badge/status-live-2e7d32?style=flat-square&labelColor=0a0a10)](#real-runs)
+[![Live](https://img.shields.io/badge/live-affable--wombat--185.convex.site-c26a00?style=flat-square&labelColor=0a0a10)](https://affable-wombat-185.convex.site)
+[![License](https://img.shields.io/badge/license-MIT-3a3a52?style=flat-square&labelColor=0a0a10)](LICENSE)
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="180">
+      <img src="assets/logos/hedra.svg" width="56" height="56" alt="Hedra" /><br />
+      <b>Hedra</b><br />
+      <sub>The monster maker. Writes, draws, films and voices each new character.</sub>
+    </td>
+    <td align="center" valign="top" width="180">
+      <img src="assets/logos/convex.svg" width="56" height="56" alt="Convex" /><br />
+      <b>Convex</b><br />
+      <sub>The workshop. Runs every job, keeps every file, login and limit, and hosts the game.</sub>
+    </td>
+    <td align="center" valign="top" width="180">
+      <img src="assets/logos/assemblyai.png" width="56" height="56" alt="AssemblyAI" /><br />
+      <b>AssemblyAI</b><br />
+      <sub>The ears. Say who you want to fight, and it is written down for you.</sub>
+    </td>
+    <td align="center" valign="top" width="180">
+      <img src="assets/logos/sentry.svg" width="56" height="56" alt="Sentry" /><br />
+      <b>Sentry</b><br />
+      <sub>The night watch. Reports what breaks, in the page or in the workshop.</sub>
+    </td>
+  </tr>
+</table>
+
+![three.js](https://img.shields.io/badge/three.js-0.188-0a0a10?style=flat-square&logo=threedotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-0a0a10?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-0a0a10?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-0a0a10?style=flat-square&logo=vite&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-5-0a0a10?style=flat-square&logo=vitest&logoColor=white)
+
+</div>
+
+It's Friday. It's nearly five. A calendar invite arrives.
+
+You can't say what you'd like to say. So you type it into Boss Fight instead: *my boss books meetings at 5 on a Friday.*
+
+A little desk calendar is sitting on a bedside table. Its eyes open. It grows arms, brass fists and a great many teeth.
+Its name is FIVE O'CLOCK, and it is throwing meeting invitations at you.
+
+You are the size of a thumb. You have a lit match and five hearts. Jump the shockwaves. Dodge the falling staplers. Hit it
+with everything you've got, and when it finally bursts into paper, the screen says **"Meeting Declined. Forever."**
+
+It doesn't have to be a complaint. A potato with chicken legs. A sponge with a clown nose. If you can describe it, you
+can fight it.
+
+<img src="assets/screens/wakes.jpg" width="100%" alt="Four moments from FIVE O'CLOCK's entrance: an ordinary desk calendar wearing a tie; two eyes open on its cover; it stands up with arms and a scowl; it roars, fists up, paper flying." />
+
+Built for **Build Break**, week 2. **For the judges:** open
+[FIVE O'CLOCK's fight](https://affable-wombat-185.convex.site/?boss=five-oclock) and press **Fight it**. It needs no
+login and works on a phone. The [build log](hackathon.md) names the files that prove each partner.
+
+## Try it in ten seconds
+
+1. Open **https://affable-wombat-185.convex.site/?boss=five-oclock**. On a laptop the fight was ready 8.5 seconds after
+   opening.
+2. Press **Fight it**. A short practice teaches you the moves, or you can skip it.
+
+| | Move | Jump | Dodge | Big shot |
+|---|---|---|---|---|
+| **Laptop** | Arrow keys or WASD | Space | Q or Shift | E, or click |
+| **Phone** | Drag on the left | Jump | Dodge | Big shot |
+
+You shoot by yourself. Get past three attacks and your big shot is loaded.
+
+## How it works
+
+1. **Say who you want to fight.** Type it, or tap **Say it instead** and speak. It can be a character you dreamed up or
+   something that drives you mad. Only made-up characters are allowed: no photos, no real names, nobody famous.
+
+<table>
+  <tr>
+    <th width="50%">The front page</th>
+    <th width="50%">One last look before it's made</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/screens/home.jpg" width="100%" alt="The front page: Who do you want to fight? Made-up characters only. In the box: A teapot who gossips about everyone, with boxing gloves and a tiny crown. A Bring it to life button and a Say it instead link." /></td>
+    <td valign="top"><img src="assets/screens/confirm.jpg" width="100%" alt="The question before a character is made: Is this what you want? A teapot who gossips about everyone, with boxing gloves and a tiny crown. You can only do this once. Buttons: Yes, bring it to life, and Let me change it." /></td>
+  </tr>
+</table>
+
+2. **It comes to life.** Hedra writes its name, its temper and its insults. Then it draws the puppet, films it moving and
+   gives it a voice, many jobs side by side. You can watch the count go up, or fight another boss while you wait.
+
+3. **It wakes up.** Every boss starts as something harmless. Then it doesn't.
+
+<table>
+  <tr>
+    <th width="50%">Before</th>
+    <th width="50%">After</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/screens/start.jpg" width="100%" alt="A quiet bedside table at night with a small desk calendar on it. The words: Can you beat it? My boss books meetings at 5 on a Friday. A Fight it button." /></td>
+    <td valign="top"><img src="assets/screens/awake.jpg" width="100%" alt="The calendar is now a monster with jagged teeth, brass fists and a loosened tie, roaring at the camera while scraps of paper fly." /></td>
+  </tr>
+</table>
+
+4. **You fight it.** What it throws, drops and swings belongs to it. FIVE O'CLOCK throws invitations, drops staplers and
+   sweeps the table with a strip of linked calendar pages. Its temper decides how it fights: heavy, quick, wild or sly.
+
+<table>
+  <tr>
+    <th width="50%">It throws invitations</th>
+    <th width="50%">It sweeps the table</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/screens/throw.jpg" width="100%" alt="In the fight, the calendar monster flings a fan of paper invitations at a tiny hero in striped pyjamas and a nightcap, holding a lit match." /></td>
+    <td valign="top"><img src="assets/screens/sweep.jpg" width="100%" alt="A long glowing strip of calendar pages swings low across the wooden table towards the hero." /></td>
+  </tr>
+</table>
+
+5. **It falls to pieces, and gets back up.** Beat it and it bursts into bits of itself. Then the bits pull together for
+   one more round.
+
+<table>
+  <tr>
+    <th width="50%">Down it goes</th>
+    <th width="50%">And that's that</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/screens/shatter.jpg" width="100%" alt="The boss explodes in a burst of golden light, with pieces of its own face, tie and pages flying across the room." /></td>
+    <td valign="top"><img src="assets/screens/won.jpg" width="100%" alt="The winning screen: Meeting Declined. Forever. FIVE O'CLOCK went down in 1:01. You were hit 2 times. Level 2 is faster and angrier. A button: Fight level 2." /></td>
+  </tr>
+</table>
+
+6. **Three levels each.** Win and it comes back faster and angrier. Lose and the next try is a little kinder.
+
+7. **Share it.** Every boss has its own link. Send it to the one friend who will understand.
+
+**Five bosses are ready to fight, with no login:**
+
+<img src="assets/screens/bosses.jpg" width="100%" alt="Ready to fight: FIVE O'CLOCK, my boss books meetings at 5 on a Friday; SPUD HOPPER, a potato with chicken legs and bunny ears; SOAKZILLA, a sponge with a clown nose and egg eyes; KERNEL KHAN, a popcorn tub with a wand, a wizard hat and a snake-like tail; and OLD SIX A.M., my alarm clock." />
+
+**And they all fit in your pocket:**
+
+<table>
+  <tr>
+    <th width="33%">Open the link</th>
+    <th width="33%">Practise</th>
+    <th width="33%">Fight</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/screens/phone-start.jpg" width="100%" alt="On a phone: the desk calendar sits quietly in the dark. Can you beat it? My boss books meetings at 5 on a Friday. A Fight it button, with Practise first and Make your own below." /></td>
+    <td valign="top"><img src="assets/screens/phone-practice.jpg" width="100%" alt="The practice on a phone: Tap Dodge to dash right through the ring. A red ring spreads across the table towards the hero, with Jump, Dodge and Big shot buttons under the right thumb." /></td>
+    <td valign="top"><img src="assets/screens/phone-fight.jpg" width="100%" alt="The fight on a phone: FIVE O'CLOCK, level 1, with a full health bar and five hearts, holding a fan of invitations." /></td>
+  </tr>
+</table>
+
+## Inside the workshop
+
+One typed line becomes **30 pieces**: 8 pictures, 5 films, 9 spoken lines, 7 noises and a tune.
+
+```mermaid
+flowchart LR
+  A["One line,<br/>typed or spoken"] --> B["Hedra writes<br/>the character"]
+  B --> C["Hedra draws<br/>the puppet"]
+  C --> D["4 fight films"]
+  C --> E["2 scenes"] --> F["Its entrance film"]
+  C --> G["What it throws,<br/>drops and swings"]
+  C --> H["9 spoken lines,<br/>7 noises, a tune"]
+  D & F & G & H --> I["The fight"]
+```
+
+- **Every picture, film and spoken line is its own Convex job.** They run side by side. If one fails, only that one is
+  made again, up to three goes.
+- **The page is live.** The count of finished pieces comes from a Convex query, so it moves by itself.
+- **The puppet stands on plain green or pink.** The game removes the colour as it plays, so a film can stand inside a 3D
+  room, throw a shadow and break into pieces.
+- **Films land on the beat.** The game finds the loudest moment in a film and lines it up with the attack.
+- **A purse guards the money.** Before each piece is bought, a Convex transaction checks there is room for it. When the
+  purse is empty the workshop closes, and the ready bosses keep fighting.
+
+## Real runs
+
+Measured on 26 December 2026.
+
+**Making FIVE O'CLOCK with Hedra**
+
+| What | Result |
+|---|---|
+| Four fight films, made side by side | 27 seconds |
+| Pictures of its scenes and props, nine spoken lines, noises and music | 24 seconds |
+| Hedra's bill for the finished character | $0.80 |
+
+**Fighting it, in Chrome**
+
+| What | Where | Result |
+|---|---|---|
+| Page opened to ready to fight | Live site, laptop size | 8.5 seconds, 3.7 MB |
+| A whole fight: entrance, comeback, win, level 2 | Local build, 1280 x 720 | Won in 1:01; 3 slow frames out of 3,933; no errors |
+| The practice, start to finish | Local build, 393 x 852 with touch | 22 seconds, no errors |
+| A recorded sentence turned into words | Live site | About 3 seconds, every word right |
+
+**Is it fair?** The rules run without any drawing, so whole fights can be played by simulated players
+(`test/people.ts`). An average one sees most attacks and reacts a little late.
+
+| Wins on the first try | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Average player | 74% | 55% | 14% |
+| Good player | 96% | 98% | 61% |
+
+A beginner wins level 1 about 3 times in 10 at first, 5 or 6 in 10 after one loss, and more than 7 in 10 after two.
+
+34 tests cover the rules, the levels, the practice and every part of making a boss (`npm test`).
+
+## The tech, part by part
+
+| Part | Built with | What it does |
+|---|---|---|
+| Writing the character | Hedra, `glm-5.3-flash` (`cook/sheet.ts`, `cook/hedra.ts`) | Turns one line into a name, look, temper, insults and weapons. Code checks every answer, and real people and famous characters are refused |
+| Drawing it | Hedra, `gpt-image-2.5-flare` | The puppet, its two entrance scenes, and what it throws, drops and swings. The scenes are drawn from the puppet's own picture so it stays the same |
+| Filming it | Hedra, `minimax-h3-max-turbo` | Four fight films that begin and end on the same picture, so they loop, and a sharper film of it waking up |
+| Its voice | Hedra, `minimax-speech-25-turbo-preview` | Nine shouted lines, in the voice that suits it |
+| Noises and music | A sound generator (`cook/studio.ts`) | Seven noises and a one-minute battle tune for each boss |
+| Say it instead | AssemblyAI, `assemblyai-stt-3-7` (`convex/speak.ts`, `src/speak.tsx`) | Turns up to ten seconds of speech into the typed line |
+| The workshop | Convex actions and scheduler (`convex/make.ts`, `convex/bosses.ts`) | Starts each piece as soon as what it needs is ready, tries again when one fails, and rescues any that go silent |
+| Files and live progress | Convex storage and queries (`convex/bosses.ts`, `convex/schema.ts`) | Keeps every film, picture and sound, and tells the page as each arrives |
+| The purse | Convex transactions (`convex/purse.ts`) | Nothing is bought unless there is room for it, even when two players press at once |
+| Logging in | `@convex-dev/auth` (`convex/auth.ts`, `src/login.tsx`) | A name and a password. Email and Google are built in and switch on with their keys |
+| Fair use | `@convex-dev/rate-limiter` | Limits on new characters, spoken lines and fight records |
+| Hosting | `@convex-dev/static-hosting` (`convex/http.ts`) | The game is served from the Convex deployment itself |
+| The fight's rules | Own code (`src/rules.ts`, `src/boss.ts`) | Runs 120 steps a second with no drawing in it, so it can be tested and played by simulated players |
+| The film on stage | three.js and own shaders (`src/film.ts`, `src/arena.ts`) | Removes the background, lights the boss, and cuts it into a 20 by 12 grid of pieces that burst and come back |
+| When things break | Sentry (`src/watch.ts`, `convex/make.ts`) | Reports errors with no names, words or voices in them |
+
+FIVE O'CLOCK came out of this workshop, from one typed line. The other four ready bosses were made earlier, with other
+film tools.
+
+## Run it yourself
+
+The full guide is in **[SETUP.md](SETUP.md)**. The five ready bosses need no keys at all:
+
+```bash
+git clone https://github.com/padmanabhan-r/boss-fight.git
+cd boss-fight
+npm install
+npx convex dev --once                                  # stops and asks for two values
+npx convex env set AUTH_GOOGLE_CLIENT_ID unset
+npx convex env set AUTH_GOOGLE_CLIENT_SECRET unset
+npx convex dev                                         # leave this running
+npm run dev                                            # in a second terminal
+```
+
+| Variable | Where it lives | For |
+|---|---|---|
+| `VITE_CONVEX_URL` | `.env.local`, written by `npx convex dev` | The browser's connection to Convex |
+| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` | Convex | Google login. Set both to `unset` to leave it off |
+| `HEDRA_API_KEY` | Convex (optional) | Making new characters |
+| `ASSEMBLYAI_API_KEY` | Convex (optional) | Say it instead |
+| `SENTRY_DSN` | Convex (optional) | Error reports from the workshop |
+| `RESEND_API_KEY`, `SENDER_EMAIL` | Convex (optional) | Email login |
+| `SITE_URL` | Convex (optional) | The address used in login emails and Google login |
+
+New characters also need a key for their noises and music. [SETUP.md](SETUP.md) shows where it goes.
+
+## Status and limits
+
+The five ready bosses are free to fight, as often as you like. Making your own is a limited free preview.
+
+- Each player can make one character, and the workshop makes up to five a day while its budget lasts.
+- Characters speak English.
+- A very thin, see-through or smoky character comes out rough, because its background has to be removed cleanly.
+- A new character's fight is a bigger download than the ready ones, about 11 MB.
+
+## Next steps
+
+- **Fight together:** two or three friends against one boss, from one link.
+- **More kinds of attack,** chosen to suit each character.
+- **Smaller films for new characters,** so they load as fast as the ready ones.
+- **A wall of bosses,** with who has beaten each one.
+
+## Repository
+
+| Path | What it is |
+|---|---|
+| `src/` | The game: rules, bosses, practice, the room, the hero, film shaders, sound, the front page and login |
+| `convex/` | The backend: characters, jobs, purse, speech, login, limits and hosting |
+| `cook/` | How a character is made: the character sheet, the recipe for each picture and film, and the calls to Hedra |
+| `public/bosses/` | The five ready bosses: films, sounds and pictures |
+| `test/` | Tests, and the simulated players that check each fight is fair |
+| `assets/` | README images. `assets/src/banner.html` renders the banner |
+| `.github/workflows/ci.yml` | Type check, tests and a build on every push |
+| `hackathon.md` | The build log, with the files that prove each partner |
+| `SETUP.md` | From `git clone` to fighting |
+
+```bash
+npm test        # rules, levels, practice and making a boss
+npm run check   # types
+npm run build   # production build
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE). Logos belong to their owners.

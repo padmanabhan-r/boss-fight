@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!-- The README banner. Render at 2000x800; needs `npm install` for the font. -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:L;font-weight:400;src:url("../../node_modules/@fontsource/londrina-solid/files/londrina-solid-latin-400-normal.woff2")}
+@font-face{font-family:L;font-weight:900;src:url("../../node_modules/@fontsource/londrina-solid/files/londrina-solid-latin-900-normal.woff2")}
+html,body{margin:0;width:2000px;height:800px;overflow:hidden}
+body{background:#0a0a10;color:#f6e9cf;font-family:L,sans-serif;position:relative}
+.back{position:absolute;inset:0;background:url(awake.jpg) 100% 46%/1500px auto no-repeat}
+.back:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a0a10 27%,rgba(10,10,16,.86) 42%,rgba(10,10,16,0) 60%)}
+.left{position:absolute;left:100px;top:64px;width:900px}
+.logo{height:262px;display:block;margin-left:-14px}
+h1{margin:26px 0 0;font-size:92px;line-height:1;font-weight:900}h1 em{font-style:normal;color:#ffb03a}
+p{margin:26px 0 0;font-size:35px;line-height:1.35;max-width:760px}
+.chips{margin-top:34px;display:flex;gap:16px}.chip{font-size:28px;font-weight:900;padding:11px 24px;border-radius:12px 12px 12px 4px;border:3px solid #f6e9cf}.hot{background:#ffb03a;border-color:#ffb03a;color:#1a1008}
+.phone{position:absolute;right:70px;top:82px;width:292px;height:632px;border-radius:34px;overflow:hidden;border:7px solid #0a0a10;box-shadow:0 0 0 3px #f6e9cf,16px 18px 0 rgba(0,0,0,.65);transform:rotate(4deg)}.phone img{width:100%;height:100%;object-fit:cover}
+</style></head><body><div class="back"></div>
+<div class="left"><img class="logo" src="logo.webp" alt=""><h1>Whatever drives you mad,<br><em>go and fight it.</em></h1><p>Type a character, or a complaint. It wakes up on your bedside table, furious, and you have five hearts.</p><div class="chips"><span class="chip hot">Made from one sentence</span><span class="chip">Plays on a phone</span></div></div>
+<div class="phone"><img src="../screens/phone-fight.jpg" alt=""></div></body></html>

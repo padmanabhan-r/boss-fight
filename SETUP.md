@@ -1,0 +1,175 @@
+# Set up and run Boss Fight
+
+From `git clone` to fighting a furious calendar on your own computer, in about ten minutes. The five ready bosses need no
+keys. Making new characters does, and that part costs money, so it comes last and is optional.
+
+## What you need
+
+| Thing | Why | Get it |
+|---|---|---|
+| Node.js 24, with npm | Runs the game and the Convex tools | https://nodejs.org (check with `node -v`) |
+| Git | To clone the repository | https://git-scm.com |
+| A recent Chrome, Edge, Safari or Firefox | To play | |
+| A Convex account (free) | Optional: Convex can also run on your computer with no account | https://dashboard.convex.dev |
+| A Hedra account with money in its wallet | Optional: makes new characters, about $0.80 each | https://www.hedra.com/develop |
+| A sound generator account | Optional: noises and music for new characters | https://elevenlabs.io |
+| An AssemblyAI account | Optional: "Say it instead" | https://www.assemblyai.com/dashboard/signup |
+
+## 1. Clone and install
+
+macOS, Linux and Windows (PowerShell):
+
+```bash
+git clone https://github.com/padmanabhan-r/boss-fight.git
+cd boss-fight
+npm install
+```
+
+You should see npm finish with `added … packages`. A warning about install scripts is fine.
+
+## 2. Check it works
+
+```bash
+npm test
+```
+
+You should see `Tests  34 passed (34)`. This needs no accounts.
+
+## 3. Start the backend
+
+```bash
+npx convex dev --once
+```
+
+The first time, it asks how you want to run Convex. Sign in, or choose to start without an account to keep everything on
+your computer. It then writes its address to `.env.local` and stops with:
+
+```
+Environment variables AUTH_GOOGLE_CLIENT_ID, AUTH_GOOGLE_CLIENT_SECRET are declared as required
+```
+
+That is expected. Google login is off until you want it, so tell it so:
+
+```bash
+npx convex env set AUTH_GOOGLE_CLIENT_ID unset
+npx convex env set AUTH_GOOGLE_CLIENT_SECRET unset
+```
+
+Now start it, and leave it running:
+
+```bash
+npx convex dev
+```
+
+You should see `Convex functions ready!`.
+
+## 4. Play
+
+In a second terminal, in the same folder:
+
+```bash
+npm run dev
+```
+
+Open the address it prints, usually http://localhost:5173.
+
+1. Tap to start. The name slams down, then the front page asks "Who do you want to fight?"
+2. Scroll to **Ready to fight** and pick **FIVE O'CLOCK**.
+3. Press **Fight it**. The first time, a short practice teaches you to move, jump, dodge and fire the big shot.
+4. Beat it, and level 2 is waiting.
+
+| | Move | Jump | Dodge | Big shot | Again |
+|---|---|---|---|---|---|
+| **Laptop** | Arrow keys or WASD | Space | Q or Shift | E, or click | R |
+| **Phone** | Drag on the left | Jump | Dodge | Big shot | Fight again |
+
+## 5. Make your own characters (optional, costs money)
+
+**Add the keys.** In Hedra, open the developer page, create an API key and add money to the wallet. On the sound
+generator's site, open **Developers**, then **API Keys**. Keys live only in your Convex deployment and never reach the browser.
+
+```bash
+npx convex env set HEDRA_API_KEY <your Hedra key>
+npx convex env set ELEVENLABS_API_KEY <your sound generator key>
+npx convex env set ASSEMBLYAI_API_KEY <your AssemblyAI key>     # optional, for "Say it instead"
+npx convex env set SENTRY_DSN <your Sentry DSN>                 # optional, for error reports
+```
+
+**Open the purse.** Nothing is bought until you say how much may be spent, in cents. A new character needs at least 100
+free, and costs about 80 on Hedra. This allows two dollars:
+
+```bash
+npx convex run purse:allow '{"names":["*"],"cents":200}'
+```
+
+**Make one.** On the front page, type a character, press **Bring it to life**, create a login with a name and a password,
+and confirm. The page counts the pieces as they arrive.
+
+**See what it cost, and close the purse again:**
+
+```bash
+npx convex run purse:look '{}'
+npx convex run purse:allow '{"names":[],"cents":0}'
+```
+
+Each player can make one character. Change `EACH` in `convex/bosses.ts` to allow more.
+
+## 6. More ways to log in (optional)
+
+- **Email:** set `RESEND_API_KEY` and `SENDER_EMAIL` (an address on a domain you have verified with Resend), and
+  `SITE_URL` to your site's address. The login box then asks for an email.
+- **Google:** in Google Cloud, create an OAuth client for a web application, and add
+  `https://<your deployment>.convex.site/oauth/google/callback` as a redirect address. Then set `AUTH_GOOGLE_CLIENT_ID`,
+  `AUTH_GOOGLE_CLIENT_SECRET` and `SITE_URL`.
+
+## 7. Put it online (optional)
+
+This needs a Convex account. Set the two Google values on production first, with `--prod`:
+
+```bash
+npx convex env set --prod AUTH_GOOGLE_CLIENT_ID unset
+npx convex env set --prod AUTH_GOOGLE_CLIENT_SECRET unset
+npx convex deploy
+```
+
+Then build the game with your production address and upload it. macOS and Linux:
+
+```bash
+VITE_CONVEX_URL=https://<your deployment>.convex.cloud npm run build
+npx @convex-dev/static-hosting deploy --skip-build --skip-convex
+```
+
+Windows (PowerShell):
+
+```powershell
+$env:VITE_CONVEX_URL="https://<your deployment>.convex.cloud"; npm run build
+npx @convex-dev/static-hosting deploy --skip-build --skip-convex
+```
+
+The game is then at `https://<your deployment>.convex.site`. Keys and the purse are separate for production: use the
+commands from step 5 with `--prod`.
+
+To receive the page's own error reports, put your Sentry DSN in `src/watch.ts`.
+
+## README images
+
+The banner is rendered from `assets/src/banner.html` (needs `npm install` for its font). On macOS:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars \
+  --force-device-scale-factor=1 --window-size=2000,800 --virtual-time-budget=5000 --allow-file-access-from-files \
+  --screenshot="$PWD/banner.png" "file://$PWD/assets/src/banner.html"
+```
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| `AUTH_GOOGLE_CLIENT_ID … declared as required` | Step 3: set both Google values to `unset`, then run `npx convex dev` again |
+| The front page says "The workshop is closed right now" | Step 5: the purse is empty or shut. Open it with `purse:allow` |
+| "The workshop has run out of clay for now" | `HEDRA_API_KEY` is missing, or Hedra's wallet is empty |
+| "Speaking is not switched on yet" | `ASSEMBLYAI_API_KEY` isn't set. Typing still works |
+| The front page never shows your login or your characters | `npx convex dev` isn't running. The ready bosses still work without it |
+| A character stops before it is finished | Look at the terminal running `npx convex dev`. Each piece prints its name and how long it took, or what went wrong |
+| No sound | Browsers stay silent until you press something. Tap the page, and check "Sound on" at the top |
+| The fight is jerky | Turn on graphics acceleration in the browser's settings, and close other heavy tabs |

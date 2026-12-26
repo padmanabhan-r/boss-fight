@@ -1,0 +1,87 @@
+# Hackathon log
+
+- **Project:** Boss Fight
+- **Event:** Build Break
+- **What it does:** Describe any made-up character, or something that drives you mad, and it comes alive as a furious stop-motion monster that you fight in the browser, on a laptop or a phone.
+- **Live app:** https://affable-wombat-185.convex.site (a fight straight away, no login: /?boss=five-oclock)
+- **Repo:** https://github.com/padmanabhan-r/boss-fight
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://affable-wombat-185.convex.cloud
+- **Components:** auth (password, username, email, google), rate-limiter, static-hosting, resend
+- **Partner stack:** convex, hedra, assemblyai, sentry
+- **Convex features:** schema, indexes, queries, mutations, actions, internal functions, scheduler, file storage, components, typed environment variables, HTTP routes
+- **Auth:** Convex Auth (name and password; email and Google are built in and switch on with their keys)
+- **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
+- **Started:** 2026-12-26T02:42:43Z
+- **Last updated:** 2026-12-26T04:11:12Z
+
+## Partner evidence
+
+- **Hedra:** makes the monsters. Every call goes to `https://api.hedra.com/v3` with `HEDRA_API_KEY`
+  (`cook/hedra.ts:2`, `cook/hedra.ts:8`), with no SDK. It writes the character
+  (`cook/hedra.ts:37`), draws it (`cook/hedra.ts:30`), films it
+  (`cook/hedra.ts:32`) and gives it a voice (`cook/hedra.ts:35`). The jobs that use it are in
+  `convex/make.ts`: the character at line 24, then pictures, voice and films at lines 40 to 45. The key is declared in
+  `convex/convex.config.ts:14`.
+- **Convex:** runs the whole workshop. Components are registered in `convex/convex.config.ts:16` and `convex/convex.config.ts:17`.
+  Each picture, film and sound is its own scheduled job that starts when what it needs is ready
+  (`convex/bosses.ts:74`), is tried again if it fails (`convex/bosses.ts:92`) and is rescued if it goes silent
+  (`convex/bosses.ts:105`). Finished files go into Convex storage (`convex/make.ts:32`) and the page counts them live
+  (`convex/bosses.ts:44`, `src/home.tsx:19`). A transaction guards every purchase (`convex/purse.ts:11`). Login is in
+  `convex/auth.ts`, limits in `convex/bosses.ts:12`, tables in `convex/schema.ts`, and the site is served from the
+  deployment in `convex/http.ts:5`.
+- **AssemblyAI:** "Say it instead". The browser records up to ten seconds (`src/speak.tsx:11`), and a Convex action sends it to
+  `https://api.assemblyai.com/v2/` with the `assemblyai-stt-3-7` model and returns the words
+  (`convex/speak.ts:7`, `convex/speak.ts:16`).
+- **Sentry:** reports what breaks, with no names, words or voices in it. In the page with `@sentry/browser`
+  (`src/watch.ts:4`), and in the workshop with `@sentry/node`, which says which part of which boss went wrong
+  (`convex/make.ts:15`, `convex/make.ts:17`).
+- **Checks:** type check, tests and a build run on every push (`.github/workflows/ci.yml`).
+
+## Log
+
+### 2026-12-26 - 6148438
+Describe a character, watch it come alive, and fight it. Type one line and Convex runs the whole job: the character is
+written, then its pictures, films, voice and sounds are made side by side, each as its own step that is tried again by
+itself if it fails. The fight is a 3D bedside table at night. The boss is film with its background removed as it plays,
+so it can roar, throw, slam and break into pieces of itself. Four bosses are ready to fight with no login. Players log
+in with a name and password to make their own, limits protect everyone's share, and nothing is bought unless the purse
+has room for it (`src/rules.ts`, `src/film.ts`, `src/arena.ts`, `convex/bosses.ts`, `convex/make.ts`, `convex/purse.ts`,
+`cook/hedra.ts`).
+
+### 2026-12-26 - 317d216
+The character that arrives is the one that was described. Every feature in the typed line is kept, looks that drift
+towards famous characters are steered away from, and only the line itself is spoken (`cook/sheet.ts`, `cook/recipe.ts`).
+
+### 2026-12-26 - ac45f11
+Every part of a character can be looked at while the rest is still being made, so a poor picture is caught before films
+are made from it (`convex/bosses.ts`).
+
+### 2026-12-26 - 802bc45
+Sentry reports breakages from the page and from the workshop, with no names, words or voices. A test report arrived
+(`src/watch.ts`, `convex/make.ts`).
+
+### 2026-12-26 - e3f9a5e
+A practice before the first fight. Walk to the light, get past a ring, fire the big shot: nothing in it can hurt you, and
+it can be skipped. The opening screen names what the game is made with (`src/practice.ts`, `src/title.ts`).
+
+### 2026-12-26 - b100ba0
+Jump over attacks as well as dodging through them, on a key or a button. The first fight is a real one, and each loss in
+a row makes the next try kinder. A note before a character is made says it is a free
+trial, so it may not look exactly as pictured (`src/rules.ts`, `src/boss.ts`, `src/home.tsx`).
+
+### 2026-12-26 - 843afaf
+Three levels for every boss, each faster and angrier than the last, tuned with simulated players (`test/people.ts`). The
+loudest moment in each film now lands with its attack (`src/boss.ts`, `src/film.ts`).
+
+### 2026-12-26 - c7dd8ce
+FIVE O'CLOCK joins the ready bosses. It was made here from one line, "my boss books meetings at 5 on a Friday", with its
+words, pictures, films and voice from Hedra, for $0.80. The ready bosses' films were made smaller, so a fight downloads
+about 5 MB on a laptop where it was 18. A character that is still being made keeps enough of the purse back to be finished
+(`public/bosses/five-oclock/`, `convex/purse.ts`).
+
+### 2026-12-26 - 6b3977f
+When you lose, the last line says what hit you (`src/main.ts`).
+
+### 2026-12-26 - b212a3d
+On the opening screen the name lands first, then who it is made with (`src/title.ts`, `src/style.css`).
