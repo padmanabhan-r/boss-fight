@@ -6,7 +6,7 @@ function stripes() {
   const t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t
 }
 export class Hero {
-  g = new T.Group(); body = new T.Group(); cap: T.Group[] = []; flame: T.Mesh; light = new T.PointLight(0xffb35a, 14, 9, 1.8); arm = new T.Group(); run = 0; kick = 0; lean = new T.Vector2(); mats: T.MeshStandardMaterial[] = []; sway = new T.Vector2()
+  g = new T.Group(); body = new T.Group(); cap: T.Group[] = []; flame: T.Mesh; light = new T.PointLight(0xffb35a, 14, 9, 1.8); arm = new T.Group(); run = 0; kick = 0; land = 0; lean = new T.Vector2(); mats: T.MeshStandardMaterial[] = []; sway = new T.Vector2()
   constructor() {
     const m = (c: number, o: T.MeshStandardMaterialParameters = {}) => { const k = new T.MeshStandardMaterial({ color: c, roughness: 0.7, ...o }); this.mats.push(k); return k }
     const wood = m(0xe0ae78), pj = m(0xffffff, { map: stripes(), roughness: 0.95 }), cloth = m(0x2f7f86, { roughness: 1 }), white = m(0xfff6e4, { roughness: 1 })
@@ -27,13 +27,13 @@ export class Hero {
     this.light.position.set(0.1, 1.2, -0.7); this.arm.add(this.light)
     this.g.add(this.body); this.g.scale.setScalar(1.22)
   }
-  tick(dt: number, h: { x: number; z: number; vx: number; vz: number; dash: number; safe: number; charge: number; hp: number }, t: number, lost: boolean) {
-    this.g.position.set(h.x, 0, h.z); const sp = Math.hypot(h.vx, h.vz), f = 1 - Math.exp(-dt * 14)
+  tick(dt: number, h: { x: number; y: number; vy: number; z: number; vx: number; vz: number; dash: number; safe: number; charge: number; hp: number }, t: number, lost: boolean) {
+    this.g.position.set(h.x, h.y, h.z); const sp = Math.hypot(h.vx, h.vz), f = 1 - Math.exp(-dt * 14)
     this.run += dt * (4 + sp * 2.1); this.lean.lerp(new T.Vector2(h.vx, h.vz), f); this.kick *= Math.exp(-dt * 12)
-    const go = Math.min(1, sp / 6), dash = h.dash > 0
+    const up = h.y > 0, go = up ? 0 : Math.min(1, sp / 6), dash = h.dash > 0
     this.body.position.y = dash ? 0.12 : Math.abs(Math.sin(this.run)) * 0.24 * go
     this.body.rotation.set(this.lean.y * (dash ? 0.045 : 0.026) + this.kick * 0.25, -this.lean.x * 0.045, -this.lean.x * (dash ? 0.05 : 0.028) + Math.sin(this.run) * 0.1 * go)
-    const sq = dash ? 0.84 : 1 + Math.sin(t * 3) * 0.012; this.body.scale.set(2 - sq, sq, 2 - sq)
+    this.land = up ? 1 : this.land * Math.exp(-dt * 13); const sq = dash ? 0.84 : up ? 1.1 + h.vy * 0.008 : 1 - this.land * 0.24 + Math.sin(t * 3) * 0.012; this.body.scale.set(2 - sq, sq, 2 - sq)
     if (lost) { this.body.rotation.set(-1.45, 0.4, 0); this.body.position.y = 0.3 }
     this.sway.lerp(new T.Vector2(this.lean.x * 0.05, this.lean.y * 0.05), 1 - Math.exp(-dt * 7))
     this.cap.forEach((c, i) => { const k = i ? 1 : 0.35; c.rotation.set((0.24 - this.sway.y * 0.45 + Math.sin(t * 5 - i * 0.7) * 0.03) * k, 0, (0.13 + this.sway.x * 0.4 + Math.sin(this.run - i * 0.6) * 0.05 * go) * k) })

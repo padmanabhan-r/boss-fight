@@ -28,6 +28,12 @@ export function build(style: Style, favourite: Favourite): Pick<Boss, 'hp' | 'co
   const all: Favourite[] = ['roar', 'throw', 'slam', 'sweep'], order = [favourite, ...all.filter(x => x !== favourite)]
   return { hp: w.hp, comesBack: 0.3, rest: [0.75, 0.45, 0.3].map(r => r * w.rest), moves, opening: order, phases: ['', '2', '3'].map(n => [...order, favourite].map(x => x + n)) }
 }
+/** The first fight is a real one. Each loss in a row makes the next try kinder (up to twice). */
+export function ease(b: Boss, lost: number): Boss {
+  const n = Math.min(2, lost), slow = [0.93, 0.89, 0.8][n], more = [1.35, 1.55, 2][n], few = [0.84, 0.76, 0.6][n]
+  const cue = (c: Cue): Cue => c.do === 'ring' ? { ...c, speed: c.speed * slow, gap: c.gap && c.gap * (1 + 0.12 * n) } : c.do === 'fan' ? { ...c, speed: c.speed * slow, n: Math.max(3, Math.round(c.n * few)) } : c.do === 'fall' ? { ...c, n: Math.max(2, Math.round(c.n * few)) } : c.do === 'hand' ? { ...c, time: c.time / slow } : c
+  return { ...b, hp: Math.round(b.hp * [0.96, 0.9, 0.78][n]), rest: b.rest.map(r => r * more), moves: Object.fromEntries(Object.entries(b.moves).map(([k, m]) => [k, { ...m, cues: m.cues.map(cue) }])) }
+}
 /** Four bosses came with the game. Every other one was made by a player and lives in Convex. */
 export const READY = ['clock', 'potato', 'sponge', 'popcorn']
 export async function loadBoss(slug: string): Promise<Loaded> {

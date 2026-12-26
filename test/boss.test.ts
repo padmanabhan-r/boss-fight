@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest'
-import { build, type Favourite, type Style } from '../src/boss'
+import { build, ease, type Favourite, type Style } from '../src/boss'
+import { person } from './people'
+import { clock } from '../src/clock'
 import { fight, FOOT, handAt, type Fight, type Keys } from '../src/rules'
 /** A careful player: walks out of the marks, dodges through everything else, fires when loaded. */
 function careful(f: Fight): Keys {
@@ -14,4 +16,9 @@ const S: Style[] = ['heavy', 'quick', 'wild', 'sly'], F: Favourite[] = ['slam', 
 test.each(S.flatMap(s => F.map(v => [s, v] as const)))('a %s boss that loves to %s can be beaten, in one to two minutes', (s, v) => {
   const runs = [1, 2, 3, 4, 5, 6].map(seed => { const f = fight({ words: '', name: '', title: '', ...build(s, v) }, seed); while (f.g.t < 200 && f.g.state !== 'won' && f.g.state !== 'lost') f.step(1 / 120, careful(f)); return { end: f.g.state, t: Math.round(f.g.t), hits: f.g.taken } })
   const won = runs.filter(r => r.end === 'won'); console.log(s, v, runs.map(r => `${r.end} ${r.t}s ${r.hits}`).join(' | ')); expect(won.length).toBeGreaterThanOrEqual(3); expect(Math.max(...won.map(r => r.t))).toBeLessThan(120)
+})
+test('somebody new loses more often than not at first, and wins most of the time after losing twice', () => {
+  const all = [clock, ...S.flatMap(s => F.map(v => ({ words: '', name: '', title: '', ...build(s, v) })))]
+  const wins = [0, 1, 2].map(lost => { let won = 0, runs = 0; for (const b of all) for (let s = 1; s <= 8; s++) { const f = fight(ease(b, lost), s), p = person(0.6, 0.18, s, s % 2 === 0); while (f.g.t < 240 && f.g.state !== 'won' && f.g.state !== 'lost') f.step(1 / 120, p(f)); runs++; if (f.g.state === 'won') won++ } return won / runs })
+  console.log('somebody new wins', wins.map(w => Math.round(w * 100) + '%').join(', then ')); expect(wins[0]).toBeGreaterThan(0.25); expect(wins[0]).toBeLessThan(0.5); expect(wins[2]).toBeGreaterThan(0.65)
 })

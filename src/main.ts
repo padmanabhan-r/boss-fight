@@ -10,7 +10,7 @@ import { Arena, type Props } from './arena'
 import { Bits } from './bits'
 import { ConvexClient } from 'convex/browser'
 import { api } from '../convex/_generated/api'
-import { loadBoss } from './boss'
+import { ease, loadBoss } from './boss'
 const server = new ConvexClient(import.meta.env.VITE_CONVEX_URL)
 import { BossFilm, whole } from './film'
 import { Hero } from './hero'
@@ -41,16 +41,16 @@ function size() { const w = innerWidth, h = innerHeight; gl.setPixelRatio(ratio)
 addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 350)); size()
 
 // your hands
-const down = new Set<string>(), keys: Keys = { x: 0, z: 0, dash: false, big: false }; let dashAsk = 0, bigAsk = 0
+const down = new Set<string>(), keys: Keys = { x: 0, z: 0, dash: false, big: false, jump: false }; let jumpAsk = 0, dashAsk = 0, bigAsk = 0
 const MOVE: Record<string, [number, number]> = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }
-addEventListener('keydown', e => { if (e.code in MOVE || e.code === 'Space') { if (mode === 'fight') e.preventDefault() } down.add(e.code); if (e.repeat) return; if (e.code === 'Space' || e.code.startsWith('Shift')) dashAsk = 0.14; if (e.code === 'KeyE' || e.code === 'Enter') bigAsk = 0.3; if (e.code === 'KeyR' && mode === 'end') begin(); if (mode === 'fight') tooSoon(e.code === 'Space' || e.code.startsWith('Shift'), e.code === 'KeyE' || e.code === 'Enter') })
+addEventListener('keydown', e => { if (e.code in MOVE || e.code === 'Space') { if (mode === 'fight') e.preventDefault() } down.add(e.code); if (e.repeat) return; if (e.code === 'Space') jumpAsk = 0.16; const dodge = e.code === 'KeyQ' || e.code.startsWith('Shift'); if (dodge) dashAsk = 0.14; if (e.code === 'KeyE' || e.code === 'Enter') bigAsk = 0.3; if (e.code === 'KeyR' && mode === 'end') begin(); if (mode === 'fight') tooSoon(dodge, e.code === 'KeyE' || e.code === 'Enter') })
 addEventListener('keyup', e => down.delete(e.code)); addEventListener('blur', () => down.clear())
 $('game').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') bigAsk = 0.3 })
 const stick = { id: -1, x0: 0, y0: 0, x: 0, z: 0 }, knob = $('stick')
 addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || mode !== 'fight') return; if (e.clientX > innerWidth * 0.6) { dashAsk = 0.14; return } if (stick.id >= 0) return; stick.id = e.pointerId; stick.x0 = e.clientX; stick.y0 = e.clientY; knob.style.cssText = `left:${e.clientX - 54}px;top:${e.clientY - 54}px;bottom:auto;opacity:1` })
 addEventListener('pointermove', e => { if (e.pointerId !== stick.id) return; const dx = e.clientX - stick.x0, dy = e.clientY - stick.y0, d = Math.hypot(dx, dy), m = Math.min(1, 52 / (d || 1)), q = Math.min(1, d / 52), k = q < 0.15 ? 0 : (0.16 + 0.84 * Math.pow((q - 0.15) / 0.85, 1.3)) / (d || 1); stick.x = dx * k; stick.z = dy * k; (knob.firstElementChild as HTMLElement).style.transform = `translate(${dx * m}px,${dy * m}px)` })
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if ((e as PointerEvent).pointerId !== stick.id) return; stick.id = -1; stick.x = stick.z = 0; (knob.firstElementChild as HTMLElement).style.transform = ''; knob.style.opacity = '.6' })
-$('bdash').addEventListener('pointerdown', e => { e.stopPropagation(); dashAsk = 0.14; tooSoon(true, false) }); $('bbig').addEventListener('pointerdown', e => { e.stopPropagation(); bigAsk = 0.3; tooSoon(false, true) })
+$('bjump').addEventListener('pointerdown', e => { e.stopPropagation(); jumpAsk = 0.16 }); $('bdash').addEventListener('pointerdown', e => { e.stopPropagation(); dashAsk = 0.14; tooSoon(true, false) }); $('bbig').addEventListener('pointerdown', e => { e.stopPropagation(); bigAsk = 0.3; tooSoon(false, true) })
 
 /** A press that cannot do anything yet still gets an answer. */
 function tooSoon(dodge: boolean, big: boolean) {
@@ -68,7 +68,7 @@ function show() {
 }
 
 // making it felt
-let f: Fight = fight(boss, 1), mode: 'start' | 'enter' | 'fight' | 'end' = 'start', trauma = 0, stop = 0, slow = 1, acc = 0, t = 0, zoom = 0, red = 0, rose = false, runs = 0
+let f: Fight = fight(boss, 1), mode: 'start' | 'enter' | 'fight' | 'end' = 'start', trauma = 0, stop = 0, slow = 1, acc = 0, t = 0, zoom = 0, red = 0, rose = false, runs = 0, losses = 0
 const C = (r: number, g: number, b: number) => new T.Color(r, g, b), SPARK = C(3, 1.5, 0.4), GOLD = C(2.6, 1.7, 0.6), WHITE = C(0.95, 0.93, 0.88), WOOD = C(0.2, 0.1, 0.05), DUST = C(0.3, 0.22, 0.16), BRASS = C(0.6, 0.38, 0.12)
 const shake = (n: number) => { trauma = Math.min(1, trauma + n) }
 function feel(e: Ev) {
@@ -77,15 +77,17 @@ function feel(e: Ev) {
     case 'film': film.play(e.film); break
     case 'say': say(e.line); break
     case 'shoot': play('shoot', 0.13, 0.9 + Math.random() * 0.3, 0.05); hero.kick = 0.5; break
+    case 'jump': play('dash', 0.4, 1.5); bits.burst(5, h.x, 0.1, h.z, 2.4, 0.3, 0.5, DUST, { fall: 1, drag: 4, feather: 1 }); break
+    case 'thud': play('land', 0.16, 1.7, 0.05); bits.burst(7, h.x, 0.1, h.z, 3, 0.4, 0.5, DUST, { fall: 1, drag: 4, feather: 1 }); break
     case 'dash': play('dash', 0.55, 1.1); bits.burst(4, h.x, 0.6, h.z, 2, 0.3, 0.9, WHITE, { fall: 2, drag: 3, feather: 1 }); break
-    case 'charge': play('ding', 0.7, 1.5 + h.charge * 0.25); stop = Math.max(stop, 0.06); glow.burst(26, h.x, 1, h.z, 7, 0.45, 0.5, GOLD, { fall: 0, drag: 5 }); zoom = 0.35; if (first && !taught.charge) { taught.charge = true; hint(touch ? 'Yes! Dodge through 3 to load your big shot' : 'Yes! Dodge through 3 attacks to load your big shot', 3.4) } if (h.charge >= CHARGE && !taught.big) hint(touch ? 'Loaded. Hit Big shot!' : 'Loaded. Press E!', 5); show(); break
+    case 'charge': play('ding', 0.7, 1.5 + h.charge * 0.25); stop = Math.max(stop, 0.06); glow.burst(26, h.x, 1, h.z, 7, 0.45, 0.5, GOLD, { fall: 0, drag: 5 }); zoom = 0.35; if (first && !taught.charge) { taught.charge = true; hint(touch ? 'Yes! Get past 3 attacks to load your big shot' : 'Yes! Get past 3 attacks to load your big shot', 3.4) } if (h.charge >= CHARGE && !taught.big) hint(touch ? 'Loaded. Hit Big shot!' : 'Loaded. Press E!', 5); show(); break
     case 'big': taught.big = true; hintFor = Math.min(hintFor, 0.1); play('throw', 0.9, 1.3); play('shoot', 1, 0.45); shake(0.35); hero.kick = 2; show(); break
     case 'hit':
       if (e.big) { stop = 0.13; shake(0.85); zoom = 1; film.flash = 1; film.punch = 0.17; play('slam', 0.9, 1.25); play('roar', 0.55, 0.8); say('face'); glow.burst(90, e.x, e.y, FOOT.z + 0.6, 19, 0.75, 0.9, SPARK, { drag: 2.2, fall: 10 }); bits.burst(26, e.x, e.y, FOOT.z + 0.6, 13, 0.4, 1.8, BRASS, { up: 3 }) }
       else { film.flash = Math.max(film.flash, e.open ? 0.4 : 0.16); film.punch = Math.max(film.punch, 0.012); play('hit', e.open ? 0.3 : 0.14, (e.open ? 1.25 : 0.95) + Math.random() * 0.2, 0.07); glow.burst(e.open ? 6 : 3, e.x, e.y, FOOT.z + 0.4, e.open ? 9 : 6, 0.34, 0.35, SPARK, { drag: 3 }) }
       show(); break
     case 'ouch': stop = 0.1; shake(0.7); red = 1; play('ouch', 1); bits.burst(34, e.x, 1, e.z, 6, 0.42, 2.6, WHITE, { fall: 1.6, drag: 2.4, up: 2, feather: 1 }); if (Math.random() < 0.4 && f.g.state === 'fight' && !lesson) say('slow'); show(); break
-    case 'ring': if (lesson) { play('wind', 0.45); break } if (f.g.name.startsWith('slam')) { play('slam', 1, 1, 0.2); shake(0.7); for (const s of [-1, 1]) { bits.burst(22, s * 5.2, 0.3, FOOT.z + 1, 9, 0.38, 1.4, WOOD, { up: 5 }); bits.burst(10, s * 5.2, 0.4, FOOT.z + 1, 5, 2.6, 1, DUST, { fall: -0.6, drag: 3, feather: 2 }) } } else { play('roar', 0.75, 1, 0.3); shake(0.35) } if (first && !taught.ring) { taught.ring = true; hint(touch ? 'Tap Dodge to roll THROUGH it' : 'Space: dodge THROUGH it', 3.2) } break
+    case 'ring': if (lesson) { play('wind', 0.45); break } if (f.g.name.startsWith('slam')) { play('slam', 1, 1, 0.2); shake(0.7); for (const s of [-1, 1]) { bits.burst(22, s * 5.2, 0.3, FOOT.z + 1, 9, 0.38, 1.4, WOOD, { up: 5 }); bits.burst(10, s * 5.2, 0.4, FOOT.z + 1, 5, 2.6, 1, DUST, { fall: -0.6, drag: 3, feather: 2 }) } } else { play('roar', 0.75, 1, 0.3); shake(0.35) } if (first && !taught.ring) { taught.ring = true; hint(touch ? 'Jump over it, or Dodge through it' : 'Space: jump over it. Q: dodge through it.', 3.2) } break
     case 'fan': play('throw', 0.8); break
     case 'hand': play('wind', 0.6); { const a = f.g.hands.at(-1)!; setTimeout(() => { if (mode === 'fight') { play('swing', 0.95); shake(0.25) } }, a.warn * 1000) } break
     case 'land': play('land', 0.42, 0.85 + Math.random() * 0.4, 0.05); shake(0.16); bits.burst(9, e.x, 0.2, e.z, 6, 0.26, 0.9, WOOD, { up: 3 }); glow.burst(7, e.x, 0.3, e.z, 7, 0.3, 0.4, SPARK); break
@@ -100,9 +102,9 @@ function feel(e: Ev) {
 const up = (s: string) => s[0].toUpperCase() + s.slice(1), GOT = { slam: 'Its slam', roar: 'Its roar', throws: up(card.throws ?? 'a flying number'), falls: up(card.falls ?? 'a falling cog'), swings: up(card.swings ?? 'the minute hand') }
 function finish(won: boolean) {
   if (!ours) void server.mutation(api.bosses.fought, { slug, won }).catch(() => {})
-  if (mode !== 'fight') return; mode = 'end'; $('hud').hidden = $('pad').hidden = true; $('end').hidden = false; const n = f.g.taken, s = Math.round(f.g.t)
+  if (mode !== 'fight') return; mode = 'end'; losses = won ? 0 : losses + 1; $('hud').hidden = $('pad').hidden = true; $('end').hidden = false; const n = f.g.taken, s = Math.round(f.g.t)
   $('etitle').textContent = won ? card.won : card.lost
-  $('etext').textContent = won ? `${boss.name} went down in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. ${n ? `You were hit ${n} time${n > 1 ? 's' : ''}.` : 'It never touched you.'}` : `${GOT[f.g.by || 'roar']} got you. ${boss.name} ${f.g.back ? 'had already been beaten once. So close.' : `had ${Math.ceil(f.g.hp / f.g.max * 100)}% left.`}`
+  $('etext').textContent = won ? `${boss.name} went down in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. ${n ? `You were hit ${n} time${n > 1 ? 's' : ''}.` : 'It never touched you.'}` : `${GOT[f.g.by || 'roar']} got you. ${boss.name} ${f.g.back ? 'had already been beaten once. So close.' : `had ${Math.ceil(f.g.hp / f.g.max * 100)}% left.`}${losses < 3 ? ' It will be a little slower next time.' : ''}`
   $('again').focus({ preventScroll: true })
 }
 // the warm-up, on the boss's shadow, so the real one is still a surprise
@@ -110,8 +112,8 @@ let lesson: ReturnType<typeof practice> | null = null, told = '', ending = 0
 const mark = new T.Mesh(new T.RingGeometry(0.95, 1.25, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: C(2.4, 1.5, 0.5), transparent: true, depthWrite: false })); mark.visible = false; mark.position.y = 0.04; scene.add(mark)
 const cap = (...k: string[]) => k.map(x => `<kbd>${x}</kbd>`).join('')
 const TELL: Record<Step, [string, string]> = touch
-  ? { move: ['', 'Drag on the left to walk to the light. You shoot by yourself.'], dodge: ['', 'Tap Dodge as the ring reaches you. You dash right through it.'], big: ['', 'Three dodges load your big shot. Tap Big shot!'], done: ['', 'You are ready. Here it comes.'] }
-  : { move: [cap('W', 'A', 'S', 'D') + ' or ' + cap('←', '↑', '↓', '→'), 'Walk to the light. You shoot by yourself.'], dodge: [cap('Space'), 'Dash through the ring as it reaches you.'], big: [cap('E') + ' or click', 'Three dodges load your big shot. Fire it!'], done: ['', 'You are ready. Here it comes.'] }
+  ? { move: ['', 'Drag on the left to walk to the light. You shoot by yourself.'], jump: ['', 'Tap Jump to hop over the ring.'], dodge: ['', 'Tap Dodge to dash right through the ring.'], big: ['', 'Every 3 attacks you get past load your big shot. Tap it!'], done: ['', 'You are ready. Here it comes.'] }
+  : { move: [cap('W', 'A', 'S', 'D') + ' or ' + cap('←', '↑', '↓', '→'), 'Walk to the light. You shoot by yourself.'], jump: [cap('Space'), 'Jump over the ring.'], dodge: [cap('Q'), 'Dodge right through the ring.'], big: [cap('E') + ' or click', 'Every 3 attacks you get past load your big shot. Fire it!'], done: ['', 'You are ready. Here it comes.'] }
 function warmUp() {
   wake(); film.unlock(); const v = $<HTMLVideoElement>('enter'); v.muted = true; void v.play().then(() => { if (lesson) { v.pause(); v.currentTime = 0 } }).catch(() => {}) // a phone lets it play later only if it has played inside a tap
   $('start').hidden = true; $('hud').hidden = false; $('pad').hidden = !touch; $('lesson').hidden = false; $('skip').hidden = false; $('skip').textContent = 'Skip practice'; $('skip').onclick = () => warmed(false)
@@ -123,17 +125,17 @@ function warmed(all: boolean) {
   enter()
 }
 function teach(real: number) {
-  const p = lesson!.p, n = f.g.hero.charge; document.body.dataset.step = p.step; const words = p.step === 'dodge' && p.missed ? (touch ? 'Not quite. Tap Dodge just as the ring touches you.' : 'Not quite. Press Space just as the ring touches you.') : p.step === 'dodge' && n ? `Yes! ${CHARGE - n} more.` : TELL[p.step][1]
+  const p = lesson!.p, n = f.g.hero.charge; document.body.dataset.step = p.step; const words = p.missed && (p.step === 'jump' || p.step === 'dodge') ? (p.step === 'jump' ? 'Almost. Jump just before the ring reaches you.' : 'Almost. Dodge just as the ring touches you.') : p.step === 'dodge' && n > 1 ? `Yes! ${CHARGE - n} more.` : TELL[p.step][1]
   if (told !== p.step + words) { if (told && !p.missed) play('ding', 0.6, 1.3); told = p.step + words; $('lkeys').innerHTML = TELL[p.step][0]; $('ltext').textContent = words }
   mark.visible = p.step === 'move'; if (mark.visible) { const s = SPOTS[p.spot]; mark.position.x = s.x; mark.position.z = s.z; mark.scale.setScalar(1 + Math.sin(t * 5) * 0.1); glow.add(s.x + (Math.random() - 0.5) * 1.8, 0.1, s.z + (Math.random() - 0.5) * 1.8, 0, 2.2, 0, 0.16, 0.7, GOLD, 0, 1) }
-  $('lesson').classList.toggle('now', p.near); if (p.near && !n) slow = Math.min(slow, 0.4) // the first ring waits for you a little
+  $('lesson').classList.toggle('now', p.near); if (p.near && n < 2) slow = Math.min(slow, 0.4) // the first rings wait for you a little
   if (p.step === 'done' && (ending += real) > 1.9) warmed(true)
 }
 function begin() {
   $('start').hidden = $('end').hidden = $('card').hidden = $('enter').hidden = $('skip').hidden = true; $<HTMLVideoElement>('enter').pause(); $('hud').hidden = false; $('pad').hidden = !touch
-  f = fight(boss, (Math.random() * 1e9) | 0); mode = 'fight'; slow = 1; stop = 0; acc = 0; rose = false; first = runs++ === 0; film.u.tint.value.setRGB(1, 1, 1); film.whole(); film.play('idle'); startMusic(1); show(); down.clear()
+  f = fight(ease(boss, losses), (Math.random() * 1e9) | 0); mode = 'fight'; slow = 1; stop = 0; acc = 0; rose = false; first = runs++ === 0; film.u.tint.value.setRGB(1, 1, 1); film.whole(); film.play('idle'); startMusic(1); show(); down.clear()
   if (first) hint(touch ? 'Drag the left side to move. You shoot by yourself.' : 'WASD or arrows to move. You shoot by yourself.', 2.6)
-  if (location.hash === '#test') Object.assign(window, { __f: f, __keys: keys, __ask: { dash: () => { dashAsk = 0.14 }, big: () => { bigAsk = 0.3 } }, __fps: fps, __level: level })
+  if (location.hash === '#test') Object.assign(window, { __f: f, __keys: keys, __ask: { jump: () => { jumpAsk = 0.16 }, dash: () => { dashAsk = 0.14 }, big: () => { bigAsk = 0.3 } }, __fps: fps, __level: level })
 }
 function enter() {
   const v = $<HTMLVideoElement>('enter'); mode = 'enter'; $('start').hidden = true; v.hidden = false; $('skip').hidden = false; let gone = false, roared = false
@@ -154,11 +156,11 @@ function frame(now: number) {
   requestAnimationFrame(frame); const real = Math.min(0.05, (now - before) / 1000), ms = now - before; before = now; t += real
   if (mode === 'fight') { fps.n++; if (ms > 25) fps.slow++; fps.worst = Math.max(fps.worst, ms); avg += (ms - avg) * 0.03; checked += real; if (checked > 3 && avg > 21 && ratio > 0.8) { ratio *= 0.82; size(); checked = 0; avg = 16 } }
   if (mode === 'fight' || mode === 'end') {
-    dashAsk -= real; bigAsk -= real; let x = stick.x, z = stick.z; for (const k of down) { const m = MOVE[k]; if (m) { if (m[0]) x = m[0]; if (m[1]) z = m[1] } } // the newest key wins
+    jumpAsk -= real; dashAsk -= real; bigAsk -= real; let x = stick.x, z = stick.z; for (const k of down) { const m = MOVE[k]; if (m) { if (m[0]) x = m[0]; if (m[1]) z = m[1] } } // the newest key wins
     if (location.hash !== '#test' || x || z) { keys.x = x; keys.z = z }
     if (stop > 0) stop -= real; else acc += real * slow
     slow += (1 - slow) * (1 - Math.exp(-real * 1.1)); let n = 0
-    while (acc >= 1 / 120 && n++ < 8) { acc -= 1 / 120; keys.dash = dashAsk > 0; keys.big = bigAsk > 0; const ev = f.step(1 / 120, keys); lesson?.watch(f, ev); for (const e of ev) { if (e.k === 'dash') dashAsk = 0; if (e.k === 'big') bigAsk = 0; feel(e) } }
+    while (acc >= 1 / 120 && n++ < 8) { acc -= 1 / 120; keys.jump = jumpAsk > 0; keys.dash = dashAsk > 0; keys.big = bigAsk > 0; const ev = f.step(1 / 120, keys); lesson?.watch(f, ev); for (const e of ev) { if (e.k === 'jump') jumpAsk = 0; if (e.k === 'dash') dashAsk = 0; if (e.k === 'big') bigAsk = 0; feel(e) } }
     if (lesson) teach(real)
     if (f.g.state === 'down' && !rose && f.g.since > 3.4) { rose = true; say('nine'); play('wind', 0.9, 0.7); setTimeout(() => { if (mode === 'fight') { film.spring(); shake(0.5) } }, 1700) }
   }

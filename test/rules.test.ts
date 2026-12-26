@@ -30,3 +30,7 @@ test('it comes back once, then it is beaten', () => {
 })
 test('five hits lose the fight, and nothing more happens to you', () => { const { f, ev } = play(clock, 90); expect(f.g.state).toBe('lost'); expect(count(ev, 'lost')).toBe(1); expect(f.g.hero.hp).toBe(0) })
 test('the same seed and the same keys give the same fight', () => { const k = (f: ReturnType<typeof fight>) => ({ ...still, x: Math.sin(f.g.t), dash: f.g.t % 2 < 0.02 }); expect(JSON.stringify(play(clock, 40, k, 7).f.g)).toBe(JSON.stringify(play(clock, 40, k, 7).f.g)) })
+const near = (f: ReturnType<typeof fight>) => f.g.rings.some(r => { const e = Math.hypot(f.g.hero.x, f.g.hero.z + 4) - r.t * r.speed; return e > 0 && e < 2 })
+test('jumping a ring costs nothing and loads the big shot once', () => { const { f, ev } = play(one({ at: 0, do: 'ring', speed: 8, gap: 0 }), 6, f => ({ ...still, jump: near(f) })); expect(f.g.hero.hp).toBe(HEARTS); expect(count(ev, 'over')).toBe(1); expect(f.g.hero.charge).toBe(1); expect(f.g.hero.y).toBe(0) })
+test('jumping the swing costs nothing', () => { const { f, ev } = play(one({ at: 0, do: 'hand', warn: 1, time: 1 }), 5, f => ({ ...still, jump: f.g.hands.some(a => a.t > 1.3) })); expect(f.g.hero.hp).toBe(HEARTS); expect(count(ev, 'over')).toBe(1) })
+test('jumping does not save you from something thrown or falling', () => { for (const c of [{ at: 0, do: 'fan', n: 1, spread: 0, speed: 11 }, { at: 0, do: 'fall', n: 1, every: 0 }] as Cue[]) expect(play(one(c), 4, () => ({ ...still, jump: true })).f.g.hero.hp).toBe(HEARTS - 1) })

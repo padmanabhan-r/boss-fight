@@ -12,9 +12,9 @@ export interface Boss {
   words: string; name: string; title: string; hp: number; comesBack: number
   opening: string[]; phases: string[][]; rest: number[]; moves: Record<string, Move>
 }
-export interface Keys { x: number; z: number; dash: boolean; big: boolean }
+export interface Keys { x: number; z: number; dash: boolean; big: boolean; jump?: boolean }
 export type Ev =
-  | { k: 'shoot' | 'dash' | 'charge' | 'big' | 'down' | 'rise' | 'won' | 'lost' | 'heart' }
+  | { k: 'shoot' | 'jump' | 'thud' | 'over' | 'dash' | 'charge' | 'big' | 'down' | 'rise' | 'won' | 'lost' | 'heart' }
   | { k: 'ouch'; x: number; z: number }
   | { k: 'hit'; dmg: number; open: boolean; big: boolean; x: number; y: number }
   | { k: 'film'; film: string }
@@ -25,13 +25,13 @@ export type Ev =
 
 export const ARENA = { x: 9, near: 9, far: 0 }
 export const FOOT = { x: 0, z: -4 }
-const SPEED = 7.8, DASH = 17, DASH_FOR = 0.27, SAFE = 0.36, COOL = 0.62, FIRE = 0.15
+const SPEED = 7.8, DASH = 17, DASH_FOR = 0.27, SAFE = 0.36, COOL = 0.62, FIRE = 0.15, JUMP = 8.6, FALL = 24, CLEAR = 0.4 // a jump lasts 0.7 s and is high enough for all but its first and last instant
 export const HEARTS = 5, CHARGE = 3
 
-export interface Ring { id: number; t: number; speed: number; gap: number; at: number }
+export interface Ring { id: number; t: number; speed: number; gap: number; at: number; over?: boolean }
 export interface Coin { id: number; x: number; z: number; vx: number; vz: number; n: number }
 export interface Fall { id: number; x: number; z: number; t: number; land: number; done: boolean }
-export interface Hand { id: number; t: number; from: 1 | -1; warn: number; time: number }
+export interface Hand { id: number; t: number; from: 1 | -1; warn: number; time: number; over?: boolean }
 export interface Shot { id: number; x: number; y: number; z: number; big: boolean; tx: number; ty: number }
 
 export function fight(boss: Boss, seed: number) {
@@ -39,7 +39,7 @@ export function fight(boss: Boss, seed: number) {
   const rnd = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
   const g = {
     t: 0, state: 'fight' as 'fight' | 'down' | 'won' | 'lost', since: 0, phase: 0, hp: boss.hp, max: boss.hp, back: false,
-    hero: { x: 0, z: 6.5, vx: 0, vz: 0, dx: 0, dz: -1, dash: 0, safe: 0, cool: 0, hp: HEARTS, charge: 0, fire: 0.6, dashId: 0, paid: 0, push: 0 },
+    hero: { x: 0, y: 0, vy: 0, z: 6.5, vx: 0, vz: 0, dx: 0, dz: -1, dash: 0, safe: 0, cool: 0, hp: HEARTS, charge: 0, fire: 0.6, dashId: 0, paid: 0, push: 0 },
     move: null as Move | null, name: '', mt: 0, cue: 0, wait: 1.1, stun: 0, bag: [] as string[], opening: [...boss.opening],
     rings: [] as Ring[], coins: [] as Coin[], falls: [] as Fall[], hands: [] as Hand[], shots: [] as Shot[], taken: 0, by: '' as '' | 'slam' | 'roar' | 'throws' | 'falls' | 'swings',
   }
@@ -58,6 +58,8 @@ export function fight(boss: Boss, seed: number) {
     if (h.hp <= 0) { g.state = 'lost'; g.since = 0; ev.push({ k: 'lost' }) }
     return true
   }
+  /** Rings and swings run along the table: in the air you are over them, and clearing one loads the big shot just as a dodge does. */
+  function low(a: Ring | Hand, by: 'slam' | 'roar' | 'swings') { if (h.y > CLEAR && h.dash <= 0) { if (!a.over) { a.over = true; ev.push({ k: 'over' }); if (h.charge < CHARGE) { h.charge++; ev.push({ k: 'charge' }) } } } else if (!a.over) touch(by) }
   function clear() { g.rings = []; g.coins = []; g.falls = []; g.hands = [] }
   function next() {
     let n = g.opening.shift()
@@ -104,17 +106,19 @@ export function fight(boss: Boss, seed: number) {
       if (len > 0.15) { h.dx = kx / len; h.dz = kz / len }
       // Standing still, a dodge goes into the attack and out the other side, not along with it.
       if (k.dash && h.cool <= 0) { h.dash = DASH_FOR; h.cool = COOL; h.safe = Math.max(h.safe, SAFE); h.dashId++; if (len <= 0.15) { h.dx = 0; h.dz = -1 } ev.push({ k: 'dash' }) }
+      if (k.jump && h.y <= 0 && h.dash <= 0) { h.vy = JUMP; h.y = 0.001; ev.push({ k: 'jump' }) }
       if (h.push > 0) { h.push -= dt; const d = Math.hypot(h.x - FOOT.x, h.z - FOOT.z) || 1; h.vx = (h.x - FOOT.x) / d * 11; h.vz = (h.z - FOOT.z) / d * 11 }
       else if (h.dash > 0) { h.vx = h.dx * DASH; h.vz = h.dz * DASH }
       else { const f = 1 - Math.exp(-dt * 16); h.vx += (kx * SPEED - h.vx) * f; h.vz += (kz * SPEED - h.vz) * f }
     } else { h.vx *= 0.9; h.vz *= 0.9 }
+    if (h.y > 0) { h.vy -= FALL * dt; h.y += h.vy * dt; if (h.y <= 0) { h.y = h.vy = 0; ev.push({ k: 'thud' }) } }
     h.x = Math.max(-ARENA.x, Math.min(ARENA.x, h.x + h.vx * dt)); h.z = Math.max(ARENA.far, Math.min(ARENA.near, h.z + h.vz * dt))
 
     // shooting: small sparks by themselves, the big one when it is loaded
     if (g.state === 'fight') {
       h.fire -= dt
-      if (h.fire <= 0 && h.dash <= 0) { h.fire = FIRE; g.shots.push({ id: ids++, x: h.x + 0.35, y: 1.5, z: h.z - 0.5, big: false, tx: (rnd() - 0.5) * 3, ty: 4.9 + (rnd() - 0.5) * 3 }); ev.push({ k: 'shoot' }) }
-      if (k.big && h.charge >= CHARGE) { h.charge = 0; g.shots.push({ id: ids++, x: h.x, y: 1.6, z: h.z - 0.6, big: true, tx: 0, ty: 5.2 }); ev.push({ k: 'big' }) }
+      if (h.fire <= 0 && h.dash <= 0) { h.fire = FIRE; g.shots.push({ id: ids++, x: h.x + 0.35, y: h.y + 1.5, z: h.z - 0.5, big: false, tx: (rnd() - 0.5) * 3, ty: 4.9 + (rnd() - 0.5) * 3 }); ev.push({ k: 'shoot' }) }
+      if (k.big && h.charge >= CHARGE) { h.charge = 0; g.shots.push({ id: ids++, x: h.x, y: h.y + 1.6, z: h.z - 0.6, big: true, tx: 0, ty: 5.2 }); ev.push({ k: 'big' }) }
     }
     for (const b of g.shots) {
       const v = b.big ? 26 : 36, dx = b.tx - b.x, dy = b.ty - b.y, dz = FOOT.z - 0.4 - b.z, d = Math.hypot(dx, dy, dz) || 1, m = Math.min(d, v * dt)
@@ -138,7 +142,7 @@ export function fight(boss: Boss, seed: number) {
 
     // attacks
     const ha = Math.atan2(h.x - FOOT.x, h.z - FOOT.z), hd = Math.hypot(h.x - FOOT.x, h.z - FOOT.z)
-    for (const r of g.rings) { r.t += dt; const off = Math.abs(ha - r.at); if (Math.abs(hd - r.t * r.speed) < 0.45 && off > r.gap / 2 - 0.35 / hd) touch(r.gap ? 'roar' : 'slam') }
+    for (const r of g.rings) { r.t += dt; const off = Math.abs(ha - r.at); if (Math.abs(hd - r.t * r.speed) < 0.45 && off > r.gap / 2 - 0.35 / hd) low(r, r.gap ? 'roar' : 'slam') }
     g.rings = g.rings.filter(r => r.t * r.speed < 24)
     for (const c of g.coins) { c.x += c.vx * dt; c.z += c.vz * dt; if (Math.hypot(c.x - h.x, c.z - h.z) < 0.95 && touch('throws')) c.id = -c.id }
     g.coins = g.coins.filter(c => c.id > 0 && c.z < 17 && Math.abs(c.x) < 22)
@@ -148,7 +152,7 @@ export function fight(boss: Boss, seed: number) {
       if (!f.done && f.t >= f.land) { f.done = true; ev.push({ k: 'land', x: f.x, z: f.z }); if (Math.hypot(f.x - h.x, f.z - h.z) < 1.5) touch('falls') }
     }
     g.falls = g.falls.filter(f => f.t < f.land + 0.5)
-    for (const a of g.hands) { a.t += dt; if (a.t > a.warn) { const d = ha - handAt(a); if (Math.abs(d) < 1.2 && Math.abs(Math.sin(d)) * hd < 0.6) touch('swings') } }
+    for (const a of g.hands) { a.t += dt; if (a.t > a.warn) { const d = ha - handAt(a); if (Math.abs(d) < 1.2 && Math.abs(Math.sin(d)) * hd < 0.6) low(a, 'swings') } }
     g.hands = g.hands.filter(a => a.t < a.warn + a.time + 0.15)
     return ev
   }
