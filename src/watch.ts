@@ -1,5 +1,5 @@
-// Tells us when something breaks on somebody's phone or laptop. Off until a Sentry address is set.
+// Tells us when something breaks on somebody's phone or laptop. No names, words or voices are sent.
 import * as Sentry from '@sentry/browser'
-const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined
-if (dsn) Sentry.init({ dsn, dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false }, tracesSampleRate: 0, environment: location.hostname === 'localhost' ? 'local' : 'online' })
+const dsn = 'https://f53b3cd2b6c451f4f12795474bd25246@o4512628133724160.ingest.us.sentry.io/4512628137000963' // it can only receive reports, so it is safe to publish
+Sentry.init({ dsn, dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false }, tracesSampleRate: 0, initialScope: { tags: { app: 'boss-fight' } }, environment: location.hostname === 'localhost' ? 'local' : 'online' })
 const boss = new URLSearchParams(location.search).get('boss'); if (boss) Sentry.setTag('boss', boss)

@@ -14,7 +14,7 @@ import { internalAction, type ActionCtx } from './_generated/server'
 
 if (process.env.SENTRY_DSN) Sentry.init({ dsn: process.env.SENTRY_DSN, dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false }, defaultIntegrations: false })
 /** Tell us which part of which boss went wrong. What the player typed is not sent. */
-async function report(e: unknown, part: string, boss: string) { console.error(part, String(e).slice(0, 300)); if (!process.env.SENTRY_DSN) return; Sentry.captureException(e, { tags: { part, boss } }); await Sentry.flush(2000) }
+async function report(e: unknown, part: string, boss: string) { console.error(part, String(e).slice(0, 300)); if (!process.env.SENTRY_DSN) return; Sentry.captureException(e, { tags: { app: 'boss-fight', part, boss } }); await Sentry.flush(2000) }
 const CLOSED = 'The workshop has run out of clay for now. Fight one of these instead.'
 export const write = internalAction({
   args: { boss: v.id('bosses'), words: v.string(), tries: v.number() }, returns: v.null(),

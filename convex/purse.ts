@@ -4,7 +4,7 @@ import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from
 // Money for making bosses. Nothing is bought unless the purse names that part and still has room for it. With no purse, nothing is bought at all.
 const FILMS = ['idle', 'slam', 'ring', 'throw']
 /** The most one go at a part can cost, in cents, rounded up. Noises and music are not paid for from this purse, but they wait for a yes too. */
-export const price = (name: string) => name === 'sheet' ? 1 : name === 'sounds' ? 0 : name.startsWith('v-') ? 1 : name === 'enter' ? 20 : FILMS.includes(name) ? 13 : 2
+export const price = (name: string) => name === 'sheet' ? 1 : name === 'sounds' ? 0 : name.startsWith('v-') ? 1 : name === 'enter' ? 20 : FILMS.includes(name) ? 13 : name.startsWith('scene') ? 3 : 2
 export const WHOLE = 100 // a complete boss, in cents
 const purse = (ctx: QueryCtx) => ctx.db.query('purse').first()
 /** Take the money for one go at one part. False means do not buy it. */
