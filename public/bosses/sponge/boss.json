@@ -1,0 +1,27 @@
+{
+ "words": "a sponge with a clown nose and egg eyes",
+ "name": "SOAKZILLA",
+ "title": "Soaked and furious!",
+ "screen": "green",
+ "back": [
+  4,
+  164,
+  74
+ ],
+ "glow": "#ff6ec7",
+ "style": "wild",
+ "favourite": "slam",
+ "pitch": 1.05,
+ "won": "Dish duty's yours now.",
+ "lost": "You're soaked. Again.",
+ "shots": 2,
+ "throws": "a slippery lime-green soap bar, still dripping",
+ "falls": "a heavy white porcelain soap dish",
+ "swings": "a long striped wooden bath brush sweeping low",
+ "shapes": {
+  "throws": 1.348,
+  "falls": 1.294,
+  "swings": 0.102
+ },
+ "small": true
+}

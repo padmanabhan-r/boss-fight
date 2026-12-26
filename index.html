@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#0a0a10"><title>Boss Fight</title></head>
+<body>
+<canvas id="game" aria-label="The fight"></canvas>
+<div id="hurt"></div>
+<div id="hud" hidden>
+  <div id="boss"><span id="bname"></span><div id="bar"><i id="ghost"></i><i id="hp"></i></div></div>
+  <div id="you"><div id="hearts"></div><div id="load"><span></span><span></span><span></span><b id="loadword"></b></div></div>
+  <p id="hint" aria-live="polite"></p>
+</div>
+<div id="card" hidden><p id="ctitle"></p><h2 id="cname"></h2></div>
+<video id="enter" playsinline preload="auto" hidden></video>
+<div id="boom" hidden></div>
+<button id="skip" hidden>Skip</button>
+<div id="pad" hidden><div id="stick"><i></i></div><button id="bdash">Dodge</button><button id="bbig">Big shot</button></div>
+<main id="start" hidden><div class="words"><h1>Can you beat it?</h1><p id="typed"></p><button id="go" disabled>Loading</button><nav><a href="/">Make your own</a></nav></div></main>
+<main id="end" hidden><div class="words"><h1 id="etitle"></h1><p id="etext"></p><button id="again">Fight again</button><nav><a href="#" id="share">Share this boss</a><a href="/">Fight another</a></nav></div></main>
+<a id="news" hidden></a>
+<div id="home"></div>
+<script type="module" src="/src/app.ts"></script>
+</body></html>

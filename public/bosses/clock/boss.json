@@ -1,0 +1,18 @@
+{
+ "words": "my alarm clock",
+ "name": "OLD SIX A.M.",
+ "title": "It rings. You lose.",
+ "screen": "green",
+ "back": [
+  2,
+  169,
+  72
+ ],
+ "glow": "#ff8c24",
+ "style": "heavy",
+ "favourite": "roar",
+ "pitch": 1,
+ "won": "You can sleep in.",
+ "lost": "Six a.m. wins again.",
+ "small": true
+}

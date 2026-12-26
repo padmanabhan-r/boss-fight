@@ -1,0 +1,26 @@
+{
+ "words": "A potato with chicken legs and bunny ears",
+ "name": "SPUD HOPPER",
+ "title": "I yam unstoppable!",
+ "screen": "pink",
+ "back": [
+  251,
+  3,
+  248
+ ],
+ "glow": "#ffd24d",
+ "style": "quick",
+ "favourite": "slam",
+ "pitch": 1,
+ "won": "No mash tonight.",
+ "lost": "Dinner is served.",
+ "throws": "a cold foil-wrapped pat of yellow butter",
+ "falls": "a heavy hessian sack of brown potatoes",
+ "swings": "a long bamboo garden cane it punts spinning low across the table",
+ "shapes": {
+  "throws": 1.232,
+  "falls": 0.951,
+  "swings": 0.053
+ },
+ "small": true
+}

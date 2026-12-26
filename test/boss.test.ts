@@ -1,0 +1,17 @@
+import { expect, test } from 'vitest'
+import { build, type Favourite, type Style } from '../src/boss'
+import { fight, FOOT, handAt, type Fight, type Keys } from '../src/rules'
+/** A careful player: walks out of the marks, dodges through everything else, fires when loaded. */
+function careful(f: Fight): Keys {
+  const g = f.g, h = g.hero, hd = Math.hypot(h.x - FOOT.x, h.z - FOOT.z), ha = Math.atan2(h.x - FOOT.x, h.z - FOOT.z); let x = -h.x * 0.25, z = (5.5 - h.z) * 0.3, dash = false
+  for (const q of g.falls) if (q.t > -0.1 && !q.done) { const dx = h.x - q.x, dz = h.z - q.z, d = Math.hypot(dx, dz) || 0.01; if (d < 2.6) { x += dx / d * 3 + (d < 0.1 ? 1 : 0); z += dz / d * 3 } }
+  for (const c of g.coins) if (Math.hypot(c.x - h.x, c.z - h.z) < 2.2) dash = true
+  for (const r of g.rings) { const e = hd - r.t * r.speed; if (e > 0 && e < 1.5 && (!r.gap || Math.abs(ha - r.at) > r.gap / 2 - 0.05)) dash = true }
+  for (const q of g.hands) if (q.t > q.warn && Math.abs(ha - handAt(q)) * hd < 3.2 && (ha - handAt(q)) * q.from < 0) { dash = true; x += q.from * 4 }
+  const L = Math.max(1, Math.hypot(x, z)); return { x: x / L, z: z / L, dash, big: h.charge >= 3 }
+}
+const S: Style[] = ['heavy', 'quick', 'wild', 'sly'], F: Favourite[] = ['slam', 'roar', 'throw', 'sweep']
+test.each(S.flatMap(s => F.map(v => [s, v] as const)))('a %s boss that loves to %s can be beaten, in one to two minutes', (s, v) => {
+  const runs = [1, 2, 3, 4, 5, 6].map(seed => { const f = fight({ words: '', name: '', title: '', ...build(s, v) }, seed); while (f.g.t < 200 && f.g.state !== 'won' && f.g.state !== 'lost') f.step(1 / 120, careful(f)); return { end: f.g.state, t: Math.round(f.g.t), hits: f.g.taken } })
+  const won = runs.filter(r => r.end === 'won'); console.log(s, v, runs.map(r => `${r.end} ${r.t}s ${r.hits}`).join(' | ')); expect(won.length).toBeGreaterThanOrEqual(3); expect(Math.max(...won.map(r => r.t))).toBeLessThan(120)
+})

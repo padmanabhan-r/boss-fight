@@ -1,0 +1,26 @@
+{
+ "words": "a popcorn tub with a wand, a wizard hat, and a snake-like tail",
+ "name": "KERNEL KHAN",
+ "title": "Butter believe it!",
+ "screen": "pink",
+ "back": [
+  250,
+  3,
+  248
+ ],
+ "glow": "#ffd24a",
+ "style": "wild",
+ "favourite": "throw",
+ "pitch": 0.9,
+ "won": "Finally, peace and quiet butter.",
+ "lost": "You've been thoroughly buttered.",
+ "throws": "a steaming golden caramel popcorn kernel, hot as a coal",
+ "falls": "an enormous glass salt shaker with a dented silver top",
+ "swings": "a giant red-and-white striped paper straw, stiff as a broom handle",
+ "shapes": {
+  "throws": 0.937,
+  "falls": 0.456,
+  "swings": 0.027
+ },
+ "small": true
+}

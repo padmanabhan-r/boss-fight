@@ -1,0 +1,56 @@
+import { ConvexAuthProvider, useAuthActions } from '@convex-dev/auth/react'
+import { ConvexReactClient, useConvexAuth, useMutation, useQuery } from 'convex/react'
+import { ConvexError } from 'convex/values'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { createRoot } from 'react-dom/client'
+import { api } from '../convex/_generated/api'
+import { Confirm, Login, Reset } from './login'
+import { Speak } from './speak'
+import { opening, sound } from './title'
+opening()
+const Sound = () => { const on = useSyncExternalStore(sound.watch, sound.on); return <button className="plain" aria-pressed={on} onClick={sound.flip}>{on ? 'Sound on' : 'Sound off'}</button> }
+const OURS = [['potato', 'SPUD HOPPER', 'a potato with chicken legs and bunny ears'], ['sponge', 'SOAKZILLA', 'a sponge with a clown nose and egg eyes'], ['popcorn', 'KERNEL KHAN', 'a popcorn tub with a wand, a wizard hat and a snake-like tail'], ['clock', 'OLD SIX A.M.', 'my alarm clock']] as const
+const IDEAS = ['my boss books meetings at 5 on a Friday', 'a seagull who wants my chips', 'my flatmate never washes up', 'a furious pickle who thinks it is a wrestler', 'the printer that jams when I am late', 'a toaster with trust issues']
+interface One { slug: string; words: string; name?: string; picture?: string | null; fights?: number; beaten?: number }
+const record = (b: One) => !b.fights ? 'Nobody has fought it yet' : `Won ${b.fights - (b.beaten ?? 0)}, beaten ${b.beaten}`
+const Boss = ({ b, ours }: { b: One; ours?: boolean }) => <a className="boss" href={`/?boss=${b.slug}`}><img src={ours ? `/bosses/${b.slug}/poster.jpg` : b.picture ?? ''} alt="" loading="lazy" /><b>{b.name}</b><span>{b.words}</span>{!ours && <i>{record(b)}</i>}</a>
+const STEPS = [[0, 'Finding its face'], [8, 'Sharpening its weapons'], [35, 'Teaching it to roar'], [60, 'Rehearsing the big entrance'], [85, 'Making it angrier']] as const
+function Making({ slug }: { slug: string }) {
+  const b = useQuery(api.bosses.get, { slug }); if (!b) return null; const pc = b.total ? Math.round(b.done / b.total * 100) : 0
+  return <section className="making" aria-live="polite">{b.files.still && <img src={b.files.still} alt={`${b.name}, just made`} />}<div><h2>{b.name ?? 'Thinking it up'}</h2><p>{b.title ?? b.words}</p><div className="bar" role="progressbar" aria-valuenow={pc}><i style={{ width: `${Math.max(4, pc)}%` }} /></div><p>{b.status === 'writing' ? 'Working out who it is' : STEPS.findLast(s => pc >= s[0])![1]}. About three minutes in all.</p><a className="button" href="/?boss=potato">Fight a potato while you wait</a></div></section>
+}
+function Home() {
+  const { isAuthenticated, isLoading } = useConvexAuth(), { signOut } = useAuthActions(), who = useQuery(api.users.me), mine = useQuery(api.bosses.mine), all = useQuery(api.bosses.latest), make = useMutation(api.bosses.make)
+  const [words, setWords] = useState(localStorage.getItem('words') ?? ''), [asking, setAsking] = useState(false), [error, setError] = useState(''), [sent, setSent] = useState(false), [sure, setSure] = useState(false), [last, setLast] = useState(localStorage.getItem('making')), [idea] = useState(() => IDEAS[Math.floor(Math.random() * IDEAS.length)])
+  const watched = useQuery(api.bosses.get, last ? { slug: last } : 'skip'), busy = mine?.bosses.find(b => b.status !== 'ready'), left = mine ? mine.each - mine.bosses.length : 1
+  useEffect(() => { if (watched && (watched.status === 'refused' || watched.status === 'failed')) { setError(watched.note ?? 'That one did not work. Try another.'); localStorage.removeItem('making'); setLast(null) } }, [watched])
+  /** One each, so ask before it is used up. */
+  function go() {
+    setError(''); localStorage.setItem('words', words); if (words.trim().length < 3) { setError('Describe somebody first.'); return } if (!isAuthenticated) { localStorage.setItem('go', '1'); setAsking(true); return }
+    localStorage.removeItem('go'); setSure(true)
+  }
+  async function yes() {
+    setSent(true); try { const slug = await make({ words }); localStorage.setItem('making', slug); setLast(slug); setWords(''); localStorage.removeItem('words') } catch (e) { setError(e instanceof ConvexError ? String(e.data) : 'Something went wrong. Please try again.') } finally { setSent(false); setSure(false) }
+  }
+  useEffect(() => { if (!isAuthenticated) return; setAsking(false); if (localStorage.getItem('go')) go() }, [isAuthenticated])
+  return <div className="page">
+    <header><img className="mark" src="/title/logo.webp" alt="Boss Fight" /><Sound />{!isLoading && (who ? <><span>{who.name}</span><button className="plain" onClick={() => void signOut()}>Log out</button></> : <button className="plain" onClick={() => setAsking(true)}>Log in</button>)}</header>
+    <div className="hero">
+      <h1>Who do you want to fight?</h1>
+      <p className="rule"><b>Made-up characters only.</b> No photos of people, no real names, nobody famous.</p>
+      {asking && !isAuthenticated ? <Login close={() => { localStorage.removeItem('go'); setAsking(false) }} /> : busy ? <Making slug={busy.slug} /> : left > 0 && sure ? <div className="panel sure" role="group" aria-labelledby="sure"><h2 id="sure">Is this what you want?</h2><blockquote>{words.trim()}</blockquote><p><b>You can only do this once.</b> After this you can fight it as often as you like, but you can't swap it for another.</p><div className="row"><button autoFocus disabled={sent} onClick={() => void yes()}>{sent ? 'One moment' : 'Yes, bring it to life'}</button><button type="button" className="plain" disabled={sent} onClick={() => setSure(false)}>Let me change it</button></div></div> : left > 0 ? <form onSubmit={e => { e.preventDefault(); go() }}>
+        <label className="ask" htmlFor="words">Dream up a character, or tell us what drives you mad. We turn it into a creature, it comes alive, and you fight.</label>
+        <textarea id="words" rows={2} maxLength={160} value={words} placeholder={idea} onChange={e => setWords(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go() } }} />
+        {error && <p className="bad" role="alert">{error}</p>}
+        <div className="row"><button disabled={sent}>{sent ? 'One moment' : 'Bring it to life'}</button><Speak heard={setWords} wrong={setError} /><span><b>Limited free preview.</b> You get one, so make it count.</span></div>
+        <p className="small">Someone getting on your nerves? Tell us what they do, not who they are. Characters from films and games are out too.</p>
+      </form> : <p className="ask">You have made your character. Time to fight it.</p>}
+    </div>
+    {!!mine?.bosses.some(b => b.status === 'ready') && <section><h2>Yours</h2><div className="line">{mine.bosses.filter(b => b.status === 'ready').map(b => <Boss key={b.slug} b={b} />)}</div></section>}
+    <section><h2>Ready to fight</h2><div className="line">{all?.filter(b => !mine?.bosses.some(m => m.slug === b.slug)).map(b => <Boss key={b.slug} b={b} />)}{OURS.map(([slug, name, words]) => <Boss key={slug} ours b={{ slug, name, words }} />)}</div></section>
+  </div>
+}
+const client = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL)
+const path = location.pathname, code = path === '/validate-email' || path === '/reset-password' ? new URLSearchParams(location.search).get('code') : null
+document.body.classList.add('front')
+createRoot(document.getElementById('home')!).render(<ConvexAuthProvider client={client} api={{ refreshSession: api.auth.refreshSession, signOut: api.auth.signOut, isAuthenticated: api.auth.isAuthenticated }}>{code && location.pathname === '/validate-email' ? <div className="page"><Confirm code={code} /></div> : code && location.pathname === '/reset-password' ? <div className="page"><Reset code={code} /></div> : <Home />}</ConvexAuthProvider>)
