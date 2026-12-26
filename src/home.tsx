@@ -20,6 +20,7 @@ function Making({ slug }: { slug: string }) {
   const b = useQuery(api.bosses.get, { slug }); if (!b) return null; const pc = b.total ? Math.round(b.done / b.total * 100) : 0
   return <section className="making" aria-live="polite"><div className="stage">{b.files.poster ?? b.files.start ? <img src={b.files.poster ?? b.files.start} alt={`${b.name}, just made`} /> : b.files.still && <Cut src={b.files.still} alt={`${b.name}, just made`} />}</div><div><h2>{b.name ?? 'Thinking it up'}</h2><p>{b.title ?? b.words}</p><div className="bar" role="progressbar" aria-valuenow={pc}><i style={{ width: `${Math.max(4, pc)}%` }} /></div><p>{b.status === 'writing' ? 'Working out who it is' : STEPS.findLast(s => pc >= s[0])![1]}. About three minutes in all.</p><a className="button" href="/?boss=potato">Fight a potato while you wait</a></div></section>
 }
+const MADE = [['Convex', 'https://www.convex.dev'], ['Hedra', 'https://www.hedra.com'], ['WorkOS', 'https://workos.com'], ['AssemblyAI', 'https://www.assemblyai.com'], ['Sentry', 'https://sentry.io']] as const
 function Home() {
   const { isAuthenticated, isLoading } = useConvexAuth(), { user, signIn, signOut } = useAuth(), hello = useMutation(api.users.hello), open = useQuery(api.bosses.workshop), mine = useQuery(api.bosses.mine), all = useQuery(api.bosses.latest), make = useMutation(api.bosses.make)
   const [words, setWords] = useState(localStorage.getItem('words') ?? ''), [asking, setAsking] = useState(false), [error, setError] = useState(''), [sent, setSent] = useState(false), [sure, setSure] = useState(false), [last, setLast] = useState(localStorage.getItem('making')), [idea] = useState(() => IDEAS[Math.floor(Math.random() * IDEAS.length)])
@@ -51,6 +52,7 @@ function Home() {
     </div>
     {!!mine?.bosses.some(b => b.status === 'ready') && <section><h2>Yours</h2><div className="line">{mine.bosses.filter(b => b.status === 'ready').map(b => <Boss key={b.slug} b={b} />)}</div></section>}
     <section><h2>Ready to fight</h2><div className="line">{all?.filter(b => !mine?.bosses.some(m => m.slug === b.slug)).map(b => <Boss key={b.slug} b={b} />)}{OURS.map(([slug, name, words]) => <Boss key={slug} ours b={{ slug, name, words }} />)}</div></section>
+    <footer><h2>Made with</h2><div>{MADE.map(([name, site]) => <a key={name} href={site} target="_blank" rel="noreferrer"><img className={name.toLowerCase()} src={`/logos/${name.toLowerCase()}.svg`} alt={name} /></a>)}</div></footer>
   </div>
 }
 const client = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL)
