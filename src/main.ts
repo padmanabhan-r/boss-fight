@@ -15,6 +15,7 @@ const server = new ConvexClient(import.meta.env.VITE_CONVEX_URL)
 import { BossFilm, whole } from './film'
 import { Hero } from './hero'
 import { CHARGE, fight, FOOT, HEARTS, type Ev, type Fight, type Keys } from './rules'
+import { practice, PRACTICE, SPOTS, type Step } from './practice'
 import { level, loadSounds, play, say, sleep, startMusic, stopMusic, wake } from './sound'
 
 const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E
@@ -60,7 +61,7 @@ function tooSoon(dodge: boolean, big: boolean) {
 $('bname').textContent = boss.name; $('cname').textContent = boss.name; $('ctitle').textContent = boss.title
 $('hearts').innerHTML = '<i></i>'.repeat(HEARTS); const hearts = [...$('hearts').children], pips = [...$('load').querySelectorAll('span')]
 let hintFor = 0, taught = { ring: false, charge: false, big: false }, first = true
-function hint(s: string, secs: number) { $('hint').textContent = s; $('hint').classList.add('on'); hintFor = secs }
+function hint(s: string, secs: number) { if (lesson) return; $('hint').textContent = s; $('hint').classList.add('on'); hintFor = secs }
 function show() {
   const h = f.g.hero; hearts.forEach((e, i) => e.classList.toggle('off', i >= h.hp)); pips.forEach((e, i) => e.classList.toggle('on', i < h.charge)); const k = f.g.hp / f.g.max
   $('hp').style.transform = $('ghost').style.transform = `scaleX(${k})`; const full = h.charge >= CHARGE; $('loadword').textContent = full && !touch ? 'E' : ''; $('bbig').classList.toggle('on', full)
@@ -83,8 +84,8 @@ function feel(e: Ev) {
       if (e.big) { stop = 0.13; shake(0.85); zoom = 1; film.flash = 1; film.punch = 0.17; play('slam', 0.9, 1.25); play('roar', 0.55, 0.8); say('face'); glow.burst(90, e.x, e.y, FOOT.z + 0.6, 19, 0.75, 0.9, SPARK, { drag: 2.2, fall: 10 }); bits.burst(26, e.x, e.y, FOOT.z + 0.6, 13, 0.4, 1.8, BRASS, { up: 3 }) }
       else { film.flash = Math.max(film.flash, e.open ? 0.4 : 0.16); film.punch = Math.max(film.punch, 0.012); play('hit', e.open ? 0.3 : 0.14, (e.open ? 1.25 : 0.95) + Math.random() * 0.2, 0.07); glow.burst(e.open ? 6 : 3, e.x, e.y, FOOT.z + 0.4, e.open ? 9 : 6, 0.34, 0.35, SPARK, { drag: 3 }) }
       show(); break
-    case 'ouch': stop = 0.1; shake(0.7); red = 1; play('ouch', 1); bits.burst(34, e.x, 1, e.z, 6, 0.42, 2.6, WHITE, { fall: 1.6, drag: 2.4, up: 2, feather: 1 }); if (Math.random() < 0.4 && f.g.state === 'fight') say('slow'); show(); break
-    case 'ring': if (f.g.name.startsWith('slam')) { play('slam', 1, 1, 0.2); shake(0.7); for (const s of [-1, 1]) { bits.burst(22, s * 5.2, 0.3, FOOT.z + 1, 9, 0.38, 1.4, WOOD, { up: 5 }); bits.burst(10, s * 5.2, 0.4, FOOT.z + 1, 5, 2.6, 1, DUST, { fall: -0.6, drag: 3, feather: 2 }) } } else { play('roar', 0.75, 1, 0.3); shake(0.35) } if (first && !taught.ring) { taught.ring = true; hint(touch ? 'Tap Dodge to roll THROUGH it' : 'Space: dodge THROUGH it', 3.2) } break
+    case 'ouch': stop = 0.1; shake(0.7); red = 1; play('ouch', 1); bits.burst(34, e.x, 1, e.z, 6, 0.42, 2.6, WHITE, { fall: 1.6, drag: 2.4, up: 2, feather: 1 }); if (Math.random() < 0.4 && f.g.state === 'fight' && !lesson) say('slow'); show(); break
+    case 'ring': if (lesson) { play('wind', 0.45); break } if (f.g.name.startsWith('slam')) { play('slam', 1, 1, 0.2); shake(0.7); for (const s of [-1, 1]) { bits.burst(22, s * 5.2, 0.3, FOOT.z + 1, 9, 0.38, 1.4, WOOD, { up: 5 }); bits.burst(10, s * 5.2, 0.4, FOOT.z + 1, 5, 2.6, 1, DUST, { fall: -0.6, drag: 3, feather: 2 }) } } else { play('roar', 0.75, 1, 0.3); shake(0.35) } if (first && !taught.ring) { taught.ring = true; hint(touch ? 'Tap Dodge to roll THROUGH it' : 'Space: dodge THROUGH it', 3.2) } break
     case 'fan': play('throw', 0.8); break
     case 'hand': play('wind', 0.6); { const a = f.g.hands.at(-1)!; setTimeout(() => { if (mode === 'fight') { play('swing', 0.95); shake(0.25) } }, a.warn * 1000) } break
     case 'land': play('land', 0.42, 0.85 + Math.random() * 0.4, 0.05); shake(0.16); bits.burst(9, e.x, 0.2, e.z, 6, 0.26, 0.9, WOOD, { up: 3 }); glow.burst(7, e.x, 0.3, e.z, 7, 0.3, 0.4, SPARK); break
@@ -104,6 +105,30 @@ function finish(won: boolean) {
   $('etext').textContent = won ? `${boss.name} went down in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. ${n ? `You were hit ${n} time${n > 1 ? 's' : ''}.` : 'It never touched you.'}` : `${GOT[f.g.by || 'roar']} got you. ${boss.name} ${f.g.back ? 'had already been beaten once. So close.' : `had ${Math.ceil(f.g.hp / f.g.max * 100)}% left.`}`
   $('again').focus({ preventScroll: true })
 }
+// the warm-up, on the boss's shadow, so the real one is still a surprise
+let lesson: ReturnType<typeof practice> | null = null, told = '', ending = 0
+const mark = new T.Mesh(new T.RingGeometry(0.95, 1.25, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: C(2.4, 1.5, 0.5), transparent: true, depthWrite: false })); mark.visible = false; mark.position.y = 0.04; scene.add(mark)
+const cap = (...k: string[]) => k.map(x => `<kbd>${x}</kbd>`).join('')
+const TELL: Record<Step, [string, string]> = touch
+  ? { move: ['', 'Drag on the left to walk to the light. You shoot by yourself.'], dodge: ['', 'Tap Dodge as the ring reaches you. You dash right through it.'], big: ['', 'Three dodges load your big shot. Tap Big shot!'], done: ['', 'You are ready. Here it comes.'] }
+  : { move: [cap('W', 'A', 'S', 'D') + ' or ' + cap('←', '↑', '↓', '→'), 'Walk to the light. You shoot by yourself.'], dodge: [cap('Space'), 'Dash through the ring as it reaches you.'], big: [cap('E') + ' or click', 'Three dodges load your big shot. Fire it!'], done: ['', 'You are ready. Here it comes.'] }
+function warmUp() {
+  wake(); film.unlock(); const v = $<HTMLVideoElement>('enter'); v.muted = true; void v.play().then(() => { if (lesson) { v.pause(); v.currentTime = 0 } }).catch(() => {}) // a phone lets it play later only if it has played inside a tap
+  $('start').hidden = true; $('hud').hidden = false; $('pad').hidden = !touch; $('lesson').hidden = false; $('skip').hidden = false; $('skip').textContent = 'Skip practice'; $('skip').onclick = () => warmed(false)
+  document.body.classList.add('warming'); lesson = practice(); told = ''; ending = 0; f = fight(PRACTICE, 1); mode = 'fight'; slow = 1; stop = 0; acc = 0; film.u.tint.value.setRGB(0.035, 0.03, 0.06); film.whole(); film.play('idle'); show(); down.clear()
+  if (location.hash === '#test') Object.assign(window, { __f: f, __keys: keys, __lesson: lesson, __ask: { dash: () => { dashAsk = 0.14 }, big: () => { bigAsk = 0.3 } } })
+}
+function warmed(all: boolean) {
+  lesson = null; mark.visible = false; document.body.classList.remove('warming'); document.body.dataset.step = ''; $('lesson').hidden = $('hud').hidden = $('pad').hidden = true; $('skip').textContent = 'Skip'; localStorage.setItem('practised', '1'); if (all) runs = 1 // no need to say it all again in the fight
+  enter()
+}
+function teach(real: number) {
+  const p = lesson!.p, n = f.g.hero.charge; document.body.dataset.step = p.step; const words = p.step === 'dodge' && p.missed ? (touch ? 'Not quite. Tap Dodge just as the ring touches you.' : 'Not quite. Press Space just as the ring touches you.') : p.step === 'dodge' && n ? `Yes! ${CHARGE - n} more.` : TELL[p.step][1]
+  if (told !== p.step + words) { if (told && !p.missed) play('ding', 0.6, 1.3); told = p.step + words; $('lkeys').innerHTML = TELL[p.step][0]; $('ltext').textContent = words }
+  mark.visible = p.step === 'move'; if (mark.visible) { const s = SPOTS[p.spot]; mark.position.x = s.x; mark.position.z = s.z; mark.scale.setScalar(1 + Math.sin(t * 5) * 0.1); glow.add(s.x + (Math.random() - 0.5) * 1.8, 0.1, s.z + (Math.random() - 0.5) * 1.8, 0, 2.2, 0, 0.16, 0.7, GOLD, 0, 1) }
+  $('lesson').classList.toggle('now', p.near); if (p.near && !n) slow = Math.min(slow, 0.4) // the first ring waits for you a little
+  if (p.step === 'done' && (ending += real) > 1.9) warmed(true)
+}
 function begin() {
   $('start').hidden = $('end').hidden = $('card').hidden = $('enter').hidden = $('skip').hidden = true; $<HTMLVideoElement>('enter').pause(); $('hud').hidden = false; $('pad').hidden = !touch
   f = fight(boss, (Math.random() * 1e9) | 0); mode = 'fight'; slow = 1; stop = 0; acc = 0; rose = false; first = runs++ === 0; film.u.tint.value.setRGB(1, 1, 1); film.whole(); film.play('idle'); startMusic(1); show(); down.clear()
@@ -120,7 +145,7 @@ function enter() {
   setTimeout(() => { $('start').classList.remove('shakes'); $('start').hidden = true; if (gone) return; $('boom').hidden = false; play('slam', 1); setTimeout(() => { $('boom').hidden = true }, 700); v.hidden = false; v.play().catch(go) }, 1700)
 }
 let next = '' // the second shot of an entrance, if it has one
-$('go').onclick = enter; $('again').onclick = begin
+$('go').onclick = () => { if (localStorage.getItem('practised')) enter(); else warmUp() }; $('warm').onclick = e => { e.preventDefault(); if (!go.disabled) warmUp() }; $('again').onclick = begin
 document.addEventListener('visibilitychange', () => { sleep(document.hidden); acc = 0 })
 
 // every picture
@@ -133,7 +158,8 @@ function frame(now: number) {
     if (location.hash !== '#test' || x || z) { keys.x = x; keys.z = z }
     if (stop > 0) stop -= real; else acc += real * slow
     slow += (1 - slow) * (1 - Math.exp(-real * 1.1)); let n = 0
-    while (acc >= 1 / 120 && n++ < 8) { acc -= 1 / 120; keys.dash = dashAsk > 0; keys.big = bigAsk > 0; for (const e of f.step(1 / 120, keys)) { if (e.k === 'dash') dashAsk = 0; if (e.k === 'big') bigAsk = 0; feel(e) } }
+    while (acc >= 1 / 120 && n++ < 8) { acc -= 1 / 120; keys.dash = dashAsk > 0; keys.big = bigAsk > 0; const ev = f.step(1 / 120, keys); lesson?.watch(f, ev); for (const e of ev) { if (e.k === 'dash') dashAsk = 0; if (e.k === 'big') bigAsk = 0; feel(e) } }
+    if (lesson) teach(real)
     if (f.g.state === 'down' && !rose && f.g.since > 3.4) { rose = true; say('nine'); play('wind', 0.9, 0.7); setTimeout(() => { if (mode === 'fight') { film.spring(); shake(0.5) } }, 1700) }
   }
   const h = f.g.hero, dt = stop > 0 ? 0 : real * slow

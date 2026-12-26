@@ -102,7 +102,8 @@ export function fight(boss: Boss, seed: number) {
     if (len > 1) { kx /= len; kz /= len; len = 1 }
     if (g.state !== 'lost') {
       if (len > 0.15) { h.dx = kx / len; h.dz = kz / len }
-      if (k.dash && h.cool <= 0) { h.dash = DASH_FOR; h.cool = COOL; h.safe = Math.max(h.safe, SAFE); h.dashId++; if (len <= 0.15) { h.dx = 0; h.dz = 1 } ev.push({ k: 'dash' }) }
+      // Standing still, a dodge goes into the attack and out the other side, not along with it.
+      if (k.dash && h.cool <= 0) { h.dash = DASH_FOR; h.cool = COOL; h.safe = Math.max(h.safe, SAFE); h.dashId++; if (len <= 0.15) { h.dx = 0; h.dz = -1 } ev.push({ k: 'dash' }) }
       if (h.push > 0) { h.push -= dt; const d = Math.hypot(h.x - FOOT.x, h.z - FOOT.z) || 1; h.vx = (h.x - FOOT.x) / d * 11; h.vz = (h.z - FOOT.z) / d * 11 }
       else if (h.dash > 0) { h.vx = h.dx * DASH; h.vz = h.dz * DASH }
       else { const f = 1 - Math.exp(-dt * 16); h.vx += (kx * SPEED - h.vx) * f; h.vz += (kz * SPEED - h.vz) * f }

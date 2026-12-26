@@ -28,8 +28,8 @@ function dust(c: HTMLCanvasElement) {
 }
 export function opening() {
   if (location.pathname !== '/' || location.search || sessionStorage.getItem('opened')) return
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = document.createElement('button'); el.id = 'title'; el.type = 'button'; el.setAttribute('aria-label', 'Boss Fight. Tap to start')
-  el.innerHTML = '<span class="room"></span><canvas></canvas><span class="name"><img class="one" src="/title/logo.webp" alt=""><img class="two" src="/title/logo.webp" alt=""></span><span class="press">Tap to start</span>'
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = document.createElement('button'); el.id = 'title'; el.type = 'button'; el.setAttribute('aria-label', 'Boss Fight. Made with Convex, Hedra, AssemblyAI and Sentry. Tap to start')
+  el.innerHTML = `<span class="room"></span><canvas></canvas><span class="name"><img class="one" src="/title/logo.webp" alt=""><img class="two" src="/title/logo.webp" alt=""></span><span class="with"><i>Made with</i>${['convex', 'hedra', 'assemblyai', 'sentry'].map(n => `<img class="${n}" src="/logos/${n}.svg" alt="">`).join('')}</span><span class="press">Tap to start</span>`
   document.body.append(el); document.documentElement.classList.add('held'); el.focus({ preventScroll: true })
   const name = el.querySelector<HTMLElement>('.name')!, bits = calm ? null : dust(el.querySelector('canvas')!), shake = (n: number) => { if (!calm) el.animate([0, 1, 2, 3, 4, 5].map(i => ({ transform: `translate(${(i % 2 ? 1 : -1) * n * (1 - i / 5)}px,${(i % 3 ? -1 : 1) * n * (1 - i / 5)}px)` })), 260) }
   const land = (word: string, at: number) => { el.classList.add(word); setTimeout(() => { bits?.hit(name.getBoundingClientRect(), at); shake(word === 'b' ? 14 : 9); play('thud') }, calm ? 0 : 170) }
