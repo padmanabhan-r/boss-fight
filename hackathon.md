@@ -9,24 +9,24 @@
 - **Convex deployment:** https://affable-wombat-185.convex.cloud
 - **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting
 - **Partner stack:** convex, workos, assemblyai, sentry, hedra
-- **Convex features:** schema, indexes, realtime queries, mutations, actions, internal functions, scheduler, file storage, components, typed environment variables, HTTP actions
+- **Convex features:** schema, tables, indexes, queries, realtime queries, mutations, actions, scheduled functions, file storage, HTTP actions, registered components, typed environment variables
 - **Auth:** WorkOS
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-26T16:14:48Z
+- **Last updated:** 2026-12-26T16:20:25Z
 
 ## Partner evidence
 
 - **Convex:** runs the whole workshop. Components are registered in `convex/convex.config.ts:15`.
   Each picture, film and sound is its own scheduled job that starts when what it needs is ready
-  (`convex/bosses.ts:266`), is tried again if it fails (`convex/bosses.ts:315`) and is rescued if it goes silent
-  (`convex/bosses.ts:349`). Finished files go into Convex storage (`convex/make.ts:93`) and the page counts them live
-  (`convex/bosses.ts:134`, `src/home.tsx:63`). A transaction guards every purchase (`convex/purse.ts:30`). Limits are in `convex/bosses.ts:20`, tables in `convex/schema.ts`, and the site is served from the
+  (`convex/bosses.ts:268`), is tried again if it fails (`convex/bosses.ts:317`) and is rescued if it goes silent
+  (`convex/bosses.ts:351`). Finished files go into Convex storage (`convex/make.ts:93`) and the page counts them live
+  (`convex/bosses.ts:136`, `src/home.tsx:63`). A transaction guards every purchase (`convex/purse.ts:30`). Limits are in `convex/bosses.ts:21`, tables in `convex/schema.ts`, and the site is served from the
   deployment in `convex/http.ts:5`.
 - **WorkOS:** players log in with AuthKit, through Convex's WorkOS integration: a checked email, or Google, Microsoft, GitHub or Apple. So a
   character belongs to one person. AuthKit is set up in `convex.json:13`
   and `src/home.tsx:326`, its tokens are accepted in `convex/auth.config.ts:8`, and Convex finds the player behind every
-  request in `convex/users.ts:5` before a character is made (`convex/bosses.ts:97`) or listed (`convex/bosses.ts:196`).
+  request in `convex/users.ts:5` before a character is made (`convex/bosses.ts:98`) or listed (`convex/bosses.ts:198`).
 - **AssemblyAI:** "Say it instead". The browser records up to ten seconds (`src/speak.tsx:20`), and a Convex action sends it to
   `https://api.assemblyai.com/v2/` with the `assemblyai-stt-3-7` model and returns the words
   (`convex/speak.ts:15`, `convex/speak.ts:39`).
@@ -125,3 +125,8 @@ The demo video is up at https://www.youtube.com/watch?v=dZclM74HzVo (`README.md`
 If writing a character goes silent, its player is told after 20 minutes and gets their turn back. The code is laid out for
 reading, every database call names its table, and lint and formatting run on every push, with Convex's own rules on the
 backend (`convex/bosses.ts`, `test/purse.test.ts`, `oxlint.config.ts`, `.github/workflows/ci.yml`).
+
+### 2026-12-26 - b863681
+Tried 24 typed lines on the writing step, with the right answers fixed first: 11 of 12 real people and famous characters
+were refused, all 12 invented ones were made, and every feature asked for was kept. Famous names are now turned down
+before anything is written or paid for (`cook/famous.ts`, `convex/trial.ts`, `test/lines/results.json`).
