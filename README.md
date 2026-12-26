@@ -151,9 +151,9 @@ You shoot by yourself. Get past three attacks and your big shot is loaded.
 
 7. **Share it.** Every boss has its own link. Send it to the one friend who will understand.
 
-**Five bosses are ready to fight, with no login:**
+**Six bosses are ready to fight, with no login:**
 
-<img src="assets/screens/bosses.jpg" width="100%" alt="Ready to fight: FIVE O'CLOCK, my boss books meetings at 5 on a Friday; SPUD HOPPER, a potato with chicken legs and bunny ears; SOAKZILLA, a sponge with a clown nose and egg eyes; KERNEL KHAN, a popcorn tub with a wand, a wizard hat and a snake-like tail; and OLD SIX A.M., my alarm clock." />
+<img src="assets/screens/bosses.jpg" width="100%" alt="Ready to fight: AUNT-O-MATIC 3000, my old aunt, armed with a cooking ladle, keeps nagging me to meet the relatives; FIVE O'CLOCK, my boss books meetings at 5 on a Friday; SPUD HOPPER, a potato with chicken legs and bunny ears; SOAKZILLA, a sponge with a clown nose and egg eyes; KERNEL KHAN, a popcorn tub with a wand, a wizard hat and a snake-like tail; and OLD SIX A.M., my alarm clock." />
 
 **And they all fit in your pocket:**
 
@@ -247,12 +247,12 @@ A beginner wins level 1 about 3 times in 10 at first, 5 or 6 in 10 after one los
 | The film on stage | three.js and own shaders (`src/film.ts`, `src/arena.ts`) | Removes the background, lights the boss, and cuts it into a 20 by 12 grid of pieces that burst and come back |
 | When things break | Sentry (`src/watch.ts`, `convex/make.ts`) | Reports errors with no names, words or voices in them |
 
-FIVE O'CLOCK came out of this workshop, from one typed line. The other four ready bosses were made earlier, with other
+FIVE O'CLOCK and AUNT-O-MATIC 3000 came out of this workshop, each from one line. The other four ready bosses were made earlier, with other
 film tools.
 
 ## Run it yourself
 
-The full guide is in **[SETUP.md](SETUP.md)**. The five ready bosses need no keys at all:
+The full guide is in **[SETUP.md](SETUP.md)**. The five bosses that come with the code need no keys at all:
 
 ```bash
 git clone https://github.com/padmanabhan-r/boss-fight.git
@@ -275,7 +275,7 @@ New characters also need a key for their noises and music. [SETUP.md](SETUP.md) 
 
 ## Status and limits
 
-The five ready bosses are free to fight, as often as you like. Making your own was a limited free preview, and it is
+The six ready bosses are free to fight, as often as you like. Making your own was a limited free preview, and it is
 closed for now.
 
 - When the workshop is open, each player can make one character, and it makes up to five a day while its budget lasts.
@@ -297,7 +297,7 @@ closed for now.
 | `src/` | The game: rules, bosses, practice, the room, the hero, film shaders, sound, and the front page |
 | `convex/` | The backend: characters, jobs, purse, speech, login, limits and hosting |
 | `cook/` | How a character is made: the character sheet, the recipe for each picture and film, and the calls to Hedra |
-| `public/bosses/` | The five ready bosses: films, sounds and pictures |
+| `public/bosses/` | The five bosses that come with the code: films, sounds and pictures |
 | `test/` | Tests, and the simulated players that check each fight is fair |
 | `assets/` | README images. `assets/src/banner.html` renders the banner, and `assets/src/og.html` the picture shown with a shared link (`public/og.jpg`) |
 | `.github/workflows/ci.yml` | Type check, tests and a build on every push |
