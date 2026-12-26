@@ -11,34 +11,34 @@
 - **Partner stack:** convex, workos, assemblyai, sentry, hedra
 - **Convex features:** schema, indexes, realtime queries, mutations, actions, internal functions, scheduler, file storage, components, typed environment variables, HTTP actions
 - **Auth:** WorkOS
-- **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7
+- **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-26T15:25:20Z
+- **Last updated:** 2026-12-26T16:14:48Z
 
 ## Partner evidence
 
-- **Convex:** runs the whole workshop. Components are registered in `convex/convex.config.ts:9`.
+- **Convex:** runs the whole workshop. Components are registered in `convex/convex.config.ts:15`.
   Each picture, film and sound is its own scheduled job that starts when what it needs is ready
-  (`convex/bosses.ts:77`), is tried again if it fails (`convex/bosses.ts:96`) and is rescued if it goes silent
-  (`convex/bosses.ts:109`). Finished files go into Convex storage (`convex/make.ts:32`) and the page counts them live
-  (`convex/bosses.ts:45`, `src/home.tsx:20`). A transaction guards every purchase (`convex/purse.ts:11`). Limits are in `convex/bosses.ts:12`, tables in `convex/schema.ts`, and the site is served from the
+  (`convex/bosses.ts:266`), is tried again if it fails (`convex/bosses.ts:315`) and is rescued if it goes silent
+  (`convex/bosses.ts:349`). Finished files go into Convex storage (`convex/make.ts:93`) and the page counts them live
+  (`convex/bosses.ts:134`, `src/home.tsx:63`). A transaction guards every purchase (`convex/purse.ts:30`). Limits are in `convex/bosses.ts:20`, tables in `convex/schema.ts`, and the site is served from the
   deployment in `convex/http.ts:5`.
 - **WorkOS:** players log in with AuthKit, through Convex's WorkOS integration: a checked email, or Google, Microsoft, GitHub or Apple. So a
   character belongs to one person. AuthKit is set up in `convex.json:13`
-  and `src/home.tsx:60`, its tokens are accepted in `convex/auth.config.ts:6`, and Convex finds the player behind every
-  request in `convex/users.ts:5` before a character is made (`convex/bosses.ts:33`) or listed (`convex/bosses.ts:59`).
-- **AssemblyAI:** "Say it instead". The browser records up to ten seconds (`src/speak.tsx:11`), and a Convex action sends it to
+  and `src/home.tsx:326`, its tokens are accepted in `convex/auth.config.ts:8`, and Convex finds the player behind every
+  request in `convex/users.ts:5` before a character is made (`convex/bosses.ts:97`) or listed (`convex/bosses.ts:196`).
+- **AssemblyAI:** "Say it instead". The browser records up to ten seconds (`src/speak.tsx:20`), and a Convex action sends it to
   `https://api.assemblyai.com/v2/` with the `assemblyai-stt-3-7` model and returns the words
-  (`convex/speak.ts:7`, `convex/speak.ts:16`).
+  (`convex/speak.ts:15`, `convex/speak.ts:39`).
 - **Sentry:** reports what breaks, with no names, words or voices in it. In the page with `@sentry/browser`
-  (`src/watch.ts:4`), and in the workshop with `@sentry/node`, which says which part of which boss went wrong
-  (`convex/make.ts:15`, `convex/make.ts:17`).
+  (`src/watch.ts:5`), and in the workshop with `@sentry/node`, which says which part of which boss went wrong
+  (`convex/make.ts:17`, `convex/make.ts:32`).
 - **Hedra:** makes the monsters. Every call goes to `https://api.hedra.com/v3` with `HEDRA_API_KEY`
-  (`cook/hedra.ts:2`, `cook/hedra.ts:8`), with no SDK. It writes the character
-  (`cook/hedra.ts:37`), draws it (`cook/hedra.ts:30`), films it
-  (`cook/hedra.ts:32`) and gives it a voice (`cook/hedra.ts:35`). The jobs that use it are in
-  `convex/make.ts`: the character at line 24, then pictures, voice and films at lines 40 to 45. The key is declared in
-  `convex/convex.config.ts:7`.
+  (`cook/hedra.ts:2`, `cook/hedra.ts:17`), with no SDK. It writes the character
+  (`cook/hedra.ts:102`), draws it (`cook/hedra.ts:71`), films it
+  (`cook/hedra.ts:85`) and gives it a voice (`cook/hedra.ts:99`). The jobs that use it are in
+  `convex/make.ts`: the character at line 53, then pictures, voice and films from line 97. The key is declared in
+  `convex/convex.config.ts:9`.
 
 ## Log
 
@@ -120,3 +120,8 @@ back together, the game says so (`src/arena.ts`, `src/main.ts`, `src/title.ts`, 
 ### 2026-12-26 - 36607a8
 Making your own character is open: log in and you get one, up to five a day for everyone together while the budget lasts.
 The demo video is up at https://www.youtube.com/watch?v=dZclM74HzVo (`README.md`).
+
+### 2026-12-26 - 6ac6c44
+If writing a character goes silent, its player is told after 20 minutes and gets their turn back. The code is laid out for
+reading, every database call names its table, and lint and formatting run on every push, with Convex's own rules on the
+backend (`convex/bosses.ts`, `test/purse.test.ts`, `oxlint.config.ts`, `.github/workflows/ci.yml`).

@@ -233,7 +233,7 @@ Measured on 26 December 2026.
 
 A beginner wins level 1 about 3 times in 10 at first, 5 or 6 in 10 after one loss, and more than 7 in 10 after two.
 
-43 tests cover the rules, the levels, the practice, the character sheet and the money: one character each, no overspending, and a clear
+44 tests cover the rules, the levels, the practice, the character sheet and the money: one character each, no overspending, and a clear
 answer when the budget runs out (`npm test`).
 
 ## The tech, part by part
@@ -310,13 +310,14 @@ you get one, so make it count.
 | `public/bosses/` | The five bosses that come with the code: films, sounds and pictures |
 | `test/` | Tests, and the simulated players that check each fight is fair |
 | `assets/` | README images. `assets/src/banner.html` renders the banner, and `assets/src/og.html` the picture shown with a shared link (`public/og.jpg`) |
-| `.github/workflows/ci.yml` | Type check, tests and a build on every push |
+| `.github/workflows/ci.yml` | Lint, type check, tests and a build on every push |
 | `hackathon.md` | The build log, with the files that prove each partner |
 | `SETUP.md` | From `git clone` to fighting |
 
 ```bash
 npm test        # rules, levels, practice and making a boss
 npm run check   # types
+npm run lint    # lint, Convex's own rules, and formatting
 npm run build   # production build
 ```
 
