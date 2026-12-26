@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-26T08:36:38Z
+- **Last updated:** 2026-12-26T08:56:49Z
 
 ## Partner evidence
 
@@ -111,3 +111,8 @@ If the money runs out while a character is being made, its player is told and ge
 longer use up the day's five, a late piece can't restart one that was given up, and a spoken line is cut at twelve seconds.
 FIVE O'CLOCK and AUNT-O-MATIC 3000 now stand on the opening screen. Type check, tests and a build run on every push
 (`convex/bosses.ts`, `convex/purse.ts`, `convex/speak.ts`, `test/purse.test.ts`, `public/title/`, `.github/workflows/ci.yml`).
+
+### 2026-12-26 - 506b42a
+On a phone held sideways the room fills the screen and the player stays in view. A jump pressed as a fight ends no longer
+skips the lose page, a second tap skips the opening, and "Fight another" goes straight to the list. When a boss puts itself
+back together, the game says so (`src/arena.ts`, `src/main.ts`, `src/title.ts`, `src/app.ts`, `src/practice.ts`).
