@@ -44,6 +44,7 @@ void main(){
   a*=smoothstep(0.,.015,v.x)*smoothstep(1.,.985,v.x)*smoothstep(0.,.01,v.y)*smoothstep(1.,.985,v.y);
   if(a<.02)discard;
   c=clamp((c-(1.-a)*back)/max(a,.35),0.,1.);if(pink>.5){vec2 q=px*3.;float n=min(min(cut(v+vec2(q.x,0.)),cut(v-vec2(q.x,0.))),min(cut(v+vec2(0.,q.y)),cut(v-vec2(0.,q.y))));float m=max(0.,min(c.r,c.b)-c.g*1.05-.03)*(1.-smoothstep(.55,.98,min(a,n)));c.r-=m;c.b-=m;}else{c.g=min(c.g,max(c.r,c.b)*1.02);c.b=min(c.b,max(c.r,c.g)*1.15);}
+  if(pink<.5){vec2 q=px*2.5;float n=min(min(cut(v+vec2(q.x,0.)),cut(v-vec2(q.x,0.))),min(cut(v+vec2(0.,q.y)),cut(v-vec2(0.,q.y)))),k=1.-smoothstep(.5,.98,min(a,n)),lim=c.r*1.08+.03;c.g=mix(c.g,min(c.g,lim),k);c.b=mix(c.b,min(c.b,lim*1.05),k);} // the green screen shines on its edges
   c=pow(c,vec3(2.2))*tint*(.72+.5*smoothstep(0.,.6,v.y));
   c=mix(c,vec3(2.2,1.7,1.1),flash*.7);
   gl_FragColor=vec4(c,a);

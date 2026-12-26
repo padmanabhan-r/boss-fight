@@ -12,8 +12,10 @@ export async function take(ctx: MutationCtx, name: string) {
   const p = await purse(ctx), c = price(name); if (!p || !(p.names.includes(name.startsWith('v-') ? 'voices' : name) || p.names.includes('*')) || p.taken + c > p.cents) return false
   await ctx.db.patch(p._id, { taken: p.taken + c, ever: p.ever + c }); return true
 }
+/** Bosses being made right now still have bills to come, so each keeps a whole boss's money back. */
+const unfinished = async (ctx: QueryCtx) => (await Promise.all((['writing', 'making'] as const).map(s => ctx.db.query('bosses').withIndex('by_status', q => q.eq('status', s)).take(50)))).flat().length
 /** Is there room to begin a new boss? When every part is allowed, there must be room for all of it. */
-export async function open(ctx: QueryCtx) { const p = await purse(ctx); return !!p && (p.names.includes('*') ? p.cents - p.taken >= WHOLE : p.names.includes('sheet') && p.cents - p.taken >= price('sheet')) }
+export async function open(ctx: QueryCtx) { const p = await purse(ctx); return !!p && (p.names.includes('*') ? p.cents - p.taken >= WHOLE * (1 + await unfinished(ctx)) : p.names.includes('sheet') && p.cents - p.taken >= price('sheet')) }
 export const buy = internalMutation({ args: { name: v.string() }, returns: v.boolean(), handler: (ctx, { name }) => take(ctx, name) })
 /** Allow these parts, up to this many cents. It replaces what was allowed before. */
 export const allow = internalMutation({

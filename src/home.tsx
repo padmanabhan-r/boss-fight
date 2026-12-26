@@ -9,8 +9,8 @@ import { Speak } from './speak'
 import { opening, sound } from './title'
 opening()
 const Sound = () => { const on = useSyncExternalStore(sound.watch, sound.on); return <button className="plain" aria-pressed={on} onClick={sound.flip}>{on ? 'Sound on' : 'Sound off'}</button> }
-const OURS = [['potato', 'SPUD HOPPER', 'a potato with chicken legs and bunny ears'], ['sponge', 'SOAKZILLA', 'a sponge with a clown nose and egg eyes'], ['popcorn', 'KERNEL KHAN', 'a popcorn tub with a wand, a wizard hat and a snake-like tail'], ['clock', 'OLD SIX A.M.', 'my alarm clock']] as const
-const IDEAS = ['my boss books meetings at 5 on a Friday', 'a seagull who wants my chips', 'my flatmate never washes up', 'a furious pickle who thinks it is a wrestler', 'the printer that jams when I am late', 'a toaster with trust issues']
+const OURS = [['five-oclock', "FIVE O'CLOCK", 'my boss books meetings at 5 on a Friday'], ['potato', 'SPUD HOPPER', 'a potato with chicken legs and bunny ears'], ['sponge', 'SOAKZILLA', 'a sponge with a clown nose and egg eyes'], ['popcorn', 'KERNEL KHAN', 'a popcorn tub with a wand, a wizard hat and a snake-like tail'], ['clock', 'OLD SIX A.M.', 'my alarm clock']] as const
+const IDEAS = ['a teapot who gossips about everyone', 'a seagull who wants my chips', 'my flatmate never washes up', 'a furious pickle who thinks it is a wrestler', 'the printer that jams when I am late', 'a toaster with trust issues']
 interface One { slug: string; words: string; name?: string; picture?: string | null; fights?: number; beaten?: number }
 const record = (b: One) => !b.fights ? 'Nobody has fought it yet' : `Won ${b.fights - (b.beaten ?? 0)}, beaten ${b.beaten}`
 const Boss = ({ b, ours }: { b: One; ours?: boolean }) => <a className="boss" href={`/?boss=${b.slug}`}><img src={ours ? `/bosses/${b.slug}/poster.jpg` : b.picture ?? ''} alt="" loading="lazy" /><b>{b.name}</b><span>{b.words}</span>{!ours && <i>{record(b)}</i>}</a>

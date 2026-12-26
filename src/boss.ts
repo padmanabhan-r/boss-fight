@@ -4,7 +4,7 @@ import { api } from '../convex/_generated/api'
 import { clock } from './clock'
 import type { Boss, Cue, Move } from './rules'
 export type Style = 'heavy' | 'quick' | 'wild' | 'sly'; export type Favourite = 'slam' | 'roar' | 'throw' | 'sweep'
-export interface Card { words: string; name: string; title: string; screen: 'green' | 'pink'; back: number[]; glow: string; style: Style; favourite: Favourite; pitch: number; won: string; lost: string; small?: boolean; shots?: number; quiet?: boolean; shakes?: boolean; throws?: string; falls?: string; swings?: string; shapes?: { throws: number; falls: number; swings: number } }
+export interface Card { words: string; name: string; title: string; screen: 'green' | 'pink'; back: number[]; glow: string; style: Style; favourite: Favourite; pitch: number; won: string; lost: string; small?: boolean; films?: string[]; shots?: number; quiet?: boolean; shakes?: boolean; throws?: string; falls?: string; swings?: string; shapes?: { throws: number; falls: number; swings: number } }
 export interface Loaded { slug: string; card: Card; boss: Boss; at: (file: string) => string; ours: boolean }
 const WAY = { // how each kind of boss fights: pace of the attacks, rest between them, health, and how much of each
   heavy: { pace: 0.92, rest: 1.15, hp: 1500, coins: 0, cogs: 3, gap: 0, late: 0 }, quick: { pace: 1.15, rest: 0.7, hp: 1200, coins: 0, cogs: -1, gap: 0.1, late: 0 },
@@ -43,11 +43,11 @@ export function angrier(b: Boss, level: number): Boss {
   // From level 2 it no longer opens gently: the first stage already uses the second stage's attacks.
   return { ...b, hp: Math.round(b.hp * [1, 1.1, 1.2][n]), comesBack: b.comesBack + 0.1 * n, rest: b.rest.map(r => r * rest), opening: b.phases[1].slice(0, 4), phases: [b.phases[1], n > 1 ? b.phases[2] : b.phases[1], b.phases[2]], moves: Object.fromEntries(Object.entries(b.moves).map(([k, m]) => [k, { ...m, cues: m.cues.map(cue) }])) }
 }
-/** Four bosses came with the game. Every other one was made by a player and lives in Convex. */
-export const READY = ['clock', 'potato', 'sponge', 'popcorn']
+/** These bosses came with the game. Every other one was made by a player and lives in Convex. */
+export const READY = ['five-oclock', 'clock', 'potato', 'sponge', 'popcorn']
 export async function loadBoss(slug: string): Promise<Loaded> {
   let card: Card, at: Loaded['at']; const ours = READY.includes(slug)
-  if (ours) { const r = await fetch(`/bosses/${slug}/boss.json`); if (!r.ok) throw new Error('no such boss'); card = await r.json() as Card; at = f => `/bosses/${slug}/${f}` }
+  if (ours) { const r = await fetch(`/bosses/${slug}/boss.json`); if (!r.ok) throw new Error('no such boss'); card = await r.json() as Card; const own = card.films; at = f => own && f.endsWith('.mp4') && !f.startsWith('enter') && !own.includes(f.slice(0, -4)) ? '' : `/bosses/${slug}/${f}` }
   else { const b = await new ConvexHttpClient(import.meta.env.VITE_CONVEX_URL).query(api.bosses.get, { slug }); if (!b?.card) throw new Error('not ready'); card = b.card; const files = b.files; at = f => { const n = f.replace(/\.\w+$/, ''); return files[f.endsWith('.mp3') && files['s-' + n] ? 's-' + n : n] } }
   return { slug, card, at, ours, boss: slug === 'clock' ? clock : { words: card.words, name: card.name, title: card.title, ...build(card.style, card.favourite) } }
 }

@@ -1,0 +1,33 @@
+{
+ "back": [
+  1,
+  167,
+  65
+ ],
+ "falls": "a heavy brass desk stapler, face down",
+ "favourite": "slam",
+ "glow": "#ff4d4d",
+ "lost": "Recurring. Every. Friday.",
+ "name": "FIVE O'CLOCK",
+ "pitch": 0.85,
+ "quiet": true,
+ "screen": "green",
+ "shakes": false,
+ "shapes": {
+  "falls": 0.571,
+  "swings": 0.065,
+  "throws": 0.765
+ },
+ "style": "heavy",
+ "swings": "a long rolled strip of linked calendar pages, red weekends showing",
+ "throws": "a tiny cream paper invitation with a red 5:00 stamp",
+ "title": "This could have been an email",
+ "won": "Meeting Declined. Forever.",
+ "words": "My boss books meetings at 5 on a Friday",
+ "films": [
+  "idle",
+  "slam",
+  "ring",
+  "throw"
+ ]
+}
