@@ -13,7 +13,7 @@
 - **Auth:** WorkOS AuthKit, through Convex's WorkOS integration (a checked email, or Google, Microsoft, GitHub or Apple)
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-26T05:25:19Z
+- **Last updated:** 2026-12-26T05:36:08Z
 
 ## Partner evidence
 
@@ -30,7 +30,7 @@
   (`convex/bosses.ts:44`, `src/home.tsx:20`). A transaction guards every purchase (`convex/purse.ts:11`). Limits are in `convex/bosses.ts:12`, tables in `convex/schema.ts`, and the site is served from the
   deployment in `convex/http.ts:5`.
 - **WorkOS:** players log in with AuthKit, so a character belongs to a checked email. AuthKit is set up in `convex.json:13`
-  and `src/home.tsx:58`, its tokens are accepted in `convex/auth.config.ts:6`, and Convex finds the player behind every
+  and `src/home.tsx:60`, its tokens are accepted in `convex/auth.config.ts:6`, and Convex finds the player behind every
   request in `convex/users.ts:5` before a character is made (`convex/bosses.ts:32`) or listed (`convex/bosses.ts:58`).
 - **AssemblyAI:** "Say it instead". The browser records up to ten seconds (`src/speak.tsx:11`), and a Convex action sends it to
   `https://api.assemblyai.com/v2/` with the `assemblyai-stt-3-7` model and returns the words
@@ -94,3 +94,6 @@ and the practice ends with a clear start to the real fight. The boss stands in f
 higher levels its anger glows round its edge. While a character is being made it stands in the room, with its flat backdrop
 cut away in the browser. New characters are closed for now, and the ready bosses are free to fight (`convex/users.ts`,
 `src/home.tsx`, `src/cut.tsx`, `src/main.ts`, `src/film.ts`).
+
+### 2026-12-26 - eb73d12
+The character page has a footer with the five partners the game is made with, each linked to its site (`src/home.tsx`).
