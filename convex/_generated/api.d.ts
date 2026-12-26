@@ -13,6 +13,7 @@ import type * as http from "../http.js";
 import type * as make from "../make.js";
 import type * as purse from "../purse.js";
 import type * as speak from "../speak.js";
+import type * as trial from "../trial.js";
 import type * as users from "../users.js";
 
 import type {
@@ -27,6 +28,7 @@ declare const fullApi: ApiFromModules<{
   make: typeof make;
   purse: typeof purse;
   speak: typeof speak;
+  trial: typeof trial;
   users: typeof users;
 }>;
 
