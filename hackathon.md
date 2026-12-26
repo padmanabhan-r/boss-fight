@@ -13,7 +13,7 @@
 - **Auth:** WorkOS AuthKit, through Convex's WorkOS integration (a checked email, or Google, Microsoft, GitHub or Apple)
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-26T05:36:08Z
+- **Last updated:** 2026-12-26T05:41:08Z
 
 ## Partner evidence
 
@@ -97,3 +97,7 @@ cut away in the browser. New characters are closed for now, and the ready bosses
 
 ### 2026-12-26 - eb73d12
 The character page has a footer with the five partners the game is made with, each linked to its site (`src/home.tsx`).
+
+### 2026-12-26 - bf3fc0e
+A boss's name and title now land in front of its entrance film, as it roars. They were being drawn behind the film
+(`index.html`).
