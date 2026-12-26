@@ -119,4 +119,4 @@ back together, the game says so (`src/arena.ts`, `src/main.ts`, `src/title.ts`, 
 
 ### 2026-12-26 - 36607a8
 Making your own character is open: log in and you get one, up to five a day for everyone together while the budget lasts.
-The demo video is up at https://youtu.be/dZclM74HzVo (`README.md`).
+The demo video is up at https://www.youtube.com/watch?v=dZclM74HzVo (`README.md`).

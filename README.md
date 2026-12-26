@@ -8,7 +8,7 @@
 
 [![Play it now](https://img.shields.io/badge/Play_it_now-e2442b?style=for-the-badge&logo=googlechrome&logoColor=white)](https://affable-wombat-185.convex.site)
 [![Fight FIVE O'CLOCK, no login](https://img.shields.io/badge/Fight_FIVE_O'CLOCK-no_login-c26a00?style=for-the-badge&logo=threedotjs&logoColor=white)](https://affable-wombat-185.convex.site/?boss=five-oclock)
-[![Watch the demo (1:42)](https://img.shields.io/badge/Watch_the_demo-1:42-c8281c?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/dZclM74HzVo)
+[![Watch the demo (1:42)](https://img.shields.io/badge/Watch_the_demo-1:42-c8281c?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=dZclM74HzVo)
 [![Set up and run](https://img.shields.io/badge/Set_up_and_run-24506e?style=for-the-badge&logo=gitbook&logoColor=white)](SETUP.md)
 [![Build log](https://img.shields.io/badge/Build_log-3a3a52?style=for-the-badge&logo=readdotcv&logoColor=white)](hackathon.md)
 
@@ -90,7 +90,7 @@ You shoot by yourself. Get past three attacks and your big shot is loaded.
 
 ## Watch it
 
-<a href="https://youtu.be/dZclM74HzVo"><img src="assets/video-thumbnail.jpg" width="100%" alt="The Boss Fight demo video: FIVE O'CLOCK, a furious desk calendar in a tie, roars with its fists up. Type what drives you mad. Then fight it." /></a>
+<a href="https://www.youtube.com/watch?v=dZclM74HzVo"><img src="assets/video-thumbnail.jpg" width="100%" alt="The Boss Fight demo video: FIVE O'CLOCK, a furious desk calendar in a tie, roars with its fists up. Type what drives you mad. Then fight it." /></a>
 
 ## How it works
 
