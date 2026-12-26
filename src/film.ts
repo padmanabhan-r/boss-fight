@@ -7,6 +7,16 @@ export async function whole(url: string) {
   for (let i = 0; i < 3; i++) { try { const r = await fetch(url); if (r.ok) return URL.createObjectURL(await r.blob()) } catch { /* try again */ } await new Promise(r => setTimeout(r, 600)) }
   return url
 }
+/** When the fight needs each film's big moment, in seconds: the slam landing, the mouth opening, the thing leaving its hand. */
+const BEAT: Record<string, number> = { slam: 1.12, ring: 0.5, throw: 0.95 }
+/** Where in a film to start so its big moment lands on that beat. The film's own sound says when it is: the first time it gets properly loud. */
+async function lead(url: string, beat: number) {
+  try {
+    const a = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await (await fetch(url)).arrayBuffer()), d = a.getChannelData(0), n = Math.round(a.sampleRate * 0.05), loud: number[] = []
+    for (let i = 0; i + n <= d.length; i += n) { let e = 0; for (let j = i; j < i + n; j++) e += d[j]! * d[j]!; loud.push(Math.sqrt(e / n)) }
+    const top = Math.max(...loud), at = loud.findIndex(x => x > top * 0.6) * 0.05; return top < 0.01 ? 0 : Math.max(0, Math.min(2.2, at - beat))
+  } catch { return 0 }
+}
 /** Players' bosses have four films. For the rest, one of those stands in and the game does the acting. */
 const INSTEAD: Record<string, string> = { sweep: 'throw', hurt: 'idle', die: 'idle' }
 /** The picture cut into 20 by 12 pieces, each knowing its own middle and its own luck. */
@@ -16,7 +26,7 @@ function pieces() {
   g.translate(0, TALL / 2 - TALL * 0.066, 0); g.setAttribute('mid', new T.BufferAttribute(mid, 2)); g.setAttribute('luck', new T.BufferAttribute(luck, 3)); return g
 }
 export class BossFilm {
-  films = new Map<string, { el: HTMLVideoElement; tex: T.VideoTexture }>()
+  films = new Map<string, { el: HTMLVideoElement; tex: T.VideoTexture; from: number }>()
   now = ''; want = ''; home = 0; mesh: T.Mesh<T.BufferGeometry, T.ShaderMaterial>; flash = 0; punch = 0
   u = { broken: { value: 0 }, map: { value: null as T.Texture | null }, flash: { value: 0 }, tint: { value: new T.Color(1, 1, 1) }, px: { value: new T.Vector2(1 / 1280, 1 / 720) }, pink: { value: 0 }, back: { value: new T.Color(.008, .663, .282) } }
   constructor() {
@@ -43,25 +53,25 @@ void main(){
     this.mesh = new T.Mesh(pieces(), mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 2
   }
   /** Fetch every film whole first: phones will not load a video by themselves until somebody taps. */
-  load(at: (file: string) => string, small: boolean, pink: boolean, back: number[], got: () => void) {
+  load(at: (file: string) => string, small: boolean, pink: boolean, back: number[], got: () => void, line = false) {
     this.u.pink.value = pink ? 1 : 0; this.u.back.value.setRGB(back[0] / 255, back[1] / 255, back[2] / 255, T.LinearSRGBColorSpace)
     const shelf = document.createElement('div'); shelf.className = 'shelf'; document.body.append(shelf); 
     return Promise.all(BossFilm.has(at).map(async n => {
       const el = document.createElement('video'); el.muted = true; el.setAttribute('muted', ''); el.playsInline = true; el.setAttribute('playsinline', ''); el.preload = 'auto'; el.loop = n === 'idle'; shelf.append(el)
       const tex = new T.VideoTexture(el); tex.colorSpace = T.NoColorSpace; tex.minFilter = T.LinearFilter; tex.generateMipmaps = false
-      this.films.set(n, { el, tex }); el.src = await whole(at(`${small ? 's/' : ''}${n}.mp4`)); got()
+      const f = { el, tex, from: 0 }; this.films.set(n, f); el.src = await whole(at(`${small ? 's/' : ''}${n}.mp4`)); got(); if (line && BEAT[n]) f.from = await lead(el.src, BEAT[n])
       await new Promise<void>(done => { el.onloadeddata = el.onerror = () => done(); setTimeout(done, 700); el.load() })
     }))
   }
   static has(at: (file: string) => string) { return NAMES.filter(n => at(n + '.mp4')) }
   /** Called inside the first tap. After it, a phone lets each film start on its own. */
-  unlock() { for (const [n, { el }] of this.films) if (el.paused) void el.play().then(() => { if (this.want !== n) { el.pause(); el.currentTime = 0 } }).catch(() => {}) }
+  unlock() { for (const [n, { el }] of this.films) if (el.paused) void el.play().then(() => { if (this.want !== n) { el.pause(); el.currentTime = this.films.get(n)!.from } }).catch(() => {}) }
   /** Start a film. The old one stays on screen until the new one has a picture to show. */
   play(n: string, rate = 1) {
     if (!this.films.has(n)) { if (n === 'die') { this.falling = true; this.gone = 0.0001; for (const { el } of this.films.values()) el.pause(); return } if (n === 'hurt') this.reel = 1; n = INSTEAD[n] ?? 'idle' }
     const f = this.films.get(n); if (!f) return; if (this.falling && n !== 'idle') return; if (!this.falling && !this.mending) this.gone = 0
-    this.want = n; f.el.playbackRate = rate; if (n !== 'idle' || f.el.paused) f.el.currentTime = 0
-    const show = () => { if (this.want !== n) return; const old = this.films.get(this.now); this.now = n; if (f.el.videoWidth) this.u.px.value.set(1 / f.el.videoWidth, 1 / f.el.videoHeight); f.tex.needsUpdate = true; this.u.map.value = f.tex; if (old && old !== f) { old.el.pause(); old.el.currentTime = 0 } }
+    this.want = n; f.el.playbackRate = rate; if (n !== 'idle' || f.el.paused) f.el.currentTime = f.from
+    const show = () => { if (this.want !== n) return; const old = this.films.get(this.now); this.now = n; if (f.el.videoWidth) this.u.px.value.set(1 / f.el.videoWidth, 1 / f.el.videoHeight); f.tex.needsUpdate = true; this.u.map.value = f.tex; if (old && old !== f) { old.el.pause(); old.el.currentTime = old.from } }
     void f.el.play().catch(() => {})
     if ('requestVideoFrameCallback' in f.el) { f.el.requestVideoFrameCallback(show); setTimeout(show, 400) } else setTimeout(show, 60)
   }

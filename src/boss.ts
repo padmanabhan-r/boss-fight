@@ -30,9 +30,18 @@ export function build(style: Style, favourite: Favourite): Pick<Boss, 'hp' | 'co
 }
 /** The first fight is a real one. Each loss in a row makes the next try kinder (up to twice). */
 export function ease(b: Boss, lost: number): Boss {
-  const n = Math.min(2, lost), slow = [0.93, 0.89, 0.8][n], more = [1.35, 1.55, 2][n], few = [0.84, 0.76, 0.6][n]
+  const n = Math.min(2, lost), slow = [0.93, 0.84, 0.77][n], more = [1.35, 1.7, 2.1][n], few = [0.84, 0.72, 0.58][n]
   const cue = (c: Cue): Cue => c.do === 'ring' ? { ...c, speed: c.speed * slow, gap: c.gap && c.gap * (1 + 0.12 * n) } : c.do === 'fan' ? { ...c, speed: c.speed * slow, n: Math.max(3, Math.round(c.n * few)) } : c.do === 'fall' ? { ...c, n: Math.max(2, Math.round(c.n * few)) } : c.do === 'hand' ? { ...c, time: c.time / slow } : c
   return { ...b, hp: Math.round(b.hp * [0.96, 0.9, 0.78][n]), rest: b.rest.map(r => r * more), moves: Object.fromEntries(Object.entries(b.moves).map(([k, m]) => [k, { ...m, cues: m.cues.map(cue) }])) }
+}
+export const LEVELS = 3
+/** The same boss, angrier: quicker attacks, more of them, less rest between. Level 1 is the boss as it came. */
+export function angrier(b: Boss, level: number): Boss {
+  const n = Math.max(0, Math.min(LEVELS, level) - 1); if (!n) return b
+  const fast = [1, 1.12, 1.22][n], rest = [1, 0.7, 0.5][n], more = [0, 1, 2][n]
+  const cue = (c: Cue): Cue => c.do === 'ring' ? { ...c, speed: c.speed * fast, gap: c.gap && Math.max(0.42, c.gap * [1, 0.93, 0.87][n]) } : c.do === 'fan' ? { ...c, speed: c.speed * fast, n: c.n + more } : c.do === 'fall' ? { ...c, n: c.n + more } : c.do === 'hand' ? { ...c, warn: Math.max(0.7, c.warn / fast), time: c.time / fast } : c
+  // From level 2 it no longer opens gently: the first stage already uses the second stage's attacks.
+  return { ...b, hp: Math.round(b.hp * [1, 1.1, 1.2][n]), comesBack: b.comesBack + 0.1 * n, rest: b.rest.map(r => r * rest), opening: b.phases[1].slice(0, 4), phases: [b.phases[1], n > 1 ? b.phases[2] : b.phases[1], b.phases[2]], moves: Object.fromEntries(Object.entries(b.moves).map(([k, m]) => [k, { ...m, cues: m.cues.map(cue) }])) }
 }
 /** Four bosses came with the game. Every other one was made by a player and lives in Convex. */
 export const READY = ['clock', 'potato', 'sponge', 'popcorn']

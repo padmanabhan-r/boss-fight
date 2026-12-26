@@ -10,7 +10,7 @@ import { Arena, type Props } from './arena'
 import { Bits } from './bits'
 import { ConvexClient } from 'convex/browser'
 import { api } from '../convex/_generated/api'
-import { ease, loadBoss } from './boss'
+import { angrier, ease, LEVELS, loadBoss } from './boss'
 const server = new ConvexClient(import.meta.env.VITE_CONVEX_URL)
 import { BossFilm, whole } from './film'
 import { Hero } from './hero'
@@ -43,7 +43,7 @@ addEventListener('resize', size); addEventListener('orientationchange', () => se
 // your hands
 const down = new Set<string>(), keys: Keys = { x: 0, z: 0, dash: false, big: false, jump: false }; let jumpAsk = 0, dashAsk = 0, bigAsk = 0
 const MOVE: Record<string, [number, number]> = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }
-addEventListener('keydown', e => { if (e.code in MOVE || e.code === 'Space') { if (mode === 'fight') e.preventDefault() } down.add(e.code); if (e.repeat) return; if (e.code === 'Space') jumpAsk = 0.16; const dodge = e.code === 'KeyQ' || e.code.startsWith('Shift'); if (dodge) dashAsk = 0.14; if (e.code === 'KeyE' || e.code === 'Enter') bigAsk = 0.3; if (e.code === 'KeyR' && mode === 'end') begin(); if (mode === 'fight') tooSoon(dodge, e.code === 'KeyE' || e.code === 'Enter') })
+addEventListener('keydown', e => { if (e.code in MOVE || e.code === 'Space') { if (mode === 'fight') e.preventDefault() } down.add(e.code); if (e.repeat) return; if (e.code === 'Space') jumpAsk = 0.16; const dodge = e.code === 'KeyQ' || e.code.startsWith('Shift'); if (dodge) dashAsk = 0.14; if (e.code === 'KeyE' || e.code === 'Enter') bigAsk = 0.3; if (e.code === 'KeyR' && mode === 'end') again(); if (mode === 'fight') tooSoon(dodge, e.code === 'KeyE' || e.code === 'Enter') })
 addEventListener('keyup', e => down.delete(e.code)); addEventListener('blur', () => down.clear())
 $('game').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') bigAsk = 0.3 })
 const stick = { id: -1, x0: 0, y0: 0, x: 0, z: 0 }, knob = $('stick')
@@ -68,7 +68,7 @@ function show() {
 }
 
 // making it felt
-let f: Fight = fight(boss, 1), mode: 'start' | 'enter' | 'fight' | 'end' = 'start', trauma = 0, stop = 0, slow = 1, acc = 0, t = 0, zoom = 0, red = 0, rose = false, runs = 0, losses = 0
+let f: Fight = fight(boss, 1), mode: 'start' | 'enter' | 'fight' | 'end' = 'start', trauma = 0, stop = 0, slow = 1, acc = 0, t = 0, zoom = 0, red = 0, rose = false, runs = 0, losses = 0, lv = Math.min(LEVELS, Math.max(1, Number(localStorage.getItem('level:' + slug)) || 1)), beat = false
 const C = (r: number, g: number, b: number) => new T.Color(r, g, b), SPARK = C(3, 1.5, 0.4), GOLD = C(2.6, 1.7, 0.6), WHITE = C(0.95, 0.93, 0.88), WOOD = C(0.2, 0.1, 0.05), DUST = C(0.3, 0.22, 0.16), BRASS = C(0.6, 0.38, 0.12)
 const shake = (n: number) => { trauma = Math.min(1, trauma + n) }
 function feel(e: Ev) {
@@ -102,9 +102,10 @@ function feel(e: Ev) {
 const up = (s: string) => s[0].toUpperCase() + s.slice(1), GOT = { slam: 'Its slam', roar: 'Its roar', throws: up(card.throws ?? 'a flying number'), falls: up(card.falls ?? 'a falling cog'), swings: up(card.swings ?? 'the minute hand') }
 function finish(won: boolean) {
   if (!ours) void server.mutation(api.bosses.fought, { slug, won }).catch(() => {})
-  if (mode !== 'fight') return; mode = 'end'; losses = won ? 0 : losses + 1; $('hud').hidden = $('pad').hidden = true; $('end').hidden = false; const n = f.g.taken, s = Math.round(f.g.t)
+  if (mode !== 'fight') return; mode = 'end'; losses = won ? 0 : losses + 1; beat = won; $('hud').hidden = $('pad').hidden = true; $('end').hidden = false; const n = f.g.taken, s = Math.round(f.g.t)
   $('etitle').textContent = won ? card.won : card.lost
-  $('etext').textContent = won ? `${boss.name} went down in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. ${n ? `You were hit ${n} time${n > 1 ? 's' : ''}.` : 'It never touched you.'}` : `${GOT[f.g.by || 'roar']} got you. ${boss.name} ${f.g.back ? 'had already been beaten once. So close.' : `had ${Math.ceil(f.g.hp / f.g.max * 100)}% left.`}${losses < 3 ? ' It will be a little slower next time.' : ''}`
+  $('etext').textContent = won ? `${boss.name} went down in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. ${n ? `You were hit ${n} time${n > 1 ? 's' : ''}.` : 'It never touched you.'} ${lv < LEVELS ? `Level ${lv + 1} is faster and angrier.` : `That was level ${LEVELS}, the last one.`}` : `${GOT[f.g.by || 'roar']} got you. ${boss.name} ${f.g.back ? 'had already been beaten once. So close.' : `had ${Math.ceil(f.g.hp / f.g.max * 100)}% left.`}${losses < 3 ? ' It will be a little slower next time.' : ''}`
+  $('again').textContent = won && lv < LEVELS ? `Fight level ${lv + 1}` : 'Fight again'; if (won && lv < LEVELS) localStorage.setItem('level:' + slug, String(lv + 1))
   $('again').focus({ preventScroll: true })
 }
 // the warm-up, on the boss's shadow, so the real one is still a surprise
@@ -133,10 +134,12 @@ function teach(real: number) {
 }
 function begin() {
   $('start').hidden = $('end').hidden = $('card').hidden = $('enter').hidden = $('skip').hidden = true; $<HTMLVideoElement>('enter').pause(); $('hud').hidden = false; $('pad').hidden = !touch
-  f = fight(ease(boss, losses), (Math.random() * 1e9) | 0); mode = 'fight'; slow = 1; stop = 0; acc = 0; rose = false; first = runs++ === 0; film.u.tint.value.setRGB(1, 1, 1); film.whole(); film.play('idle'); startMusic(1); show(); down.clear()
+  f = fight(ease(angrier(boss, lv), losses), (Math.random() * 1e9) | 0); mode = 'fight'; slow = 1; stop = 0; acc = 0; rose = false; first = runs++ === 0; const q = lv - 1; film.u.tint.value.setRGB(1 + q * 0.09, 1 - q * 0.08, 1 - q * 0.12); $('lv').textContent = `Level ${lv}`; film.whole(); film.play('idle'); startMusic(1); show(); down.clear()
   if (first) hint(touch ? 'Drag the left side to move. You shoot by yourself.' : 'WASD or arrows to move. You shoot by yourself.', 2.6)
-  if (location.hash === '#test') Object.assign(window, { __f: f, __keys: keys, __ask: { jump: () => { jumpAsk = 0.16 }, dash: () => { dashAsk = 0.14 }, big: () => { bigAsk = 0.3 } }, __fps: fps, __level: level })
+  if (location.hash === '#test') Object.assign(window, { __f: f, __film: film, __keys: keys, __ask: { jump: () => { jumpAsk = 0.16 }, dash: () => { dashAsk = 0.14 }, big: () => { bigAsk = 0.3 } }, __fps: fps, __level: level })
 }
+/** After a win the next level begins; after a loss, the same one. */
+function again() { const up = beat && lv < LEVELS; if (up) lv++; beat = false; begin(); if (up) { hint(`Level ${lv}. It is angrier now.`, 2.8); play('roar', 0.8, 0.85); shake(0.5) } }
 function enter() {
   const v = $<HTMLVideoElement>('enter'); mode = 'enter'; $('start').hidden = true; v.hidden = false; $('skip').hidden = false; let gone = false, roared = false
   const go = () => { if (gone) return; gone = true; film.flash = 0.8; shake(0.6); begin() }
@@ -147,7 +150,7 @@ function enter() {
   setTimeout(() => { $('start').classList.remove('shakes'); $('start').hidden = true; if (gone) return; $('boom').hidden = false; play('slam', 1); setTimeout(() => { $('boom').hidden = true }, 700); v.hidden = false; v.play().catch(go) }, 1700)
 }
 let next = '' // the second shot of an entrance, if it has one
-$('go').onclick = () => { if (localStorage.getItem('practised')) enter(); else warmUp() }; $('warm').onclick = e => { e.preventDefault(); if (!go.disabled) warmUp() }; $('again').onclick = begin
+$('go').onclick = () => { if (localStorage.getItem('practised')) enter(); else warmUp() }; $('warm').onclick = e => { e.preventDefault(); if (!go.disabled) warmUp() }; $('again').onclick = again; $('first').onclick = e => { e.preventDefault(); lv = 1; localStorage.removeItem('level:' + slug); $('first').hidden = true; if (!go.disabled) go.textContent = 'Fight it' }
 document.addEventListener('visibilitychange', () => { sleep(document.hidden); acc = 0 })
 
 // every picture
@@ -185,7 +188,7 @@ if (waiting && waiting !== slug) server.onUpdate(api.bosses.get, { slug: waiting
 if (waiting === slug) localStorage.removeItem('making')
 // getting ready, with the words typing themselves
 const go = $<HTMLButtonElement>('go'), phone = touch && Math.min(innerWidth, innerHeight) < 600; let have = 0; const got = () => { go.textContent = `Loading ${Math.round(++have / (BossFilm.has(at).length + 1) * 100)}%` }
-void loadSounds(at, card.pitch); hero.light.castShadow = false; await Promise.all([film.load(at, phone && !!card.small, card.screen === 'pink', card.back, got), whole(at('enter.mp4')).then(u => { $<HTMLVideoElement>('enter').src = u; got() }), card.shots === 2 && whole(at('enter2.mp4')).then(u => { next = u })]); film.play('idle')
+void loadSounds(at, card.pitch); hero.light.castShadow = false; await Promise.all([film.load(at, phone && !!card.small, card.screen === 'pink', card.back, got, !ours), whole(at('enter.mp4')).then(u => { $<HTMLVideoElement>('enter').src = u; got() }), card.shots === 2 && whole(at('enter2.mp4')).then(u => { next = u })]); film.play('idle')
 gl.compile(scene, cam)
 requestAnimationFrame(frame)
-let i = 0; const type = setInterval(() => { $('typed').textContent = boss.words.slice(0, ++i); if (i >= boss.words.length) { clearInterval(type); go.disabled = false; go.textContent = 'Fight it'; go.focus({ preventScroll: true }) } }, 75)
+let i = 0; const type = setInterval(() => { $('typed').textContent = boss.words.slice(0, ++i); if (i >= boss.words.length) { clearInterval(type); go.disabled = false; go.textContent = lv > 1 ? `Fight level ${lv}` : 'Fight it'; $('first').hidden = lv < 2; go.focus({ preventScroll: true }) } }, 75)
