@@ -15,6 +15,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Lint and formatting
+        run: npm run lint
       - name: Type check
         run: npm run check
       - name: Tests

@@ -4,51 +4,117 @@ import { convexTest } from 'convex-test'
 import { expect, test, vi } from 'vitest'
 import { api, internal } from '../convex/_generated/api'
 import schema from '../convex/schema'
-vi.useFakeTimers(); vi.stubGlobal('fetch', () => { throw new Error('no web here') })
+vi.useFakeTimers()
+vi.stubGlobal('fetch', () => {
+  throw new Error('no web here')
+})
 const files = import.meta.glob(['../convex/**/*.ts', '../convex/**/*.js'])
-const world = async (cents: number) => { const t = convexTest(schema, files); rateLimiter.register(t); await t.mutation(internal.purse.allow, { names: ['*'], cents }); return t }
+const world = async (cents: number) => {
+  const t = convexTest(schema, files)
+  rateLimiter.register(t)
+  await t.mutation(internal.purse.allow, { names: ['*'], cents })
+  return t
+}
 type World = Awaited<ReturnType<typeof world>>
-const as = (t: World, subject: string) => t.withIdentity({ subject }), why = (p: Promise<unknown>) => p.then(() => 'yes', e => String(e.data ?? e.message))
-const newest = async (t: World) => (await t.run(ctx => ctx.db.query('bosses').order('desc').first()))!
-const purse = async (t: World) => (await t.run(ctx => ctx.db.query('purse').first()))!
-const making = (t: World) => t.run(async ctx => (await ctx.db.query('parts').collect()).filter(p => p.status === 'making').map(p => p.name))
+const as = (t: World, subject: string) => t.withIdentity({ subject }),
+  why = (p: Promise<unknown>) =>
+    p.then(
+      () => 'yes',
+      (e) => String(e.data ?? e.message),
+    )
+const newest = async (t: World) => (await t.run((ctx) => ctx.db.query('bosses').order('desc').first()))!
+const purse = async (t: World) => (await t.run((ctx) => ctx.db.query('purse').first()))!
+const making = (t: World) =>
+  t.run(async (ctx) =>
+    (await ctx.db.query('parts').collect()).filter((p) => p.status === 'making').map((p) => p.name),
+  )
 const sheet = JSON.stringify({ name: 'X', title: 'Y' })
-async function finish(t: World, name: string) { const file = await t.run(ctx => ctx.storage.store(new Blob(['x']))); await t.mutation(internal.bosses.done, { boss: (await newest(t))._id, name, file }) }
-async function begun(t: World, who = 'a') { await as(t, who).mutation(api.bosses.make, { words: 'a teapot' }); await t.mutation(internal.bosses.begin, { boss: (await newest(t))._id, sheet, avoid: '' }) }
+async function finish(t: World, name: string) {
+  const file = await t.run((ctx) => ctx.storage.store(new Blob(['x'])))
+  await t.mutation(internal.bosses.done, { boss: (await newest(t))._id, name, file })
+}
+async function begun(t: World, who = 'a') {
+  await as(t, who).mutation(api.bosses.make, { words: 'a teapot' })
+  await t.mutation(internal.bosses.begin, { boss: (await newest(t))._id, sheet, avoid: '' })
+}
 
 test('one player gets one character, however fast they press', async () => {
-  const t = await world(500), got = await Promise.all([1, 2, 3, 4, 5].map(() => why(as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' }))))
-  expect(got.filter(g => g === 'yes')).toHaveLength(1)
+  const t = await world(500),
+    got = await Promise.all(
+      [1, 2, 3, 4, 5].map(() => why(as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' }))),
+    )
+  expect(got.filter((g) => g === 'yes')).toHaveLength(1)
 })
 test('a shut purse makes nothing, and nobody starts without room for a whole character', async () => {
-  for (const cents of [0, 99]) { const t = await world(cents); expect(await t.query(api.bosses.workshop, {})).toBe(false); expect(await why(as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' }))).toMatch(/closed/) }
-  const t = await world(150); await as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' }); expect(await why(as(t, 'b').mutation(api.bosses.make, { words: 'a teapot' }))).toMatch(/closed/)
+  for (const cents of [0, 99]) {
+    const t = await world(cents)
+    expect(await t.query(api.bosses.workshop, {})).toBe(false)
+    expect(await why(as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' }))).toMatch(/closed/)
+  }
+  const t = await world(150)
+  await as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' })
+  expect(await why(as(t, 'b').mutation(api.bosses.make, { words: 'a teapot' }))).toMatch(/closed/)
 })
 test('the purse is never overspent, even when every piece asks at once', async () => {
-  const t = await world(40); await Promise.all(Array.from({ length: 20 }, () => t.mutation(internal.purse.buy, { name: 'idle' }))); expect((await purse(t)).taken).toBe(39)
+  const t = await world(40)
+  await Promise.all(Array.from({ length: 20 }, () => t.mutation(internal.purse.buy, { name: 'idle' })))
+  expect((await purse(t)).taken).toBe(39)
 })
 test('when the money runs out half way, the player is told and gets their turn back', async () => {
-  const t = await world(500); await begun(t); await t.run(async ctx => { await ctx.db.patch((await ctx.db.query('purse').first())!._id, { taken: 470 }) }); await finish(t, 'still')
-  const b = await newest(t); expect(b.status).toBe('failed'); expect(b.note).toMatch(/run out/)
-  await t.mutation(internal.purse.allow, { names: ['*'], cents: 100 }); expect(await why(as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' }))).toBe('yes')
+  const t = await world(500)
+  await begun(t)
+  await t.run(async (ctx) => {
+    await ctx.db.patch((await ctx.db.query('purse').first())!._id, { taken: 470 })
+  })
+  await finish(t, 'still')
+  const b = await newest(t)
+  expect(b.status).toBe('failed')
+  expect(b.note).toMatch(/run out/)
+  await t.mutation(internal.purse.allow, { names: ['*'], cents: 100 })
+  expect(await why(as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' }))).toBe('yes')
 })
 test('a piece that fails when the money has gone ends it too', async () => {
-  const t = await world(500); await begun(t); await finish(t, 'still'); await t.run(async ctx => { await ctx.db.patch((await ctx.db.query('purse').first())!._id, { taken: 500 }) })
-  await t.mutation(internal.bosses.again, { boss: (await newest(t))._id, names: ['idle'] }); expect((await newest(t)).status).toBe('failed')
+  const t = await world(500)
+  await begun(t)
+  await finish(t, 'still')
+  await t.run(async (ctx) => {
+    await ctx.db.patch((await ctx.db.query('purse').first())!._id, { taken: 500 })
+  })
+  await t.mutation(internal.bosses.again, { boss: (await newest(t))._id, names: ['idle'] })
+  expect((await newest(t)).status).toBe('failed')
 })
 test('a late piece never wakes a character that was given up', async () => {
-  const t = await world(500); await begun(t); await finish(t, 'still'); await t.mutation(internal.bosses.stop, { boss: (await newest(t))._id, status: 'failed', note: 'x' }); const { taken } = await purse(t)
-  await finish(t, 'scene1'); await finish(t, 'scene2'); expect((await purse(t)).taken).toBe(taken); expect((await newest(t)).status).toBe('failed')
+  const t = await world(500)
+  await begun(t)
+  await finish(t, 'still')
+  await t.mutation(internal.bosses.stop, { boss: (await newest(t))._id, status: 'failed', note: 'x' })
+  const { taken } = await purse(t)
+  await finish(t, 'scene1')
+  await finish(t, 'scene2')
+  expect((await purse(t)).taken).toBe(taken)
+  expect((await newest(t)).status).toBe('failed')
 })
 test('refused characters never shut anyone else out', async () => {
-  const t = await world(2000); for (let i = 0; i < 6; i++) { await as(t, 'a').mutation(api.bosses.make, { words: 'somebody famous' }); await t.mutation(internal.bosses.stop, { boss: (await newest(t))._id, status: 'refused', note: 'no' }) }
+  const t = await world(2000)
+  for (let i = 0; i < 6; i++) {
+    await as(t, 'a').mutation(api.bosses.make, { words: 'somebody famous' })
+    await t.mutation(internal.bosses.stop, { boss: (await newest(t))._id, status: 'refused', note: 'no' })
+  }
   expect(await why(as(t, 'b').mutation(api.bosses.make, { words: 'a teapot' }))).toBe('yes')
 })
 test('five new characters a day for everyone together', async () => {
-  const t = await world(2000); for (const who of ['a', 'b', 'c', 'd', 'e']) await begun(t, who); expect(await why(as(t, 'f').mutation(api.bosses.make, { words: 'a teapot' }))).toMatch(/full/)
+  const t = await world(2000)
+  for (const who of ['a', 'b', 'c', 'd', 'e']) await begun(t, who)
+  expect(await why(as(t, 'f').mutation(api.bosses.make, { words: 'a teapot' }))).toMatch(/full/)
 })
 test('a character is ready when all 30 pieces are, and costs less than the money kept for it', async () => {
-  const t = await world(100); await begun(t); await finish(t, 'still'); await finish(t, 'start'); await finish(t, 'poster')
+  const t = await world(100)
+  await begun(t)
+  await finish(t, 'still')
+  await finish(t, 'start')
+  await finish(t, 'poster')
   for (let i = 0; i < 4; i++) for (const n of await making(t)) await finish(t, n)
-  expect((await newest(t)).status).toBe('ready'); expect((await purse(t)).taken).toBeLessThanOrEqual(100); expect((await t.run(ctx => ctx.db.query('parts').collect()))).toHaveLength(30)
+  expect((await newest(t)).status).toBe('ready')
+  expect((await purse(t)).taken).toBeLessThanOrEqual(100)
+  expect(await t.run((ctx) => ctx.db.query('parts').collect())).toHaveLength(30)
 })
