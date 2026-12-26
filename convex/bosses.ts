@@ -112,3 +112,12 @@ export const stuck = internalMutation({
 })
 /** Carry on with a boss whose parts were waiting to be paid for. */
 export const carryOn = internalMutation({ args: { slug: v.string() }, returns: v.null(), handler: async (ctx, { slug }) => { const b = await bySlug(ctx, slug); if (b?.status === 'making') await start(ctx, b._id); return null } })
+/** Make some parts of a boss once more. Each one is a new bill, so the purse decides. */
+export const redo = internalMutation({
+  args: { slug: v.string(), names: v.array(v.string()), avoid: v.optional(v.string()) }, returns: v.null(),
+  handler: async (ctx, a) => {
+    const b = await bySlug(ctx, a.slug); if (!b) return null; await ctx.db.patch(b._id, { status: 'making', ...(a.avoid === undefined ? {} : { avoid: a.avoid }) })
+    for (const n of a.names) { const p = await partOf(ctx, b._id, n); if (p?.file) await ctx.storage.delete(p.file); if (p) await ctx.db.patch(p._id, { status: 'waiting', tries: 0, file: undefined }) }
+    await start(ctx, b._id); return null
+  },
+})

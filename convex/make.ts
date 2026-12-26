@@ -5,7 +5,7 @@ import sharp from 'sharp'
 import { v } from 'convex/values'
 import { cutOut, stand } from '../cook/cut.ts'
 import { NOISES, PROPS, recipe } from '../cook/recipe.ts'
-import { ask, askAvoid, check, readAvoid, VOICES, type Sheet } from '../cook/sheet.ts'
+import { aloud, ask, askAvoid, check, readAvoid, VOICES, type Sheet } from '../cook/sheet.ts'
 import { Empty, film, picture, speak, write as writer } from '../cook/hedra.ts'
 import { music, noise } from '../cook/studio.ts'
 import { internal } from './_generated/api'
@@ -21,8 +21,8 @@ export const write = internalAction({
   handler: async (ctx, a) => {
     try {
       if (!await ctx.runMutation(internal.purse.buy, { name: 'sheet' })) throw new Empty('not allowed')
-      const [s, avoid] = await Promise.all([writer(ask(a.words)).then(r => check(a.words, r)), writer(askAvoid(a.words)).then(readAvoid)])
-      if ('refuse' in s) await ctx.runMutation(internal.bosses.stop, { boss: a.boss, status: 'refused', note: s.refuse }); else await ctx.runMutation(internal.bosses.begin, { boss: a.boss, sheet: JSON.stringify(s), avoid })
+      const s = check(a.words, await writer(ask(a.words)))
+      if ('refuse' in s) await ctx.runMutation(internal.bosses.stop, { boss: a.boss, status: 'refused', note: s.refuse }); else await ctx.runMutation(internal.bosses.begin, { boss: a.boss, sheet: JSON.stringify(s), avoid: readAvoid(await writer(askAvoid(s.short))) })
     } catch (e) {
       await report(e, 'sheet', a.boss); if (e instanceof Empty) await ctx.runMutation(internal.bosses.stop, { boss: a.boss, status: 'failed', note: CLOSED }); else if (a.tries < 3) await ctx.scheduler.runAfter(3000, internal.make.write, { ...a, tries: a.tries + 1 }); else await ctx.runMutation(internal.bosses.stop, { boss: a.boss, status: 'failed', note: 'I could not picture that one. Try describing it another way.' })
     }
@@ -38,7 +38,7 @@ export const part = internalAction({
     const have = async (n: string) => Buffer.from(await (await ctx.storage.get(b.parts.find(p => p.name === n)!.file!))!.arrayBuffer())
     try {
       if (name === 'still') { const p = await picture(r.still, '16:9'), f = await stand(p.bytes, r.screen); await save(ctx, boss, name, f.png, 'image/png', { back: f.back, cost: p.cost }) }
-      else if (name.startsWith('v-')) { const p = await speak(VOICES[s.voice], s.lines[name.slice(2) as keyof Sheet['lines']]); await save(ctx, boss, name, p.bytes, 'audio/mpeg', { cost: p.cost }) }
+      else if (name.startsWith('v-')) { const p = await speak(VOICES[s.voice], aloud(s.lines[name.slice(2) as keyof Sheet['lines']])); await save(ctx, boss, name, p.bytes, 'audio/mpeg', { cost: p.cost }) }
       else if (prop) { const p = await picture(r.prop(prop[0]), prop[1]), c = await cutOut(p.bytes, r.screen, prop[2]); await save(ctx, boss, name, c.webp, 'image/webp', { aspect: c.aspect, cost: p.cost }) }
       else if (move) { const still = await have('still'), f = await film(move.prompt, still, still); await save(ctx, boss, name, f.bytes, 'video/mp4', { cost: f.cost }) }
       else if (name === 'scene1' || name === 'scene2') { const p = await picture(r[name], '16:9', await have('still')), jpg = (w: number) => sharp(p.bytes).resize(w).jpeg({ quality: 80 }).toBuffer(); if (name === 'scene2') await save(ctx, boss, 'poster', await jpg(800), 'image/jpeg'); else await save(ctx, boss, 'start', await jpg(1280), 'image/jpeg'); await save(ctx, boss, name, p.bytes, 'image/png', { cost: p.cost }) }

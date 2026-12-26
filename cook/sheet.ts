@@ -21,7 +21,9 @@ export interface Sheet {
   sounds: { roar: string; slam: string; throw: string; swing: string; land: string; hit: string; burst: string }; music: string; won: string; lost: string
 }
 /** Which famous character could a picture or film model drift towards? Described, never named, so it can be kept out. */
-export const askAvoid = (words: string) => `Somebody asks an artist for this invented character: ${JSON.stringify(words)}. Image and film models tend to drift towards famous characters. Which famous cartoon, film, game or brand characters could this drift towards? Answer only with JSON: {"avoid":"their look in 10 to 35 words as a comma separated list of visible features, without any names, e.g. yellow electric mouse with red cheeks, lightning bolt tail"} or {"avoid":""} if none is likely. Never list a feature the person asked for.`
+export const askAvoid = (character: string) => `Somebody asks an artist for this invented character: ${JSON.stringify(character)}. Image and film models tend to drift towards famous characters. Which famous cartoon, film, game or brand characters could this drift towards? Answer only with JSON: {"avoid":"their look in 10 to 35 words as a comma separated list of visible features, without any names, e.g. yellow electric mouse with red cheeks, lightning bolt tail"} or {"avoid":""} if none is likely. Never list a feature the person asked for.`
+/** What is said out loud, without the acting notes. */
+export const aloud = (line: string) => line.replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim()
 export const readAvoid = (raw: string) => String(JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)).avoid ?? '').replace(/\s+/g, ' ').slice(0, 320)
 export const ask = (words: string) => `You design boss monsters for a comedy fighting game. A player types any character. You turn it into a giant handmade stop-motion puppet that attacks a thumb-sized hero on a bedside table at night. It must be instantly recognisable as what they typed, menacing but FUNNY, and full of jokes that only fit THIS character.
 
