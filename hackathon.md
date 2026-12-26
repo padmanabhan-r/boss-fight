@@ -7,38 +7,38 @@
 - **Repo:** https://github.com/padmanabhan-r/boss-fight
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://affable-wombat-185.convex.cloud
-- **Components:** rate-limiter, static-hosting
-- **Partner stack:** convex, workos, hedra, assemblyai, sentry
-- **Convex features:** schema, indexes, queries, mutations, actions, internal functions, scheduler, file storage, components, typed environment variables, HTTP routes
-- **Auth:** WorkOS AuthKit, through Convex's WorkOS integration (a checked email, or Google, Microsoft, GitHub or Apple)
-- **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
+- **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting
+- **Partner stack:** convex, workos, assemblyai, sentry, hedra
+- **Convex features:** schema, indexes, realtime queries, mutations, actions, internal functions, scheduler, file storage, components, typed environment variables, HTTP actions
+- **Auth:** WorkOS
+- **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7
 - **Started:** 2026-12-26T02:42:43Z
 - **Last updated:** 2026-12-26T05:41:08Z
 
 ## Partner evidence
 
-- **Hedra:** makes the monsters. Every call goes to `https://api.hedra.com/v3` with `HEDRA_API_KEY`
-  (`cook/hedra.ts:2`, `cook/hedra.ts:8`), with no SDK. It writes the character
-  (`cook/hedra.ts:37`), draws it (`cook/hedra.ts:30`), films it
-  (`cook/hedra.ts:32`) and gives it a voice (`cook/hedra.ts:35`). The jobs that use it are in
-  `convex/make.ts`: the character at line 24, then pictures, voice and films at lines 40 to 45. The key is declared in
-  `convex/convex.config.ts:7`.
 - **Convex:** runs the whole workshop. Components are registered in `convex/convex.config.ts:9`.
   Each picture, film and sound is its own scheduled job that starts when what it needs is ready
-  (`convex/bosses.ts:76`), is tried again if it fails (`convex/bosses.ts:94`) and is rescued if it goes silent
-  (`convex/bosses.ts:107`). Finished files go into Convex storage (`convex/make.ts:32`) and the page counts them live
-  (`convex/bosses.ts:44`, `src/home.tsx:20`). A transaction guards every purchase (`convex/purse.ts:11`). Limits are in `convex/bosses.ts:12`, tables in `convex/schema.ts`, and the site is served from the
+  (`convex/bosses.ts:77`), is tried again if it fails (`convex/bosses.ts:96`) and is rescued if it goes silent
+  (`convex/bosses.ts:109`). Finished files go into Convex storage (`convex/make.ts:32`) and the page counts them live
+  (`convex/bosses.ts:45`, `src/home.tsx:20`). A transaction guards every purchase (`convex/purse.ts:11`). Limits are in `convex/bosses.ts:12`, tables in `convex/schema.ts`, and the site is served from the
   deployment in `convex/http.ts:5`.
-- **WorkOS:** players log in with AuthKit, so a character belongs to a checked email. AuthKit is set up in `convex.json:13`
+- **WorkOS:** players log in with AuthKit, through Convex's WorkOS integration: a checked email, or Google, Microsoft, GitHub or Apple. So a
+  character belongs to one person. AuthKit is set up in `convex.json:13`
   and `src/home.tsx:60`, its tokens are accepted in `convex/auth.config.ts:6`, and Convex finds the player behind every
-  request in `convex/users.ts:5` before a character is made (`convex/bosses.ts:32`) or listed (`convex/bosses.ts:58`).
+  request in `convex/users.ts:5` before a character is made (`convex/bosses.ts:33`) or listed (`convex/bosses.ts:59`).
 - **AssemblyAI:** "Say it instead". The browser records up to ten seconds (`src/speak.tsx:11`), and a Convex action sends it to
   `https://api.assemblyai.com/v2/` with the `assemblyai-stt-3-7` model and returns the words
   (`convex/speak.ts:7`, `convex/speak.ts:16`).
 - **Sentry:** reports what breaks, with no names, words or voices in it. In the page with `@sentry/browser`
   (`src/watch.ts:4`), and in the workshop with `@sentry/node`, which says which part of which boss went wrong
   (`convex/make.ts:15`, `convex/make.ts:17`).
-- **Checks:** type check, tests and a build run on every push (`.github/workflows/ci.yml`).
+- **Hedra:** makes the monsters. Every call goes to `https://api.hedra.com/v3` with `HEDRA_API_KEY`
+  (`cook/hedra.ts:2`, `cook/hedra.ts:8`), with no SDK. It writes the character
+  (`cook/hedra.ts:37`), draws it (`cook/hedra.ts:30`), films it
+  (`cook/hedra.ts:32`) and gives it a voice (`cook/hedra.ts:35`). The jobs that use it are in
+  `convex/make.ts`: the character at line 24, then pictures, voice and films at lines 40 to 45. The key is declared in
+  `convex/convex.config.ts:7`.
 
 ## Log
 

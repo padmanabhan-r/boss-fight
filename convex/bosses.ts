@@ -4,7 +4,7 @@ import { NOISES } from '../cook/recipe.ts'
 import { LINES, type Sheet } from '../cook/sheet.ts'
 import { components, internal } from './_generated/api'
 import type { Doc, Id } from './_generated/dataModel'
-import { open, take } from './purse.ts'
+import { dry, open, take } from './purse.ts'
 import { join, player } from './users.ts'
 import { internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server'
 
@@ -14,6 +14,7 @@ const limits = new RateLimiter(components.rateLimiter, {
   everyone: { kind: 'fixed window', rate: 5, period: 24 * HOUR }, // every new boss costs real money
   fought: { kind: 'token bucket', rate: 60, period: HOUR, capacity: 20 },
 })
+const FULL = 'The workshop is full for today. Fight one of these instead.', CLOSED = 'The workshop has run out of clay for now. Fight one of these instead.'
 const SPOKEN = LINES.map(l => 'v-' + l), SOUNDS = ['music', ...Object.keys(NOISES).map(n => 's-' + n)], FILMS = ['idle', 'slam', 'ring', 'throw'], PROPS = ['throws', 'falls', 'swings']
 const EARLY = ['still', 'start', 'poster'], WORKING = ['scene1', 'scene2'] // shown while it is being made; never shown
 /** What must be finished before a part can start. */
@@ -35,7 +36,7 @@ export const make = mutation({
     if (have.length >= EACH) throw new ConvexError('You have made your character. Now go and fight it.')
     if (!await open(ctx)) throw new ConvexError('The workshop is closed right now. Fight one of these instead.')
     if (!(await limits.limit(ctx, 'tries', { key: owner })).ok) throw new ConvexError('That is enough tries for today. Come back tomorrow.')
-    if (!(await limits.limit(ctx, 'everyone')).ok) throw new ConvexError('The workshop is full for today. Fight one of these instead.')
+    if (!(await limits.check(ctx, 'everyone')).ok) throw new ConvexError(FULL) // used up only once a character is accepted, so refused ones never shut anyone else out
     const slug = Array.from({ length: 8 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join('')
     const boss = await ctx.db.insert('bosses', { slug, words, owner, status: 'writing', fights: 0, beaten: 0 }); await ctx.scheduler.runAfter(0, internal.make.write, { boss, words, tries: 0 }); return slug
   },
@@ -67,7 +68,7 @@ export const stop = internalMutation({ args: { boss: v.id('bosses'), status: v.u
 export const begin = internalMutation({
   args: { boss: v.id('bosses'), sheet: v.string(), avoid: v.string() }, returns: v.null(),
   handler: async (ctx, a) => {
-    const b = await ctx.db.get(a.boss); if (b?.status !== 'writing') return null; const s = JSON.parse(a.sheet) as Sheet; await ctx.db.patch(a.boss, { status: 'making', sheet: a.sheet, avoid: a.avoid, name: s.name, title: s.title, quiet: true })
+    const b = await ctx.db.get(a.boss); if (b?.status !== 'writing') return null; if (!(await limits.limit(ctx, 'everyone')).ok) { await ctx.db.patch(a.boss, { status: 'failed', note: FULL }); return null } const s = JSON.parse(a.sheet) as Sheet; await ctx.db.patch(a.boss, { status: 'making', sheet: a.sheet, avoid: a.avoid, name: s.name, title: s.title, quiet: true })
     for (const name of [...EARLY, ...WORKING, 'enter', ...FILMS, ...PROPS, ...SPOKEN, ...SOUNDS]) await ctx.db.insert('parts', { boss: a.boss, name, status: 'waiting', tries: 0, since: 0 })
     await start(ctx, a.boss); return null
   },
@@ -77,7 +78,7 @@ async function start(ctx: MutationCtx, boss: Id<'bosses'>) {
   const parts = await partsOf(ctx, boss), ready = new Set(parts.filter(p => p.status === 'ready').map(p => p.name)); let sounds = false
   for (const p of parts) {
     if (p.status !== 'waiting' || p.name === 'start' || p.name === 'poster' || !needs(p.name).every(n => ready.has(n))) continue // these two come with scene1 and scene2
-    if (SOUNDS.includes(p.name) ? !(sounds || await take(ctx, 'sounds')) : !await take(ctx, p.name)) continue // not paid for, so it waits
+    if (SOUNDS.includes(p.name) ? !(sounds || await take(ctx, 'sounds')) : !await take(ctx, p.name)) { if (await dry(ctx)) { await ctx.db.patch(boss, { status: 'failed', note: CLOSED }); return } continue } // no money left, so say so and give the player their turn back; not allowed yet, so it waits
     await ctx.db.patch(p._id, { status: 'making', since: Date.now() }); if (SOUNDS.includes(p.name)) sounds = true; else await ctx.scheduler.runAfter(0, internal.make.part, { boss, name: p.name })
   }
   if (sounds) await ctx.scheduler.runAfter(0, internal.make.sounds, { boss }); await ctx.scheduler.runAfter(9 * 60_000, internal.bosses.stuck, { boss })
@@ -85,7 +86,8 @@ async function start(ctx: MutationCtx, boss: Id<'bosses'>) {
 export const done = internalMutation({
   args: { boss: v.id('bosses'), name: v.string(), file: v.id('_storage'), aspect: v.optional(v.number()), back: v.optional(v.array(v.number())), cost: v.optional(v.number()) }, returns: v.null(),
   handler: async (ctx, a) => {
-    const p = await partOf(ctx, a.boss, a.name); if (!p || p.status === 'ready') { await ctx.storage.delete(a.file); return null }
+    const p = await partOf(ctx, a.boss, a.name); if (!p || p.status === 'ready' || (await ctx.db.get(a.boss))?.status !== 'making') { // a late piece never wakes a boss that was given up
+      await ctx.storage.delete(a.file); return null }
     await ctx.db.patch(p._id, { status: 'ready', file: a.file, aspect: a.aspect, cost: a.cost }); if (a.back) await ctx.db.patch(a.boss, { back: a.back })
     if ((await partsOf(ctx, a.boss)).every(q => q.status === 'ready')) await ctx.db.patch(a.boss, { status: 'ready', readyAt: Date.now() }); else if (a.name === 'still' || WORKING.includes(a.name)) await start(ctx, a.boss); return null
   },
@@ -98,7 +100,7 @@ export const again = internalMutation({
     for (const name of a.names) {
       const p = await partOf(ctx, a.boss, name); if (p?.status !== 'making') continue
       if (p.tries >= 2) { await ctx.db.patch(a.boss, { status: 'failed', note: 'This one fell apart on the workbench. Try describing it another way.' }); return null }
-      if (!await take(ctx, SOUNDS.includes(name) ? 'sounds' : name)) { await ctx.db.patch(p._id, { status: 'waiting', tries: p.tries + 1 }); continue } // another go is another bill
+      if (!await take(ctx, SOUNDS.includes(name) ? 'sounds' : name)) { if (await dry(ctx)) { await ctx.db.patch(a.boss, { status: 'failed', note: CLOSED }); return null } await ctx.db.patch(p._id, { status: 'waiting', tries: p.tries + 1 }); continue } // another go is another bill
       await ctx.db.patch(p._id, { tries: p.tries + 1, since: Date.now() }); if (SOUNDS.includes(name)) sounds = true; else await ctx.scheduler.runAfter(3000, internal.make.part, { boss: a.boss, name })
     }
     if (sounds) await ctx.scheduler.runAfter(5000, internal.make.sounds, { boss: a.boss }); return null

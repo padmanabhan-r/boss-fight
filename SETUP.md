@@ -1,7 +1,7 @@
 # Set up and run Boss Fight
 
-From `git clone` to fighting a furious calendar on your own computer, in about ten minutes. The five ready bosses need no
-keys. Making new characters does, and that part costs money, so it comes last and is optional.
+From `git clone` to fighting a furious calendar on your own computer, in about ten minutes. The five bosses that come with the
+code need no keys. Making new characters does, and that part costs money, so it comes last and is optional.
 
 ## What you need
 
@@ -12,7 +12,7 @@ keys. Making new characters does, and that part costs money, so it comes last an
 | A recent Chrome, Edge, Safari or Firefox | To play | |
 | A Convex account (free) | Runs the backend and sets up logging in | https://dashboard.convex.dev |
 | A Hedra account with money in its wallet | Optional: makes new characters, about $0.80 each | https://www.hedra.com/develop |
-| A sound generator account | Optional: noises and music for new characters | https://elevenlabs.io |
+| A sound generator account | Needed with Hedra: a new character isn't finished without its noises and music | https://elevenlabs.io |
 | An AssemblyAI account | Optional: "Say it instead" | https://www.assemblyai.com/dashboard/signup |
 
 ## 1. Clone and install
@@ -33,7 +33,7 @@ You should see npm finish with `added … packages`. A warning about install scr
 npm test
 ```
 
-You should see `Tests  34 passed (34)`. This needs no accounts.
+You should see `Tests  43 passed (43)`. This needs no accounts.
 
 ## 3. Start the backend
 
@@ -57,7 +57,8 @@ In a second terminal, in the same folder:
 npm run dev
 ```
 
-Open the address it prints, usually http://localhost:5173.
+Open the address it prints, usually http://localhost:5173. Logging in only works on that one, so if it prints another, close
+whatever is using 5173 and start again.
 
 1. Tap to start. The name slams down, then the front page asks "Who do you want to fight?"
 2. Scroll to **Ready to fight** and pick **FIVE O'CLOCK**.
@@ -76,7 +77,7 @@ generator's site, open **Developers**, then **API Keys**. Keys live only in your
 
 ```bash
 npx convex env set HEDRA_API_KEY <your Hedra key>
-npx convex env set ELEVENLABS_API_KEY <your sound generator key>
+npx convex env set ELEVENLABS_API_KEY <your sound generator key>   # needed too, for noises and music
 npx convex env set ASSEMBLYAI_API_KEY <your AssemblyAI key>     # optional, for "Say it instead"
 npx convex env set SENTRY_DSN <your Sentry DSN>                 # optional, for error reports
 ```
@@ -102,7 +103,7 @@ Each player can make one character. Change `EACH` in `convex/bosses.ts` to allow
 
 ## 6. Put it online (optional)
 
-In `convex.json`, change the address under `prod` to your own site, `https://<your deployment>.convex.site`. Then make a
+In `convex.json`, change all three addresses under `prod` to your own site, `https://<your deployment>.convex.site`. Then make a
 WorkOS environment for it, and copy the two values it prints into production:
 
 ```bash
@@ -129,7 +130,7 @@ npx @convex-dev/static-hosting deploy --skip-build --skip-convex
 The game is then at `https://<your deployment>.convex.site`. Keys and the purse are separate for production: use the
 commands from step 5 with `--prod`.
 
-To receive the page's own error reports, put your Sentry DSN in `src/watch.ts`.
+The page's own error reports go to the Sentry DSN in `src/watch.ts`. Put yours there, or empty it to send none.
 
 ## README images
 
@@ -139,6 +140,7 @@ The banner is rendered from `assets/src/banner.html` (needs `npm install` for it
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars \
   --force-device-scale-factor=1 --window-size=2000,800 --virtual-time-budget=5000 --allow-file-access-from-files \
   --screenshot="$PWD/banner.png" "file://$PWD/assets/src/banner.html"
+sips -s format jpeg -s formatOptions 88 banner.png --out assets/banner.jpg && rm banner.png
 ```
 
 ## Troubleshooting
@@ -151,6 +153,6 @@ The banner is rendered from `assets/src/banner.html` (needs `npm install` for it
 | "The workshop has run out of clay for now" | `HEDRA_API_KEY` is missing, or Hedra's wallet is empty |
 | "Speaking is not switched on yet" | `ASSEMBLYAI_API_KEY` isn't set. Typing still works |
 | The front page never shows your login or your characters | `npx convex dev` isn't running. The ready bosses still work without it |
-| A character stops before it is finished | Look at the terminal running `npx convex dev`. Each piece prints its name and how long it took, or what went wrong |
+| A character stops before it is finished | If the page says the clay ran out, the purse or Hedra's wallet is empty. Otherwise look at the terminal running `npx convex dev`. Each piece prints its name and how long it took, or what went wrong |
 | No sound | Browsers stay silent until you press something. Tap the page, and check "Sound on" at the top |
 | The fight is jerky | Turn on graphics acceleration in the browser's settings, and close other heavy tabs |

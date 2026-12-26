@@ -13,7 +13,7 @@ export const hear = action({
     if (sound.byteLength < 1000) throw new ConvexError('I did not hear anything. Try again.'); if (sound.byteLength > 900_000) throw new ConvexError('That was a bit long. Try one sentence.')
     if (!await ctx.runMutation(internal.speak.allow, {})) throw new ConvexError('My ears are tired today. Please type it.')
     const call = async (path: string, body?: BodyInit, type = 'application/json') => { const r = await fetch(AT + path, { method: body ? 'POST' : 'GET', headers: { authorization: key, 'Content-Type': type }, body }); if (!r.ok) throw new Error(`AssemblyAI ${r.status}`); return await r.json() as Record<string, string> }
-    const { upload_url } = await call('upload', sound, 'application/octet-stream'), { id } = await call('transcript', JSON.stringify({ audio_url: upload_url, speech_models: ['assemblyai-stt-3-7'], language_detection: true }))
+    const { upload_url } = await call('upload', sound, 'application/octet-stream'), { id } = await call('transcript', JSON.stringify({ audio_url: upload_url, speech_models: ['assemblyai-stt-3-7'], language_detection: true, audio_end_at: 12_000 }))
     for (let i = 0; i < 40; i++) {
       const t = await call('transcript/' + id)
       if (t.status === 'completed') { const text = (t.text ?? '').trim().replace(/[.\s]+$/, '').slice(0, 160); if (!text) throw new ConvexError('I did not catch that. Try again.'); return text }

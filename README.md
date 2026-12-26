@@ -114,7 +114,7 @@ You shoot by yourself. Get past three attacks and your big shot is loaded.
     <th width="50%">After</th>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/screens/start.jpg" width="100%" alt="A quiet bedside table at night with a small desk calendar on it. The words: Can you beat it? My boss books meetings at 5 on a Friday. A Fight it button." /></td>
+    <td valign="top"><img src="assets/screens/start.jpg" width="100%" alt="A quiet bedside table at night with a small desk calendar on it. The words: Can you beat it? My boss books meetings at 5 on a Friday. A Fight it button, with How to play and Fight another below." /></td>
     <td valign="top"><img src="assets/screens/awake.jpg" width="100%" alt="The calendar is now a monster with jagged teeth, brass fists and a loosened tie, roaring at the camera while scraps of paper fly." /></td>
   </tr>
 </table>
@@ -172,7 +172,8 @@ You shoot by yourself. Get past three attacks and your big shot is loaded.
 
 ## Inside the workshop
 
-One typed line becomes **30 pieces**: 8 pictures, 5 films, 9 spoken lines, 7 noises and a tune.
+One typed line becomes **30 pieces**. Hedra makes 22 of them: 8 pictures, 5 films and 9 spoken lines. The other 8 are 7
+noises and a tune.
 
 ```mermaid
 flowchart LR
@@ -191,8 +192,8 @@ flowchart LR
 - **The puppet stands on plain green or pink.** The game removes the colour as it plays, so a film can stand inside a 3D
   room, throw a shadow and break into pieces.
 - **Films land on the beat.** The game finds the loudest moment in a film and lines it up with the attack.
-- **A purse guards the money.** Before each piece is bought, a Convex transaction checks there is room for it. When the
-  purse is empty the workshop closes, and the ready bosses keep fighting.
+- **A purse guards the money.** Before Hedra is asked for a piece, a Convex transaction checks there is room for it. If the
+  money runs out half way, the player is told and gets their turn back. The ready bosses keep fighting.
 
 ## Real runs
 
@@ -205,6 +206,8 @@ Measured on 26 December 2026.
 | Four fight films, made side by side | 27 seconds |
 | Pictures of its scenes and props, nine spoken lines, noises and music | 24 seconds |
 | Hedra's bill for the finished character | $0.80 |
+
+**Making AUNT-O-MATIC 3000 from one line, start to finish:** all 30 pieces in 74 seconds.
 
 **Fighting it, in Chrome**
 
@@ -225,7 +228,8 @@ Measured on 26 December 2026.
 
 A beginner wins level 1 about 3 times in 10 at first, 5 or 6 in 10 after one loss, and more than 7 in 10 after two.
 
-34 tests cover the rules, the levels, the practice and every part of making a boss (`npm test`).
+43 tests cover the rules, the levels, the practice, the character sheet and the money: one character each, no overspending, and a clear
+answer when the budget runs out (`npm test`).
 
 ## The tech, part by part
 
@@ -271,7 +275,7 @@ npm run dev                                            # in a second terminal
 | `ASSEMBLYAI_API_KEY` | Convex (optional) | Say it instead |
 | `SENTRY_DSN` | Convex (optional) | Error reports from the workshop |
 
-New characters also need a key for their noises and music. [SETUP.md](SETUP.md) shows where it goes.
+New characters also need a sound generator's key for their noises and music. [SETUP.md](SETUP.md) shows where it goes.
 
 ## Status and limits
 

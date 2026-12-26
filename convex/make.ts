@@ -13,8 +13,8 @@ import type { Id } from './_generated/dataModel'
 import { internalAction, type ActionCtx } from './_generated/server'
 
 if (process.env.SENTRY_DSN) Sentry.init({ dsn: process.env.SENTRY_DSN, dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false }, defaultIntegrations: false })
-/** Tell us which part of which boss went wrong. What the player typed is not sent. */
-async function report(e: unknown, part: string, boss: string) { console.error(part, String(e).slice(0, 300)); if (!process.env.SENTRY_DSN) return; Sentry.captureException(e, { tags: { app: 'boss-fight', part, boss } }); await Sentry.flush(2000) }
+/** Tell us which part of which boss went wrong. What the player typed is not sent: an answer from outside can repeat it, so only the start of the message goes. */
+async function report(e: unknown, part: string, boss: string) { console.error(part, String(e).slice(0, 300)); if (!process.env.SENTRY_DSN) return; const kind = e instanceof SyntaxError ? 'the answer was not readable' : String(e instanceof Error ? e.message : e).match(/^[\w .-]{0,60}/)![0], safe = new Error(kind); safe.name = e instanceof Error ? e.name : 'Error'; safe.stack = e instanceof Error && e.stack ? `${safe.name}: ${kind}\n${e.stack.split('\n').filter(l => /^\s+at /.test(l)).join('\n')}` : safe.stack; Sentry.captureException(safe, { tags: { app: 'boss-fight', part, boss } }); await Sentry.flush(2000) }
 const CLOSED = 'The workshop has run out of clay for now. Fight one of these instead.'
 export const write = internalAction({
   args: { boss: v.id('bosses'), words: v.string(), tries: v.number() }, returns: v.null(),
