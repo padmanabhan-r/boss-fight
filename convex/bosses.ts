@@ -125,3 +125,5 @@ export const redo = internalMutation({
 })
 /** Every part of a boss that is still being made, with where to find it. For the workshop only. */
 export const peek = internalQuery({ args: { slug: v.string() }, handler: async (ctx, { slug }) => { const b = await bySlug(ctx, slug); return b && { status: b.status, note: b.note, parts: await Promise.all((await partsOf(ctx, b._id)).map(async p => ({ name: p.name, status: p.status, tries: p.tries, cost: p.cost, url: p.file ? await ctx.storage.getUrl(p.file) : null }))) } } })
+/** Tidy the wording of a line, for the owner of the game only. Nothing is made again. */
+export const reword = internalMutation({ args: { slug: v.string(), words: v.string() }, returns: v.null(), handler: async (ctx, { slug, words }) => { const b = await bySlug(ctx, slug); if (b) await ctx.db.patch(b._id, { words }); return null } })
