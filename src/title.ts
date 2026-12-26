@@ -34,14 +34,14 @@ export function opening() {
   const name = el.querySelector<HTMLElement>('.name')!, bits = calm ? null : dust(el.querySelector('canvas')!), shake = (n: number) => { if (!calm) el.animate([0, 1, 2, 3, 4, 5].map(i => ({ transform: `translate(${(i % 2 ? 1 : -1) * n * (1 - i / 5)}px,${(i % 3 ? -1 : 1) * n * (1 - i / 5)}px)` })), 260) }
   const land = (word: string, at: number) => { el.classList.add(word); setTimeout(() => { bits?.hit(name.getBoundingClientRect(), at); shake(word === 'b' ? 14 : 9); play('thud') }, calm ? 0 : 170) }
   // Browsers stay silent until a press, so the name waits for the tap and lands with its sound.
-  const ready = el.querySelector('img')!.decode().catch(() => {}); el.classList.add('ready'); let gone = false
+  const leave = () => { document.documentElement.classList.remove('held'); bits?.stop(); el.remove() }, ready = el.querySelector('img')!.decode().catch(() => {}); el.classList.add('ready'); let gone = false
   el.onclick = () => {
-    if (gone) return; gone = true; sessionStorage.setItem('opened', '1'); el.classList.add('lit')
+    if (gone) { leave(); return } gone = true; sessionStorage.setItem('opened', '1'); el.classList.add('lit')
     void Promise.all([ready, Promise.race([wake(), new Promise(r => setTimeout(r, 900))])]).then(() => {
       setTimeout(() => land('a', 0.5), 80); setTimeout(() => land('b', 0.98), 560)
       setTimeout(() => { play('begin'); tune(0.35); shake(18); el.classList.add('roar') }, 1080)
       setTimeout(() => el.classList.add('made'), 1350) // who it is made with, once the name has landed
-      setTimeout(() => el.classList.add('go'), 3150); setTimeout(() => { document.documentElement.classList.remove('held'); bits?.stop(); el.remove() }, calm ? 3200 : 3650)
+      setTimeout(() => el.classList.add('go'), 3150); setTimeout(leave, calm ? 3200 : 3650)
     })
   }
 }

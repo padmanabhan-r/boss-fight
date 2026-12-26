@@ -36,8 +36,8 @@ if (touch) arena.sun.shadow.mapSize.set(1024, 1024)
 film.home = FOOT.x; film.mesh.position.set(FOOT.x, 0, FOOT.z); scene.add(film.mesh, hero.g)
 const comp = new EffectComposer(gl, new T.WebGLRenderTarget(2, 2, { type: T.HalfFloatType, samples: touch ? 2 : 4 })), bloom = new UnrealBloomPass(new T.Vector2(2, 2), 0.34, 0.35, 1)
 comp.addPass(new RenderPass(scene, cam)); comp.addPass(bloom); comp.addPass(new OutputPass())
-let tallScreen = false
-function size() { const w = innerWidth, h = innerHeight; gl.setPixelRatio(ratio); gl.setSize(w, h, false); comp.setPixelRatio(ratio); comp.setSize(w, h); tallScreen = w / h < 0.9; cam.aspect = w / h; cam.fov = tallScreen ? 66 : w / h < 1.4 ? 54 : 46; cam.updateProjectionMatrix(); for (const b of [glow, bits]) (b.p.material as T.ShaderMaterial).uniforms.h.value = h * ratio / (2 * Math.tan(cam.fov * Math.PI / 360)) }
+let wide = 0, tallScreen = false
+function size() { const w = innerWidth, h = innerHeight; gl.setPixelRatio(ratio); gl.setSize(w, h, false); comp.setPixelRatio(ratio); comp.setSize(w, h); tallScreen = w / h < 0.9; wide = Math.min(1, Math.max(0, w / h - 1.85) * 3); cam.aspect = w / h; cam.fov = tallScreen ? 66 : w / h < 1.4 ? 54 : 46; cam.updateProjectionMatrix(); for (const b of [glow, bits]) (b.p.material as T.ShaderMaterial).uniforms.h.value = h * ratio / (2 * Math.tan(cam.fov * Math.PI / 360)) }
 addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 350)); size()
 
 // your hands
@@ -94,7 +94,7 @@ function feel(e: Ev) {
     case 'phase': say('face'); stop = 0.16; shake(1); film.flash = 1; film.punch = 0.2; play('roar', 0.8, 0.7); play('burst', 0.6, 1.2); glow.burst(110, 0, 6, FOOT.z + 0.6, 18, 0.7, 1.1, SPARK, { drag: 2 }); startMusic(1.05); break
     case 'heart': show(); break
     case 'down': film.play('die'); film.flash = 1; slow = 0.3; stop = 0.2; shake(1); zoom = 1; stopMusic(0.3); play('burst', 1); play('slam', 1, 0.8); glow.burst(160, 0, 6, FOOT.z + 0.6, 21, 0.85, 1.4, SPARK, { drag: 1.8 }); bits.burst(60, 0, 6, FOOT.z + 0.6, 14, 0.45, 2.4, BRASS, { up: 5 }); rose = false; show(); break
-    case 'rise': film.u.rage.value = 1; startMusic(1.12); shake(0.9); play('roar', 1, 1.15); show(); break
+    case 'rise': film.u.rage.value = 1; startMusic(1.12); shake(0.9); play('roar', 1, 1.15); hint('It put itself back together. Beat it once more.', 3); show(); break
     case 'won': film.play('die'); film.flash = 1; slow = 0.25; stop = 0.25; shake(1); zoom = 1; stopMusic(0.2); play('burst', 1); play('roar', 0.7, 0.6); glow.burst(220, 0, 6, FOOT.z + 0.6, 24, 0.95, 1.8, GOLD, { drag: 1.6 }); bits.burst(80, 0, 6, FOOT.z + 0.6, 16, 0.5, 3, BRASS, { up: 6 }); setTimeout(() => say('fine'), 2300); setTimeout(() => finish(true), 5600); show(); break
     case 'lost': slow = 0.35; stopMusic(1); film.play('ring'); setTimeout(() => { say('every'); play('roar', 0.4) }, 500); setTimeout(() => finish(false), 800); show(); break
   }
@@ -106,7 +106,7 @@ function finish(won: boolean) {
   $('etitle').textContent = won ? card.won : card.lost
   $('etext').textContent = won ? `${boss.name} went down in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. ${n ? `You were hit ${n} time${n > 1 ? 's' : ''}.` : 'It never touched you.'} ${lv < LEVELS ? `Level ${lv + 1} is faster and angrier.` : `That was level ${LEVELS}, the last one.`}` : `${GOT[f.g.by || 'roar']} got you. ${boss.name} ${f.g.back ? 'had already been beaten once. So close.' : `had ${Math.ceil(f.g.hp / f.g.max * 100)}% left.`}${losses < 3 ? ' It will be a little slower next time.' : ''}`
   $('again').textContent = won && lv < LEVELS ? `Fight level ${lv + 1}` : 'Fight again'; if (won && lv < LEVELS) localStorage.setItem('level:' + slug, String(lv + 1))
-  $('again').focus({ preventScroll: true })
+  setTimeout(() => { if (mode === 'end') $('again').focus({ preventScroll: true }) }, 1200) // a jump pressed as the fight ends must not skip this page
 }
 // how to play: the moves on one page, then each one tried for real, and only then the fight
 let lesson: ReturnType<typeof practice> | null = null, told = '', ending = 0
@@ -180,8 +180,8 @@ function frame(now: number) {
   if (Math.random() < 0.1) glow.add((Math.random() - 0.5) * 26, 1 + Math.random() * 9, Math.random() * 14 - 4, 0.15, 0.1, 0, 0.07, 6, C(0.5, 0.4, 0.3), 0, 0)
   trauma = Math.max(0, trauma - real * 1.5); zoom *= Math.exp(-real * 7); red *= Math.exp(-real * 3.2); $('hurt').style.opacity = String(Math.max(red, h.hp === 1 && f.g.state === 'fight' ? 0.35 + Math.sin(t * 6) * 0.12 : 0))
   if (hintFor > 0 && (hintFor -= real) <= 0) $('hint').classList.remove('on')
-  const q = trauma * trauma * calm, far = tallScreen ? 24 : 22.4, f2 = 1 - Math.exp(-real * 5); look.x += (h.x - look.x) * f2; look.z += (h.z - look.z) * f2
-  cam.position.set(look.x * 0.42 + Math.sin(t * 53) * q * 0.6, (tallScreen ? 13.5 : 11.6) + Math.sin(t * 67) * q * 0.5, far + (look.z - 6) * 0.5 - zoom * 1.3); cam.lookAt(look.x * 0.16, tallScreen ? 2.2 : 4.1, FOOT.z); cam.rotation.z += Math.sin(t * 41) * q * 0.03
+  const q = trauma * trauma * calm, far = (tallScreen ? 24 : 22.4) + wide * 2.6, f2 = 1 - Math.exp(-real * 5); look.x += (h.x - look.x) * f2; look.z += (h.z - look.z) * f2
+  cam.position.set(look.x * 0.42 + Math.sin(t * 53) * q * 0.6, (tallScreen ? 13.5 : 11.6) + Math.sin(t * 67) * q * 0.5, far + (look.z - 6) * 0.5 - zoom * 1.3); cam.lookAt(look.x * 0.16, tallScreen ? 2.2 : 4.1 - wide * 0.5, FOOT.z); cam.rotation.z += Math.sin(t * 41) * q * 0.03
   comp.render(real)
 }
 

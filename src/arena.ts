@@ -41,9 +41,10 @@ export class Arena {
   constructor(readonly scene: T.Scene, tex: { floor: T.Texture; back: T.Texture }, glow: string, props: Props | null) {
     this.amber = new T.Color(glow); const G = { value: this.amber }; this.eyes.color.copy(this.amber).lerp(new T.Color(1, 0.7, 0.4), 0.3)
     scene.background = new T.Color(0x05070d); scene.fog = new T.Fog(0x0b1124, 26, 60)
-    tex.floor.wrapS = tex.floor.wrapT = T.MirroredRepeatWrapping; tex.floor.repeat.set(2, 2); tex.floor.colorSpace = tex.back.colorSpace = T.SRGBColorSpace; tex.floor.anisotropy = 8
-    const floor = new T.Mesh(new T.PlaneGeometry(84, 47).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: tex.floor, roughness: 0.46, metalness: 0, color: 0xc9ccd0 })); floor.position.set(0, 0, 0.5); floor.receiveShadow = true; scene.add(floor)
-    this.back = new T.Mesh(new T.PlaneGeometry(74, 41.6), new T.MeshBasicMaterial({ map: tex.back, fog: false, color: 0xbfc4d2 })); this.back.position.set(0, 7.7, -23); scene.add(this.back)
+    // wide enough for a phone on its side: the middle is the picture, the ends are its mirror
+    tex.floor.wrapS = tex.floor.wrapT = tex.back.wrapS = T.MirroredRepeatWrapping; tex.floor.repeat.set(4, 2); tex.floor.offset.x = -1; tex.back.repeat.x = 2; tex.back.offset.x = -0.5; tex.floor.colorSpace = tex.back.colorSpace = T.SRGBColorSpace; tex.floor.anisotropy = 8
+    const floor = new T.Mesh(new T.PlaneGeometry(168, 47).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: tex.floor, roughness: 0.46, metalness: 0, color: 0xc9ccd0 })); floor.position.set(0, 0, 0.5); floor.receiveShadow = true; scene.add(floor)
+    this.back = new T.Mesh(new T.PlaneGeometry(148, 41.6), new T.MeshBasicMaterial({ map: tex.back, fog: false, color: 0xbfc4d2 })); this.back.position.set(0, 7.7, -23); scene.add(this.back)
     scene.add(new T.HemisphereLight(0x9fb0dc, 0x3a2010, 1.7)); this.sun.position.set(12, 16, 9); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); const c = this.sun.shadow.camera; c.left = -16; c.right = 16; c.top = 16; c.bottom = -12; c.far = 50; this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.03; scene.add(this.sun)
     const cool = new T.DirectionalLight(0x5c86ff, 1.1); cool.position.set(-14, 8, -4); scene.add(cool)
     this.glow.position.set(0, 2, -2); this.eyes.position.set(0, 7, 0); scene.add(this.glow, this.eyes)

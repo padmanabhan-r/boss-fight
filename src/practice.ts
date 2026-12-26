@@ -2,7 +2,7 @@
 import { CHARGE, HEARTS, type Boss, type Ev, type Fight } from './rules'
 const rest = { film: 'idle', length: 0.4, cues: [] }
 export const PRACTICE: Boss = { words: '', name: '', title: '', hp: 1e9, comesBack: 1, opening: [], phases: [['rest'], ['rest'], ['rest']], rest: [0.1, 0.1, 0.1], moves: { rest, ring: { film: 'idle', length: 2.2, cues: [{ at: 0.35, do: 'ring', speed: 6, gap: 0 }] } } }
-export const SPOTS = [{ x: -4.5, z: 5.5 }, { x: 4.5, z: 5.5 }]
+export const SPOTS = [{ x: -3.4, z: 5.5 }, { x: 3.4, z: 5.5 }]
 export type Step = 'move' | 'jump' | 'dodge' | 'big' | 'done'
 export function practice() {
   const p = { step: 'move' as Step, spot: 0, missed: false, near: false }

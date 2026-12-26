@@ -13,7 +13,7 @@ const Sound = () => { const on = useSyncExternalStore(sound.watch, sound.on); re
 const OURS = [['five-oclock', "FIVE O'CLOCK", 'my boss books meetings at 5 on a Friday'], ['potato', 'SPUD HOPPER', 'a potato with chicken legs and bunny ears'], ['sponge', 'SOAKZILLA', 'a sponge with a clown nose and egg eyes'], ['popcorn', 'KERNEL KHAN', 'a popcorn tub with a wand, a wizard hat and a snake-like tail'], ['clock', 'OLD SIX A.M.', 'my alarm clock']] as const
 const IDEAS = ['a teapot who gossips about everyone', 'a seagull who wants my chips', 'my flatmate never washes up', 'a furious pickle who thinks it is a wrestler', 'the printer that jams when I am late', 'a toaster with trust issues']
 interface One { slug: string; words: string; name?: string; picture?: string | null; fights?: number; beaten?: number }
-const record = (b: One) => !b.fights ? 'Nobody has fought it yet' : `Won ${b.fights - (b.beaten ?? 0)}, beaten ${b.beaten}`
+const record = (b: One) => !b.fights ? 'Nobody has fought it yet' : `${b.fights === 1 ? 'Fought once' : `Fought ${b.fights} times`}, ${!b.beaten ? 'never beaten' : b.beaten === 1 ? 'beaten once' : `beaten ${b.beaten} times`}`
 const Boss = ({ b, ours }: { b: One; ours?: boolean }) => <a className="boss" href={`/?boss=${b.slug}`}><img src={ours ? `/bosses/${b.slug}/poster.jpg` : b.picture ?? ''} alt="" loading="lazy" /><b>{b.name}</b><span>{b.words}</span>{!ours && <i>{record(b)}</i>}</a>
 const STEPS = [[0, 'Finding its face'], [8, 'Sharpening its weapons'], [35, 'Teaching it to roar'], [60, 'Rehearsing the big entrance'], [85, 'Making it angrier']] as const
 function Making({ slug }: { slug: string }) {
