@@ -121,3 +121,5 @@ export const redo = internalMutation({
     await start(ctx, b._id); return null
   },
 })
+/** Every part of a boss that is still being made, with where to find it. For the workshop only. */
+export const peek = internalQuery({ args: { slug: v.string() }, handler: async (ctx, { slug }) => { const b = await bySlug(ctx, slug); return b && { status: b.status, note: b.note, parts: await Promise.all((await partsOf(ctx, b._id)).map(async p => ({ name: p.name, status: p.status, tries: p.tries, cost: p.cost, url: p.file ? await ctx.storage.getUrl(p.file) : null }))) } } })
