@@ -1,5 +1,6 @@
 import { HOUR, RateLimiter } from '@convex-dev/rate-limiter'
 import { ConvexError, v } from 'convex/values'
+import { famous } from '../cook/famous.ts'
 import { NOISES } from '../cook/recipe.ts'
 import { LINES, type Sheet } from '../cook/sheet.ts'
 import { components, internal } from './_generated/api'
@@ -103,6 +104,7 @@ export const make = mutation({
     const words = a.words.replace(/\s+/g, ' ').trim()
     if (words.length < 3) throw new ConvexError('Tell me a little more about it.')
     if (words.length > 160) throw new ConvexError('Keep it to 160 letters.')
+    if (famous(words)) throw new ConvexError('Nobody famous, please. Dream up a character of your own.')
     const have = (await owned(ctx, owner)).filter(counts),
       busy = have.find((b) => b.status !== 'ready')
     if (busy) throw new ConvexError('One at a time. Your last one is still being made.')

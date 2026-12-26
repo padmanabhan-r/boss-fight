@@ -211,6 +211,20 @@ flowchart LR
 
 Measured on 26 December 2026.
 
+**Does it know who not to make?** Real people and famous characters are refused, and so is a line about somebody's looks.
+24 typed lines, with the right answer written down before the first run ([the lines](test/lines/lines.ts),
+[every answer](test/lines/results.json)). Beside it, the simple way: refuse any line with a famous name in it.
+
+| | A list of famous names | Boss Fight |
+|---|---|---|
+| Real people and famous characters refused | 6 of 12 | **11 of 12** |
+| Invented characters and complaints made | 11 of 12 | **12 of 12** |
+| Things the player asked for, still there in the design | cannot tell | **26 of 26** |
+
+It caught "the Italian plumber in a red cap who jumps on turtles", and still made "the president of the snails". The one
+it let through was "Mickey Mouse with an axe", which came back as a purple felt mouse. Famous names are now turned down
+before anything is written (`cook/famous.ts`).
+
 **Making FIVE O'CLOCK with Hedra**
 
 | What | Result |
@@ -240,14 +254,14 @@ Measured on 26 December 2026.
 
 A beginner wins level 1 about 3 times in 10 at first, 5 or 6 in 10 after one loss, and more than 7 in 10 after two.
 
-44 tests cover the rules, the levels, the practice, the character sheet and the money: one character each, no overspending, and a clear
+46 tests cover the rules, the levels, the practice, the character sheet and the money: one character each, no overspending, and a clear
 answer when the budget runs out (`npm test`).
 
 ## The tech, part by part
 
 | Part | Built with | What it does |
 |---|---|---|
-| Writing the character | Hedra, `glm-5.3-flash` (`cook/sheet.ts`, `cook/hedra.ts`) | Turns one line into a name, look, temper, insults and weapons. Code checks every answer, and real people and famous characters are refused |
+| Writing the character | Hedra, `glm-5.3-flash` (`cook/sheet.ts`, `cook/hedra.ts`) | Turns one line into a name, look, temper, insults and weapons. Code checks every answer, and real people and famous characters are refused (`cook/famous.ts`) |
 | Drawing it | Hedra, `gpt-image-2.5-flare` | The puppet, its two entrance scenes, and what it throws, drops and swings. The scenes are drawn from the puppet's own picture so it stays the same |
 | Filming it | Hedra, `minimax-h3-max-turbo` | Four fight films that begin and end on the same picture, so they loop, and a sharper film of it waking up |
 | Its voice | Hedra, `minimax-speech-25-turbo-preview` | Nine shouted lines, in the voice that suits it |
@@ -315,8 +329,9 @@ you get one, so make it count.
 | `convex/` | The backend: characters, jobs, purse, speech, login, limits and hosting |
 | `cook/` | How a character is made: the character sheet, the recipe for each picture and film, and the calls to Hedra |
 | `public/bosses/` | The five bosses that come with the code: films, sounds and pictures |
-| `test/` | Tests, and the simulated players that check each fight is fair |
+| `test/` | Tests, the simulated players that check each fight is fair, and the typed lines the writing is tried on (`test/lines/`) |
 | `assets/` | README images. `assets/src/banner.html` renders the banner, and `assets/src/og.html` the picture shown with a shared link (`public/og.jpg`) |
+| `.agents/skills/buildbreak/` | Build Break's own guide for keeping `hackathon.md` |
 | `.github/workflows/ci.yml` | Lint, type check, tests and a build on every push |
 | `hackathon.md` | The build log, with the files that prove each partner |
 | `SETUP.md` | From `git clone` to fighting |

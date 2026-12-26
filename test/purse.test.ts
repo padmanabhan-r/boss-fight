@@ -55,6 +55,14 @@ test('a shut purse makes nothing, and nobody starts without room for a whole cha
   await as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' })
   expect(await why(as(t, 'b').mutation(api.bosses.make, { words: 'a teapot' }))).toMatch(/closed/)
 })
+test('a famous name costs nothing, not even a try', async () => {
+  const t = await world(500)
+  expect(await why(as(t, 'a').mutation(api.bosses.make, { words: 'Mickey Mouse with an axe' }))).toMatch(
+    /famous/,
+  )
+  expect((await purse(t)).taken).toBe(0)
+  expect(await why(as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' }))).toBe('yes')
+})
 test('the purse is never overspent, even when every piece asks at once', async () => {
   const t = await world(40)
   await Promise.all(Array.from({ length: 20 }, () => t.mutation(internal.purse.buy, { name: 'idle' })))
