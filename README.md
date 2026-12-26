@@ -279,10 +279,11 @@ New characters also need a sound generator's key for their noises and music. [SE
 
 ## Status and limits
 
-The six ready bosses are free to fight, as often as you like. Making your own was a limited free preview, and it is
-closed for now.
+The six ready bosses are free to fight, as often as you like. Making your own is a limited free preview: log in, and
+you get one, so make it count.
 
-- When the workshop is open, each player can make one character, and it makes up to five a day while its budget lasts.
+- The workshop makes up to five new characters a day for everyone together, while its budget lasts. If it is full
+  when you ask, the game tells you.
 - Characters speak English.
 - A very thin, see-through or smoky character comes out rough, because its background has to be removed cleanly.
 - A new character's fight is a bigger download than the ready ones, about 11 MB.
