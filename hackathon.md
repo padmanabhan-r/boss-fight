@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-26T08:56:49Z
+- **Last updated:** 2026-12-26T15:25:20Z
 
 ## Partner evidence
 
@@ -116,3 +116,7 @@ FIVE O'CLOCK and AUNT-O-MATIC 3000 now stand on the opening screen. Type check, 
 On a phone held sideways the room fills the screen and the player stays in view. A jump pressed as a fight ends no longer
 skips the lose page, a second tap skips the opening, and "Fight another" goes straight to the list. When a boss puts itself
 back together, the game says so (`src/arena.ts`, `src/main.ts`, `src/title.ts`, `src/app.ts`, `src/practice.ts`).
+
+### 2026-12-26 - 36607a8
+Making your own character is open: log in and you get one, up to five a day for everyone together while the budget lasts.
+The demo video is up at https://youtu.be/dZclM74HzVo (`README.md`).
