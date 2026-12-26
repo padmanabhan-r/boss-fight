@@ -296,7 +296,7 @@ The five ready bosses are free to fight, as often as you like. Making your own i
 | `cook/` | How a character is made: the character sheet, the recipe for each picture and film, and the calls to Hedra |
 | `public/bosses/` | The five ready bosses: films, sounds and pictures |
 | `test/` | Tests, and the simulated players that check each fight is fair |
-| `assets/` | README images. `assets/src/banner.html` renders the banner |
+| `assets/` | README images. `assets/src/banner.html` renders the banner, and `assets/src/og.html` the picture shown with a shared link (`public/og.jpg`) |
 | `.github/workflows/ci.yml` | Type check, tests and a build on every push |
 | `hackathon.md` | The build log, with the files that prove each partner |
 | `SETUP.md` | From `git clone` to fighting |
