@@ -1,4 +1,3 @@
-import { getAuthUserId } from '@convex-dev/auth/server'
 import { HOUR, RateLimiter } from '@convex-dev/rate-limiter'
 import { ConvexError, v } from 'convex/values'
 import { NOISES } from '../cook/recipe.ts'
@@ -6,6 +5,7 @@ import { LINES, type Sheet } from '../cook/sheet.ts'
 import { components, internal } from './_generated/api'
 import type { Doc, Id } from './_generated/dataModel'
 import { open, take } from './purse.ts'
+import { join, player } from './users.ts'
 import { internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server'
 
 export const EACH = 1 // characters each player may create
@@ -29,7 +29,7 @@ const shown = async (ctx: QueryCtx, b: Doc<'bosses'>) => { const still = b.statu
 export const make = mutation({
   args: { words: v.string() }, returns: v.string(),
   handler: async (ctx, a) => {
-    const owner = await getAuthUserId(ctx); if (!owner) throw new ConvexError('Log in first, so we can save it for you.')
+    const owner = await join(ctx); if (!owner) throw new ConvexError('Log in first, so we can save it for you.')
     const words = a.words.replace(/\s+/g, ' ').trim(); if (words.length < 3) throw new ConvexError('Tell me a little more about it.'); if (words.length > 160) throw new ConvexError('Keep it to 160 letters.')
     const have = (await owned(ctx, owner)).filter(counts), busy = have.find(b => b.status !== 'ready'); if (busy) throw new ConvexError('One at a time. Your last one is still being made.')
     if (have.length >= EACH) throw new ConvexError('You have made your character. Now go and fight it.')
@@ -53,7 +53,9 @@ export const get = query({
   },
 })
 export const latest = query({ args: {}, handler: async ctx => Promise.all((await ctx.db.query('bosses').withIndex('by_status', q => q.eq('status', 'ready')).order('desc').take(24)).map(b => shown(ctx, b))) })
-export const mine = query({ args: {}, handler: async ctx => { const owner = await getAuthUserId(ctx); if (!owner) return null; const all = await owned(ctx, owner); return { each: EACH, bosses: await Promise.all(all.filter(counts).map(b => shown(ctx, b))) } } })
+/** Is the workshop taking new characters? */
+export const workshop = query({ args: {}, returns: v.boolean(), handler: ctx => open(ctx) })
+export const mine = query({ args: {}, handler: async ctx => { const owner = await player(ctx); if (!owner) return null; const all = await owned(ctx, owner); return { each: EACH, bosses: await Promise.all(all.filter(counts).map(b => shown(ctx, b))) } } })
 export const fought = mutation({
   args: { slug: v.string(), won: v.boolean() }, returns: v.null(),
   handler: async (ctx, { slug, won }) => { const b = await bySlug(ctx, slug); if (b?.status === 'ready' && (await limits.limit(ctx, 'fought', { key: slug })).ok) await ctx.db.patch(b._id, { fights: b.fights + 1, beaten: b.beaten + (won ? 1 : 0) }); return null },

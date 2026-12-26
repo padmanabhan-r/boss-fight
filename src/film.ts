@@ -28,7 +28,7 @@ function pieces() {
 export class BossFilm {
   films = new Map<string, { el: HTMLVideoElement; tex: T.VideoTexture; from: number }>()
   now = ''; want = ''; home = 0; mesh: T.Mesh<T.BufferGeometry, T.ShaderMaterial>; flash = 0; punch = 0
-  u = { broken: { value: 0 }, map: { value: null as T.Texture | null }, flash: { value: 0 }, tint: { value: new T.Color(1, 1, 1) }, px: { value: new T.Vector2(1 / 1280, 1 / 720) }, pink: { value: 0 }, back: { value: new T.Color(.008, .663, .282) } }
+  u = { broken: { value: 0 }, map: { value: null as T.Texture | null }, flash: { value: 0 }, rage: { value: 0 }, px: { value: new T.Vector2(1 / 1280, 1 / 720) }, pink: { value: 0 }, back: { value: new T.Color(.008, .663, .282) } }
   constructor() {
     const mat = new T.ShaderMaterial({
       uniforms: this.u, transparent: true, depthWrite: false,
@@ -36,16 +36,20 @@ export class BossFilm {
   if(broken>0.){float t=max(0.,broken-luck.z*.12-mid.y*.012);vec2 go=vec2(mid.x*1.1+(luck.x-.5)*9.,4.+luck.y*9.);float y=mid.y+go.y*t-17.*t*t,low=.25+luck.z*.5,down=smoothstep(low+.6,low,y);
     float land=(go.y+sqrt(go.y*go.y+68.*max(.1,mid.y-low)))/34.,k=min(t,land),a=(luck.x-.5)*11.*k;vec2 q=(p.xy-mid)*mix(1.,.8,min(1.,t*3.));q=mat2(cos(a),sin(a),-sin(a),cos(a))*q;q.y*=mix(1.,.35,down);p=vec3(mid.x+go.x*k+q.x,max(y,low)+q.y,(luck.y-.3)*7.*k);}
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-      fragmentShader: `uniform sampler2D map;uniform float flash;uniform vec3 tint;uniform vec2 px;uniform float pink;uniform vec3 back;varying vec2 v;
-float cut(vec2 p){vec3 c=texture2D(map,p).rgb;return pink>.5?1.-smoothstep(.34,.6,min(c.r,c.b)-c.g):1.-smoothstep(.07,.27,c.g-max(c.r,c.b));}
+      fragmentShader: `uniform sampler2D map;uniform float flash;uniform float rage;uniform vec2 px;uniform float pink;uniform vec3 back;varying vec2 v;
+float key(vec3 c){return pink>.5?1.-smoothstep(.34,.6,min(c.r,c.b)-c.g):1.-smoothstep(.07,.27,c.g-max(c.r,c.b));}
+float cut(vec2 p){return key(texture2D(map,p).rgb);}
 void main(){
   vec3 c=texture2D(map,v).rgb;
-  float a=min(cut(v),(cut(v+vec2(px.x,0.))+cut(v-vec2(px.x,0.))+cut(v+vec2(0.,px.y))+cut(v-vec2(0.,px.y)))*.25+.15);
+  vec3 c1=texture2D(map,v+vec2(px.x,0.)).rgb,c2=texture2D(map,v-vec2(px.x,0.)).rgb,c3=texture2D(map,v+vec2(0.,px.y)).rgb,c4=texture2D(map,v-vec2(0.,px.y)).rgb;
+  float near=(key(c1)+key(c2)+key(c3)+key(c4))*.25,a=min(key(c),near+.15);
+  c+=(c-(c1+c2+c3+c4)*.25)*.75*smoothstep(.97,1.,near); // film is soft at this size, so bring its edges back
   a*=smoothstep(0.,.015,v.x)*smoothstep(1.,.985,v.x)*smoothstep(0.,.01,v.y)*smoothstep(1.,.985,v.y);
   if(a<.02)discard;
   c=clamp((c-(1.-a)*back)/max(a,.35),0.,1.);if(pink>.5){vec2 q=px*3.;float n=min(min(cut(v+vec2(q.x,0.)),cut(v-vec2(q.x,0.))),min(cut(v+vec2(0.,q.y)),cut(v-vec2(0.,q.y))));float m=max(0.,min(c.r,c.b)-c.g*1.05-.03)*(1.-smoothstep(.55,.98,min(a,n)));c.r-=m;c.b-=m;}else{c.g=min(c.g,max(c.r,c.b)*1.02);c.b=min(c.b,max(c.r,c.g)*1.15);}
   if(pink<.5){vec2 q=px*2.5;float n=min(min(cut(v+vec2(q.x,0.)),cut(v-vec2(q.x,0.))),min(cut(v+vec2(0.,q.y)),cut(v-vec2(0.,q.y)))),k=1.-smoothstep(.5,.98,min(a,n)),lim=c.r*1.08+.03;c.g=mix(c.g,min(c.g,lim),k);c.b=mix(c.b,min(c.b,lim*1.05),k);} // the green screen shines on its edges
-  c=pow(c,vec3(2.2))*tint*(.72+.5*smoothstep(0.,.6,v.y));
+  c=pow(c,vec3(2.2))*(.86+.4*smoothstep(0.,.6,v.y));
+  if(rage>0.){float e=0.;for(int i=1;i<4;i++){vec2 q=px*3.*float(i);e+=1.-(cut(v+vec2(q.x,0.))+cut(v-vec2(q.x,0.))+cut(v+vec2(0.,q.y))+cut(v-vec2(0.,q.y)))*.25;}e=smoothstep(0.,1.6,e);c=mix(c,c*vec3(1.1,.45,.35)+vec3(.62,.035,.005),e*rage);} // anger glows in from its edges and leaves its colours alone
   c=mix(c,vec3(2.2,1.7,1.1),flash*.7);
   gl_FragColor=vec4(c,a);
   #include <colorspace_fragment>

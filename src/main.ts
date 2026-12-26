@@ -25,10 +25,10 @@ document.body.classList.toggle('touch', touch)
 // the room
 const gl = new T.WebGLRenderer({ canvas: $<HTMLCanvasElement>('game'), antialias: false, powerPreference: 'high-performance' })
 gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = 1.15; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap
-let ratio = Math.min(devicePixelRatio, touch ? 1.5 : 1.75)
+let ratio = Math.min(devicePixelRatio, 2)
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(46, 1, 0.1, 120)
 const slug = (new URLSearchParams(location.search).get('boss') ?? '').match(/^[a-z0-9-]{1,40}$/)?.[0] ?? 'clock'
-const { boss, card, at, ours } = await loadBoss(slug).catch(() => { location.replace('/'); return new Promise<never>(() => {}) }); $('start').hidden = false; $('start').style.setProperty('--pic', `url(${at('start.jpg')})`)
+const { boss, card, at, ours } = await loadBoss(slug).catch(() => { location.replace('/'); return new Promise<never>(() => {}) }); $('start').hidden = false; document.body.style.setProperty('--pic', `url(${at('start.jpg')})`)
 const tl = new T.TextureLoader(), [floor, back, ...own] = await Promise.all(['/floor.jpg', '/back.jpg', ...card.shapes ? ['throws', 'falls', 'swings'].map(n => at(n + '.webp')) : []].map(u => tl.loadAsync(u)))
 const props: Props | null = card.shapes ? { throws: own[0], falls: own[1], swings: own[2], shapes: card.shapes } : null
 const arena = new Arena(scene, { floor, back }, card.glow, props), film = new BossFilm(), hero = new Hero(), glow = new Bits(scene, 700, true), bits = new Bits(scene, 500, false)
@@ -94,12 +94,12 @@ function feel(e: Ev) {
     case 'phase': say('face'); stop = 0.16; shake(1); film.flash = 1; film.punch = 0.2; play('roar', 0.8, 0.7); play('burst', 0.6, 1.2); glow.burst(110, 0, 6, FOOT.z + 0.6, 18, 0.7, 1.1, SPARK, { drag: 2 }); startMusic(1.05); break
     case 'heart': show(); break
     case 'down': film.play('die'); film.flash = 1; slow = 0.3; stop = 0.2; shake(1); zoom = 1; stopMusic(0.3); play('burst', 1); play('slam', 1, 0.8); glow.burst(160, 0, 6, FOOT.z + 0.6, 21, 0.85, 1.4, SPARK, { drag: 1.8 }); bits.burst(60, 0, 6, FOOT.z + 0.6, 14, 0.45, 2.4, BRASS, { up: 5 }); rose = false; show(); break
-    case 'rise': film.u.tint.value.setRGB(1.25, 0.78, 0.66); startMusic(1.12); shake(0.9); play('roar', 1, 1.15); show(); break
+    case 'rise': film.u.rage.value = 1; startMusic(1.12); shake(0.9); play('roar', 1, 1.15); show(); break
     case 'won': film.play('die'); film.flash = 1; slow = 0.25; stop = 0.25; shake(1); zoom = 1; stopMusic(0.2); play('burst', 1); play('roar', 0.7, 0.6); glow.burst(220, 0, 6, FOOT.z + 0.6, 24, 0.95, 1.8, GOLD, { drag: 1.6 }); bits.burst(80, 0, 6, FOOT.z + 0.6, 16, 0.5, 3, BRASS, { up: 6 }); setTimeout(() => say('fine'), 2300); setTimeout(() => finish(true), 5600); show(); break
     case 'lost': slow = 0.35; stopMusic(1); film.play('ring'); setTimeout(() => { say('every'); play('roar', 0.4) }, 500); setTimeout(() => finish(false), 800); show(); break
   }
 }
-const up = (s: string) => s[0].toUpperCase() + s.slice(1).split(',')[0], GOT = { slam: 'Its slam', roar: 'Its roar', throws: up(card.throws ?? 'a flying number'), falls: up(card.falls ?? 'a falling cog'), swings: up(card.swings ?? 'the minute hand') }
+const up = (s: string) => s[0].toUpperCase() + s.slice(1).split(/,| with | sweeping | like | that /)[0], GOT = { slam: 'Its slam', roar: 'Its roar', throws: up(card.throws ?? 'a flying number'), falls: up(card.falls ?? 'a falling cog'), swings: up(card.swings ?? 'the minute hand') }
 function finish(won: boolean) {
   if (!ours) void server.mutation(api.bosses.fought, { slug, won }).catch(() => {})
   if (mode !== 'fight') return; mode = 'end'; losses = won ? 0 : losses + 1; beat = won; $('hud').hidden = $('pad').hidden = true; $('end').hidden = false; const n = f.g.taken, s = Math.round(f.g.t)
@@ -108,33 +108,40 @@ function finish(won: boolean) {
   $('again').textContent = won && lv < LEVELS ? `Fight level ${lv + 1}` : 'Fight again'; if (won && lv < LEVELS) localStorage.setItem('level:' + slug, String(lv + 1))
   $('again').focus({ preventScroll: true })
 }
-// the warm-up, on the boss's shadow, so the real one is still a surprise
+// how to play: the moves on one page, then each one tried for real, and only then the fight
 let lesson: ReturnType<typeof practice> | null = null, told = '', ending = 0
 const mark = new T.Mesh(new T.RingGeometry(0.95, 1.25, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: C(2.4, 1.5, 0.5), transparent: true, depthWrite: false })); mark.visible = false; mark.position.y = 0.04; scene.add(mark)
 const cap = (...k: string[]) => k.map(x => `<kbd>${x}</kbd>`).join('')
 const TELL: Record<Step, [string, string]> = touch
-  ? { move: ['', 'Drag on the left to walk to the light. You shoot by yourself.'], jump: ['', 'Tap Jump to hop over the ring.'], dodge: ['', 'Tap Dodge to dash right through the ring.'], big: ['', 'Every 3 attacks you get past load your big shot. Tap it!'], done: ['', 'You are ready. Here it comes.'] }
-  : { move: [cap('W', 'A', 'S', 'D') + ' or ' + cap('←', '↑', '↓', '→'), 'Walk to the light. You shoot by yourself.'], jump: [cap('Space'), 'Jump over the ring.'], dodge: [cap('Q'), 'Dodge right through the ring.'], big: [cap('E') + ' or click', 'Every 3 attacks you get past load your big shot. Fire it!'], done: ['', 'You are ready. Here it comes.'] }
+  ? { move: ['', 'Drag on the left to walk to the light. You shoot by yourself.'], jump: ['', 'Tap Jump to hop over the ring.'], dodge: ['', 'Tap Dodge to dash right through the ring.'], big: ['', 'Every 3 attacks you get past load your big shot. Tap it!'], done: ['', 'You have got it!'] }
+  : { move: [cap('W', 'A', 'S', 'D') + ' or arrows', 'Walk to the light. You shoot by yourself.'], jump: [cap('Space'), 'Jump over the ring.'], dodge: [cap('Q'), 'Dodge right through the ring.'], big: [cap('E') + ' or click', 'Every 3 attacks you get past load your big shot. Fire it!'], done: ['', 'You have got it!'] }
+const ORDER: Step[] = ['move', 'jump', 'dodge', 'big']
+$('moves').innerHTML = ([['Move', cap('W', 'A', 'S', 'D'), 'Drag on the left', 'You shoot by yourself.'], ['Jump', cap('Space'), 'Jump', 'Over the glowing rings.'], ['Dodge', cap('Q'), 'Dodge', 'Dash through anything.'], ['Big shot', cap('E'), 'Big shot', 'Get past 3 attacks to load it.']] as const).map(([name, keys, tap, why]) => `<li><b>${name}</b><span>${touch ? `<kbd>${tap}</kbd>` : keys}</span><i>${why}</i></li>`).join('')
+$('goal').textContent = `Empty its bar before it takes your ${HEARTS} hearts. Beat it once and it gets back up, so stay sharp.`
+function howTo() { $('start').hidden = true; $('how').hidden = false; $('try').focus({ preventScroll: true }) }
+$('try').onclick = () => warmUp(); $('straight').onclick = e => { e.preventDefault(); localStorage.setItem('practised', '1'); $('how').hidden = true; enter() }
 function warmUp() {
   wake(); film.unlock(); const v = $<HTMLVideoElement>('enter'); v.muted = true; void v.play().then(() => { if (lesson) { v.pause(); v.currentTime = 0 } }).catch(() => {}) // a phone lets it play later only if it has played inside a tap
-  $('start').hidden = true; $('hud').hidden = false; $('pad').hidden = !touch; $('lesson').hidden = false; $('skip').hidden = false; $('skip').textContent = 'Skip practice'; $('skip').onclick = () => warmed(false)
-  document.body.classList.add('warming'); lesson = practice(); told = ''; ending = 0; f = fight(PRACTICE, 1); mode = 'fight'; slow = 1; stop = 0; acc = 0; film.u.tint.value.setRGB(0.035, 0.03, 0.06); film.whole(); film.play('idle'); show(); down.clear()
+  $('start').hidden = $('how').hidden = true; $('hud').hidden = false; $('pad').hidden = !touch; $('lesson').hidden = false; $('skip').hidden = false; $('skip').textContent = 'Skip practice'; $('skip').onclick = () => warmed(false)
+  document.body.classList.add('warming'); lesson = practice(); told = ''; ending = 0; f = fight(PRACTICE, 1); mode = 'fight'; slow = 1; stop = 0; acc = 0; film.u.rage.value = 0; film.whole(); film.play('idle'); show(); down.clear()
   if (location.hash === '#test') Object.assign(window, { __f: f, __keys: keys, __lesson: lesson, __ask: { dash: () => { dashAsk = 0.14 }, big: () => { bigAsk = 0.3 } } })
 }
 function warmed(all: boolean) {
-  lesson = null; mark.visible = false; document.body.classList.remove('warming'); document.body.dataset.step = ''; $('lesson').hidden = $('hud').hidden = $('pad').hidden = true; $('skip').textContent = 'Skip'; localStorage.setItem('practised', '1'); if (all) runs = 1 // no need to say it all again in the fight
-  enter()
+  lesson = null; mark.visible = false; document.body.classList.remove('warming'); document.body.dataset.step = ''; $('lesson').hidden = $('hud').hidden = $('pad').hidden = true; $('skip').textContent = 'Skip'; localStorage.setItem('practised', '1'); runs = 1 // no need to say it all again in the fight
+  if (!all) { enter(); return }
+  mode = 'start'; $('set').hidden = false; $('real').focus({ preventScroll: true })
 }
 function teach(real: number) {
   const p = lesson!.p, n = f.g.hero.charge; document.body.dataset.step = p.step; const words = p.missed && (p.step === 'jump' || p.step === 'dodge') ? (p.step === 'jump' ? 'Almost. Jump just before the ring reaches you.' : 'Almost. Dodge just as the ring touches you.') : p.step === 'dodge' && n > 1 ? `Yes! ${CHARGE - n} more.` : TELL[p.step][1]
+  $('lstep').textContent = p.step === 'done' ? 'Practice done' : `Practice ${ORDER.indexOf(p.step) + 1} of ${ORDER.length}`
   if (told !== p.step + words) { if (told && !p.missed) play('ding', 0.6, 1.3); told = p.step + words; $('lkeys').innerHTML = TELL[p.step][0]; $('ltext').textContent = words }
   mark.visible = p.step === 'move'; if (mark.visible) { const s = SPOTS[p.spot]; mark.position.x = s.x; mark.position.z = s.z; mark.scale.setScalar(1 + Math.sin(t * 5) * 0.1); glow.add(s.x + (Math.random() - 0.5) * 1.8, 0.1, s.z + (Math.random() - 0.5) * 1.8, 0, 2.2, 0, 0.16, 0.7, GOLD, 0, 1) }
   $('lesson').classList.toggle('now', p.near); if (p.near && n < 2) slow = Math.min(slow, 0.4) // the first rings wait for you a little
-  if (p.step === 'done' && (ending += real) > 1.9) warmed(true)
+  if (p.step === 'done' && (ending += real) > 1.4) warmed(true)
 }
 function begin() {
   $('start').hidden = $('end').hidden = $('card').hidden = $('enter').hidden = $('skip').hidden = true; $<HTMLVideoElement>('enter').pause(); $('hud').hidden = false; $('pad').hidden = !touch
-  f = fight(ease(angrier(boss, lv), losses), (Math.random() * 1e9) | 0); mode = 'fight'; slow = 1; stop = 0; acc = 0; rose = false; first = runs++ === 0; const q = lv - 1; film.u.tint.value.setRGB(1 + q * 0.09, 1 - q * 0.08, 1 - q * 0.12); $('lv').textContent = `Level ${lv}`; film.whole(); film.play('idle'); startMusic(1); show(); down.clear()
+  f = fight(ease(angrier(boss, lv), losses), (Math.random() * 1e9) | 0); mode = 'fight'; slow = 1; stop = 0; acc = 0; rose = false; first = runs++ === 0; film.u.rage.value = [0, 0.6, 1][lv - 1] ?? 1; $('lv').textContent = `Level ${lv}`; film.whole(); film.play('idle'); startMusic(1); show(); down.clear()
   if (first) hint(touch ? 'Drag the left side to move. You shoot by yourself.' : 'WASD or arrows to move. You shoot by yourself.', 2.6)
   if (location.hash === '#test') Object.assign(window, { __f: f, __film: film, __keys: keys, __ask: { jump: () => { jumpAsk = 0.16 }, dash: () => { dashAsk = 0.14 }, big: () => { bigAsk = 0.3 } }, __fps: fps, __level: level })
 }
@@ -150,7 +157,7 @@ function enter() {
   setTimeout(() => { $('start').classList.remove('shakes'); $('start').hidden = true; if (gone) return; $('boom').hidden = false; play('slam', 1); setTimeout(() => { $('boom').hidden = true }, 700); v.hidden = false; v.play().catch(go) }, 1700)
 }
 let next = '' // the second shot of an entrance, if it has one
-$('go').onclick = () => { if (localStorage.getItem('practised')) enter(); else warmUp() }; $('warm').onclick = e => { e.preventDefault(); if (!go.disabled) warmUp() }; $('again').onclick = again; $('first').onclick = e => { e.preventDefault(); lv = 1; localStorage.removeItem('level:' + slug); $('first').hidden = true; if (!go.disabled) go.textContent = 'Fight it' }
+$('go').onclick = () => { if (localStorage.getItem('practised')) enter(); else howTo() }; $('real').onclick = () => { $('set').hidden = true; enter() }; $('fightname').textContent = boss.name; $('warm').onclick = e => { e.preventDefault(); if (!go.disabled) howTo() }; $('again').onclick = again; $('first').onclick = e => { e.preventDefault(); lv = 1; localStorage.removeItem('level:' + slug); $('first').hidden = true; if (!go.disabled) go.textContent = 'Fight it' }
 document.addEventListener('visibilitychange', () => { sleep(document.hidden); acc = 0 })
 
 // every picture

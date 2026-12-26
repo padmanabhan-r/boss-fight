@@ -1,10 +1,11 @@
-import { ConvexAuthProvider, useAuthActions } from '@convex-dev/auth/react'
+import { ConvexProviderWithAuthKit } from '@convex-dev/workos'
+import { AuthKitProvider, useAuth } from '@workos-inc/authkit-react'
 import { ConvexReactClient, useConvexAuth, useMutation, useQuery } from 'convex/react'
 import { ConvexError } from 'convex/values'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api } from '../convex/_generated/api'
-import { Confirm, Login, Reset } from './login'
+import { Cut } from './cut'
 import { Speak } from './speak'
 import { opening, sound } from './title'
 opening()
@@ -17,10 +18,10 @@ const Boss = ({ b, ours }: { b: One; ours?: boolean }) => <a className="boss" hr
 const STEPS = [[0, 'Finding its face'], [8, 'Sharpening its weapons'], [35, 'Teaching it to roar'], [60, 'Rehearsing the big entrance'], [85, 'Making it angrier']] as const
 function Making({ slug }: { slug: string }) {
   const b = useQuery(api.bosses.get, { slug }); if (!b) return null; const pc = b.total ? Math.round(b.done / b.total * 100) : 0
-  return <section className="making" aria-live="polite">{b.files.still && <img src={b.files.still} alt={`${b.name}, just made`} />}<div><h2>{b.name ?? 'Thinking it up'}</h2><p>{b.title ?? b.words}</p><div className="bar" role="progressbar" aria-valuenow={pc}><i style={{ width: `${Math.max(4, pc)}%` }} /></div><p>{b.status === 'writing' ? 'Working out who it is' : STEPS.findLast(s => pc >= s[0])![1]}. About three minutes in all.</p><a className="button" href="/?boss=potato">Fight a potato while you wait</a></div></section>
+  return <section className="making" aria-live="polite"><div className="stage">{b.files.poster ?? b.files.start ? <img src={b.files.poster ?? b.files.start} alt={`${b.name}, just made`} /> : b.files.still && <Cut src={b.files.still} alt={`${b.name}, just made`} />}</div><div><h2>{b.name ?? 'Thinking it up'}</h2><p>{b.title ?? b.words}</p><div className="bar" role="progressbar" aria-valuenow={pc}><i style={{ width: `${Math.max(4, pc)}%` }} /></div><p>{b.status === 'writing' ? 'Working out who it is' : STEPS.findLast(s => pc >= s[0])![1]}. About three minutes in all.</p><a className="button" href="/?boss=potato">Fight a potato while you wait</a></div></section>
 }
 function Home() {
-  const { isAuthenticated, isLoading } = useConvexAuth(), { signOut } = useAuthActions(), who = useQuery(api.users.me), mine = useQuery(api.bosses.mine), all = useQuery(api.bosses.latest), make = useMutation(api.bosses.make)
+  const { isAuthenticated, isLoading } = useConvexAuth(), { user, signIn, signOut } = useAuth(), hello = useMutation(api.users.hello), open = useQuery(api.bosses.workshop), mine = useQuery(api.bosses.mine), all = useQuery(api.bosses.latest), make = useMutation(api.bosses.make)
   const [words, setWords] = useState(localStorage.getItem('words') ?? ''), [asking, setAsking] = useState(false), [error, setError] = useState(''), [sent, setSent] = useState(false), [sure, setSure] = useState(false), [last, setLast] = useState(localStorage.getItem('making')), [idea] = useState(() => IDEAS[Math.floor(Math.random() * IDEAS.length)])
   const watched = useQuery(api.bosses.get, last ? { slug: last } : 'skip'), busy = mine?.bosses.find(b => b.status !== 'ready'), left = mine ? mine.each - mine.bosses.length : 1
   useEffect(() => { if (watched && (watched.status === 'refused' || watched.status === 'failed')) { setError(watched.note ?? 'That one did not work. Try another.'); localStorage.removeItem('making'); setLast(null) } }, [watched])
@@ -32,13 +33,14 @@ function Home() {
   async function yes() {
     setSent(true); try { const slug = await make({ words }); localStorage.setItem('making', slug); setLast(slug); setWords(''); localStorage.removeItem('words') } catch (e) { setError(e instanceof ConvexError ? String(e.data) : 'Something went wrong. Please try again.') } finally { setSent(false); setSure(false) }
   }
-  useEffect(() => { if (!isAuthenticated) return; setAsking(false); if (localStorage.getItem('go')) go() }, [isAuthenticated])
+  const enter = () => void signIn()
+  useEffect(() => { if (!isAuthenticated) return; void hello(); setAsking(false); if (localStorage.getItem('go')) go() }, [isAuthenticated])
   return <div className="page">
-    <header><img className="mark" src="/title/logo.webp" alt="Boss Fight" /><Sound />{!isLoading && (who ? <><span>{who.name}</span><button className="plain" onClick={() => void signOut()}>Log out</button></> : <button className="plain" onClick={() => setAsking(true)}>Log in</button>)}</header>
+    <header><img className="mark" src="/title/logo.webp" alt="Boss Fight" /><Sound />{!isLoading && (isAuthenticated ? <><span>{user?.firstName || user?.email.split('@')[0]}</span><button className="plain" onClick={() => signOut({ returnTo: location.origin })}>Log out</button></> : <button className="plain" onClick={enter}>Log in</button>)}</header>
     <div className="hero">
       <h1>Who do you want to fight?</h1>
-      <p className="rule"><b>Made-up characters only.</b> No photos of people, no real names, nobody famous.</p>
-      {asking && !isAuthenticated ? <Login close={() => { localStorage.removeItem('go'); setAsking(false) }} /> : busy ? <Making slug={busy.slug} /> : left > 0 && sure ? <div className="panel sure" role="group" aria-labelledby="sure"><h2 id="sure">Is this what you want?</h2><blockquote>{words.trim()}</blockquote><p><b>You can only do this once.</b> After this you can fight it as often as you like, but you can't swap it for another.</p><p>This is a free trial and we keep credits low, so it may not look exactly how you picture it.</p><div className="row"><button autoFocus disabled={sent} onClick={() => void yes()}>{sent ? 'One moment' : 'Yes, bring it to life'}</button><button type="button" className="plain" disabled={sent} onClick={() => setSure(false)}>Let me change it</button></div></div> : left > 0 ? <form onSubmit={e => { e.preventDefault(); go() }}>
+      {open && <p className="rule"><b>Made-up characters only.</b> No photos of people, no real names, nobody famous.</p>}
+      {busy ? <Making slug={busy.slug} /> : open === undefined ? null : !open ? <p className="ask">Every one of these began as a single typed line. New characters are closed for now, so pick a fight.</p> : asking && !isAuthenticated ? <div className="panel"><h2>Log in first</h2><p>One character each, saved to your email so it is yours on any device.</p><div className="row"><button autoFocus onClick={enter}>Continue with email</button><button type="button" className="plain" onClick={() => { localStorage.removeItem('go'); setAsking(false) }}>Not now</button></div></div> : left > 0 && sure ? <div className="panel sure" role="group" aria-labelledby="sure"><h2 id="sure">Is this what you want?</h2><blockquote>{words.trim()}</blockquote><p><b>You can only do this once.</b> After this you can fight it as often as you like, but you can't swap it for another.</p><p>This is a free trial and we keep credits low, so it may not look exactly how you picture it.</p><div className="row"><button autoFocus disabled={sent} onClick={() => void yes()}>{sent ? 'One moment' : 'Yes, bring it to life'}</button><button type="button" className="plain" disabled={sent} onClick={() => setSure(false)}>Let me change it</button></div></div> : left > 0 ? <form onSubmit={e => { e.preventDefault(); go() }}>
         <label className="ask" htmlFor="words">Dream up a character, or tell us what drives you mad. We turn it into a creature, it comes alive, and you fight.</label>
         <textarea id="words" rows={2} maxLength={160} value={words} placeholder={idea} onChange={e => setWords(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go() } }} />
         {error && <p className="bad" role="alert">{error}</p>}
@@ -52,6 +54,8 @@ function Home() {
   </div>
 }
 const client = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL)
-const path = location.pathname, code = path === '/validate-email' || path === '/reset-password' ? new URLSearchParams(location.search).get('code') : null
 document.body.classList.add('front')
-createRoot(document.getElementById('home')!).render(<ConvexAuthProvider client={client} api={{ refreshSession: api.auth.refreshSession, signOut: api.auth.signOut, isAuthenticated: api.auth.isAuthenticated }}>{code && location.pathname === '/validate-email' ? <div className="page"><Confirm code={code} /></div> : code && location.pathname === '/reset-password' ? <div className="page"><Reset code={code} /></div> : <Home />}</ConvexAuthProvider>)
+createRoot(document.getElementById('home')!).render(<AuthKitProvider clientId={import.meta.env.VITE_WORKOS_CLIENT_ID} redirectUri={`${location.origin}/callback`} devMode onRedirectCallback={() => location.replace('/')}>
+  {/* devMode keeps the login in this browser: the game is served from its Convex address, which has no login domain of its own */}
+  <ConvexProviderWithAuthKit client={client} useAuth={useAuth}><Home /></ConvexProviderWithAuthKit>
+</AuthKitProvider>)

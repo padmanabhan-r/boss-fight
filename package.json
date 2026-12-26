@@ -11,14 +11,13 @@
     "deploy": "npx @convex-dev/static-hosting deploy"
   },
   "dependencies": {
-    "@auth/core": "^0.41.3",
-    "@convex-dev/auth": "^2.1.0",
     "@convex-dev/rate-limiter": "^0.5.0",
-    "@convex-dev/resend": "^0.2.10",
     "@convex-dev/static-hosting": "^0.2.2",
+    "@convex-dev/workos": "^0.0.3",
     "@fontsource/londrina-solid": "^5.3.1",
     "@sentry/browser": "^11.29.0",
     "@sentry/node": "^11.29.0",
+    "@workos-inc/authkit-react": "^0.16.3",
     "convex": "^1.52.0",
     "convex-helpers": "^0.1.140",
     "react": "^19.3.1",

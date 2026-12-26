@@ -10,7 +10,7 @@ keys. Making new characters does, and that part costs money, so it comes last an
 | Node.js 24, with npm | Runs the game and the Convex tools | https://nodejs.org (check with `node -v`) |
 | Git | To clone the repository | https://git-scm.com |
 | A recent Chrome, Edge, Safari or Firefox | To play | |
-| A Convex account (free) | Optional: Convex can also run on your computer with no account | https://dashboard.convex.dev |
+| A Convex account (free) | Runs the backend and sets up logging in | https://dashboard.convex.dev |
 | A Hedra account with money in its wallet | Optional: makes new characters, about $0.80 each | https://www.hedra.com/develop |
 | A sound generator account | Optional: noises and music for new characters | https://elevenlabs.io |
 | An AssemblyAI account | Optional: "Say it instead" | https://www.assemblyai.com/dashboard/signup |
@@ -38,28 +38,14 @@ You should see `Tests  34 passed (34)`. This needs no accounts.
 ## 3. Start the backend
 
 ```bash
-npx convex dev --once
-```
-
-The first time, it asks how you want to run Convex. Sign in, or choose to start without an account to keep everything on
-your computer. It then writes its address to `.env.local` and stops with:
-
-```
-Environment variables AUTH_GOOGLE_CLIENT_ID, AUTH_GOOGLE_CLIENT_SECRET are declared as required
-```
-
-That is expected. Google login is off until you want it, so tell it so:
-
-```bash
-npx convex env set AUTH_GOOGLE_CLIENT_ID unset
-npx convex env set AUTH_GOOGLE_CLIENT_SECRET unset
-```
-
-Now start it, and leave it running:
-
-```bash
 npx convex dev
 ```
+
+Leave it running. The first time, it asks how you want to run Convex: sign in to your free account. It then:
+
+- makes a private development backend and writes its address to `.env.local`;
+- sees the `authKit` section in `convex.json` and sets up WorkOS for logging in, which needs no WorkOS account of your own.
+  If it asks to create a WorkOS team, say yes.
 
 You should see `Convex functions ready!`.
 
@@ -75,7 +61,7 @@ Open the address it prints, usually http://localhost:5173.
 
 1. Tap to start. The name slams down, then the front page asks "Who do you want to fight?"
 2. Scroll to **Ready to fight** and pick **FIVE O'CLOCK**.
-3. Press **Fight it**. The first time, a short practice teaches you to move, jump, dodge and fire the big shot.
+3. Press **Fight it**. The first time, **How to play** shows the moves, then a short practice lets you try them.
 4. Beat it, and level 2 is waiting.
 
 | | Move | Jump | Dodge | Big shot | Again |
@@ -102,8 +88,8 @@ free, and costs about 80 on Hedra. This allows two dollars:
 npx convex run purse:allow '{"names":["*"],"cents":200}'
 ```
 
-**Make one.** On the front page, type a character, press **Bring it to life**, create a login with a name and a password,
-and confirm. The page counts the pieces as they arrive.
+**Make one.** On the front page, type a character, press **Bring it to life**, log in with your email, and
+confirm. The page counts the pieces as they arrive.
 
 **See what it cost, and close the purse again:**
 
@@ -114,35 +100,29 @@ npx convex run purse:allow '{"names":[],"cents":0}'
 
 Each player can make one character. Change `EACH` in `convex/bosses.ts` to allow more.
 
-## 6. More ways to log in (optional)
+## 6. Put it online (optional)
 
-- **Email:** set `RESEND_API_KEY` and `SENDER_EMAIL` (an address on a domain you have verified with Resend), and
-  `SITE_URL` to your site's address. The login box then asks for an email.
-- **Google:** in Google Cloud, create an OAuth client for a web application, and add
-  `https://<your deployment>.convex.site/oauth/google/callback` as a redirect address. Then set `AUTH_GOOGLE_CLIENT_ID`,
-  `AUTH_GOOGLE_CLIENT_SECRET` and `SITE_URL`.
-
-## 7. Put it online (optional)
-
-This needs a Convex account. Set the two Google values on production first, with `--prod`:
+In `convex.json`, change the address under `prod` to your own site, `https://<your deployment>.convex.site`. Then make a
+WorkOS environment for it, and copy the two values it prints into production:
 
 ```bash
-npx convex env set --prod AUTH_GOOGLE_CLIENT_ID unset
-npx convex env set --prod AUTH_GOOGLE_CLIENT_SECRET unset
+npx convex integration workos create-project-environment --name boss-fight --prod
+npx convex env set --prod WORKOS_CLIENT_ID <the client ID>
+npx convex env set --prod WORKOS_API_KEY <the API key>
 npx convex deploy
 ```
 
 Then build the game with your production address and upload it. macOS and Linux:
 
 ```bash
-VITE_CONVEX_URL=https://<your deployment>.convex.cloud npm run build
+VITE_WORKOS_CLIENT_ID=<the client ID> VITE_CONVEX_URL=https://<your deployment>.convex.cloud npm run build
 npx @convex-dev/static-hosting deploy --skip-build --skip-convex
 ```
 
 Windows (PowerShell):
 
 ```powershell
-$env:VITE_CONVEX_URL="https://<your deployment>.convex.cloud"; npm run build
+$env:VITE_WORKOS_CLIENT_ID="<the client ID>"; $env:VITE_CONVEX_URL="https://<your deployment>.convex.cloud"; npm run build
 npx @convex-dev/static-hosting deploy --skip-build --skip-convex
 ```
 
@@ -165,8 +145,9 @@ The banner is rendered from `assets/src/banner.html` (needs `npm install` for it
 
 | What you see | What to do |
 |---|---|
-| `AUTH_GOOGLE_CLIENT_ID … declared as required` | Step 3: set both Google values to `unset`, then run `npx convex dev` again |
-| The front page says "The workshop is closed right now" | Step 5: the purse is empty or shut. Open it with `purse:allow` |
+| `WORKOS_CLIENT_ID … declared as required` | Run `npx convex dev` again and let it set up WorkOS |
+| **Log in** does nothing, or the page is blank | `VITE_WORKOS_CLIENT_ID` is missing from `.env.local`. Stop and start `npx convex dev`, then `npm run dev` |
+| The front page says new characters are closed | Step 5: the purse is empty or shut. Open it with `purse:allow` |
 | "The workshop has run out of clay for now" | `HEDRA_API_KEY` is missing, or Hedra's wallet is empty |
 | "Speaking is not switched on yet" | `ASSEMBLYAI_API_KEY` isn't set. Typing still works |
 | The front page never shows your login or your characters | `npx convex dev` isn't running. The ready bosses still work without it |

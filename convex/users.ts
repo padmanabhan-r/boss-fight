@@ -1,15 +1,19 @@
-import { vGoogleProfile } from '@convex-dev/auth/methods/google/server'
-import { getAuthUserId } from '@convex-dev/auth/server'
 import { v } from 'convex/values'
-import { components } from './_generated/api'
-import { env, internalMutation, query } from './_generated/server'
-export const createUser = internalMutation({ args: { method: v.object({ name: v.literal('emailPassword'), profile: v.object({}) }) }, returns: v.id('users'), handler: ctx => ctx.db.insert('users', {}) })
-export const createNamed = internalMutation({ args: { method: v.object({ name: v.literal('usernamePassword'), profile: v.object({}) }) }, returns: v.id('users'), handler: ctx => ctx.db.insert('users', {}) })
-// Only a first name is kept from Google, to greet the player.
-export const createGoogle = internalMutation({ args: { method: v.object({ name: v.literal('google'), profile: vGoogleProfile }) }, returns: v.id('users'), handler: (ctx, a) => ctx.db.insert('users', { name: a.method.profile.name?.split(' ')[0].slice(0, 30) }) })
-export const me = query({
-  args: {}, returns: v.union(v.null(), v.object({ name: v.string() })),
-  handler: async ctx => { const userId = await getAuthUserId(ctx); if (!userId) return null; return { name: (await ctx.db.get(userId))?.name ?? await ctx.runQuery(components.authUsername.public.getUsername, { userId }) ?? 'Your account' } },
+import type { Id } from './_generated/dataModel'
+import { internalMutation, mutation, type MutationCtx, type QueryCtx } from './_generated/server'
+/** The player who is asking, if they have logged in. */
+export async function player(ctx: QueryCtx): Promise<Id<'users'> | null> {
+  const who = await ctx.auth.getUserIdentity(); if (!who) return null
+  return (await ctx.db.query('users').withIndex('by_workos', q => q.eq('workos', who.subject)).unique())?._id ?? null
+}
+/** The same, and a first visit gets its own row. Only WorkOS's id is kept here, never the email. */
+export async function join(ctx: MutationCtx): Promise<Id<'users'> | null> {
+  const who = await ctx.auth.getUserIdentity(); if (!who) return null
+  return await player(ctx) ?? await ctx.db.insert('users', { workos: who.subject })
+}
+export const hello = mutation({ args: {}, returns: v.null(), handler: async ctx => { await join(ctx); return null } })
+/** Hand a character to a player. */
+export const give = internalMutation({
+  args: { slug: v.string(), to: v.id('users') }, returns: v.null(),
+  handler: async (ctx, { slug, to }) => { const b = await ctx.db.query('bosses').withIndex('by_slug', q => q.eq('slug', slug)).unique(); if (!b || !await ctx.db.get(to)) throw new Error('no such character or player'); await ctx.db.patch(b._id, { owner: to }); return null },
 })
-/** Which ways to log in are switched on. A name and password stands in until email is. */
-export const ways = query({ args: {}, returns: v.object({ email: v.boolean(), google: v.boolean() }), handler: async () => ({ email: !!env.RESEND_API_KEY && !!env.SENDER_EMAIL, google: env.AUTH_GOOGLE_CLIENT_ID !== 'unset' }) })

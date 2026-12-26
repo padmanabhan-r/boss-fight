@@ -31,14 +31,11 @@ type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
   readonly ASSEMBLYAI_API_KEY: string | undefined;
-  readonly AUTH_GOOGLE_CLIENT_ID: string;
-  readonly AUTH_GOOGLE_CLIENT_SECRET: string;
   readonly ELEVENLABS_API_KEY: string | undefined;
   readonly HEDRA_API_KEY: string | undefined;
-  readonly RESEND_API_KEY: string | undefined;
-  readonly SENDER_EMAIL: string | undefined;
   readonly SENTRY_DSN: string | undefined;
-  readonly SITE_URL: string | undefined;
+  readonly WORKOS_API_KEY: string | undefined;
+  readonly WORKOS_CLIENT_ID: string;
 };
 
 /**

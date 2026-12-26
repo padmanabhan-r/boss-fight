@@ -26,7 +26,12 @@
     <td align="center" valign="top" width="180">
       <img src="assets/logos/convex.svg" width="56" height="56" alt="Convex" /><br />
       <b>Convex</b><br />
-      <sub>The workshop. Runs every job, keeps every file, login and limit, and hosts the game.</sub>
+      <sub>The workshop. Runs every job, keeps every file and limit, and hosts the game.</sub>
+    </td>
+    <td align="center" valign="top" width="180">
+      <img src="assets/logos/workos.png" width="56" height="56" alt="WorkOS" /><br />
+      <b>WorkOS</b><br />
+      <sub>The door. Checks your email, so your character stays yours.</sub>
     </td>
     <td align="center" valign="top" width="180">
       <img src="assets/logos/assemblyai.png" width="56" height="56" alt="AssemblyAI" /><br />
@@ -72,7 +77,8 @@ login and works on a phone. The [build log](hackathon.md) names the files that p
 
 1. Open **https://affable-wombat-185.convex.site/?boss=five-oclock**. On a laptop the fight was ready 8.5 seconds after
    opening.
-2. Press **Fight it**. A short practice teaches you the moves, or you can skip it.
+2. Press **Fight it**. How to play comes first, then a short practice, then the real thing. You can skip straight to the
+   fight.
 
 | | Move | Jump | Dodge | Big shot |
 |---|---|---|---|---|
@@ -154,12 +160,12 @@ You shoot by yourself. Get past three attacks and your big shot is loaded.
 <table>
   <tr>
     <th width="33%">Open the link</th>
-    <th width="33%">Practise</th>
+    <th width="33%">Learn the moves</th>
     <th width="33%">Fight</th>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/screens/phone-start.jpg" width="100%" alt="On a phone: the desk calendar sits quietly in the dark. Can you beat it? My boss books meetings at 5 on a Friday. A Fight it button, with Practise first and Make your own below." /></td>
-    <td valign="top"><img src="assets/screens/phone-practice.jpg" width="100%" alt="The practice on a phone: Tap Dodge to dash right through the ring. A red ring spreads across the table towards the hero, with Jump, Dodge and Big shot buttons under the right thumb." /></td>
+    <td valign="top"><img src="assets/screens/phone-start.jpg" width="100%" alt="On a phone: the desk calendar sits quietly in the dark. Can you beat it? My boss books meetings at 5 on a Friday. A Fight it button, with How to play and Fight another below." /></td>
+    <td valign="top"><img src="assets/screens/phone-how.jpg" width="100%" alt="How to play, on a phone: Empty its bar before it takes your 5 hearts. Move, Jump, Dodge and Big shot, each with its button and one line on what it does. A Try the moves button, and Skip to the fight." /></td>
     <td valign="top"><img src="assets/screens/phone-fight.jpg" width="100%" alt="The fight on a phone: FIVE O'CLOCK, level 1, with a full health bar and five hearts, holding a fan of invitations." /></td>
   </tr>
 </table>
@@ -234,7 +240,7 @@ A beginner wins level 1 about 3 times in 10 at first, 5 or 6 in 10 after one los
 | The workshop | Convex actions and scheduler (`convex/make.ts`, `convex/bosses.ts`) | Starts each piece as soon as what it needs is ready, tries again when one fails, and rescues any that go silent |
 | Files and live progress | Convex storage and queries (`convex/bosses.ts`, `convex/schema.ts`) | Keeps every film, picture and sound, and tells the page as each arrives |
 | The purse | Convex transactions (`convex/purse.ts`) | Nothing is bought unless there is room for it, even when two players press at once |
-| Logging in | `@convex-dev/auth` (`convex/auth.ts`, `src/login.tsx`) | A name and a password. Email and Google are built in and switch on with their keys |
+| Logging in | WorkOS AuthKit through Convex (`convex.json`, `convex/auth.config.ts`, `src/home.tsx`) | Players log in with a checked email, or with Google, Microsoft, GitHub or Apple. Convex checks each login, and each character belongs to one player |
 | Fair use | `@convex-dev/rate-limiter` | Limits on new characters, spoken lines and fight records |
 | Hosting | `@convex-dev/static-hosting` (`convex/http.ts`) | The game is served from the Convex deployment itself |
 | The fight's rules | Own code (`src/rules.ts`, `src/boss.ts`) | Runs 120 steps a second with no drawing in it, so it can be tested and played by simulated players |
@@ -252,9 +258,6 @@ The full guide is in **[SETUP.md](SETUP.md)**. The five ready bosses need no key
 git clone https://github.com/padmanabhan-r/boss-fight.git
 cd boss-fight
 npm install
-npx convex dev --once                                  # stops and asks for two values
-npx convex env set AUTH_GOOGLE_CLIENT_ID unset
-npx convex env set AUTH_GOOGLE_CLIENT_SECRET unset
 npx convex dev                                         # leave this running
 npm run dev                                            # in a second terminal
 ```
@@ -262,20 +265,20 @@ npm run dev                                            # in a second terminal
 | Variable | Where it lives | For |
 |---|---|---|
 | `VITE_CONVEX_URL` | `.env.local`, written by `npx convex dev` | The browser's connection to Convex |
-| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` | Convex | Google login. Set both to `unset` to leave it off |
+| `WORKOS_CLIENT_ID`, `WORKOS_API_KEY` | Convex, set up by `npx convex dev` | Checking logins |
+| `VITE_WORKOS_CLIENT_ID` | `.env.local`, written by `npx convex dev` | The login button |
 | `HEDRA_API_KEY` | Convex (optional) | Making new characters |
 | `ASSEMBLYAI_API_KEY` | Convex (optional) | Say it instead |
 | `SENTRY_DSN` | Convex (optional) | Error reports from the workshop |
-| `RESEND_API_KEY`, `SENDER_EMAIL` | Convex (optional) | Email login |
-| `SITE_URL` | Convex (optional) | The address used in login emails and Google login |
 
 New characters also need a key for their noises and music. [SETUP.md](SETUP.md) shows where it goes.
 
 ## Status and limits
 
-The five ready bosses are free to fight, as often as you like. Making your own is a limited free preview.
+The five ready bosses are free to fight, as often as you like. Making your own was a limited free preview, and it is
+closed for now.
 
-- Each player can make one character, and the workshop makes up to five a day while its budget lasts.
+- When the workshop is open, each player can make one character, and it makes up to five a day while its budget lasts.
 - Characters speak English.
 - A very thin, see-through or smoky character comes out rough, because its background has to be removed cleanly.
 - A new character's fight is a bigger download than the ready ones, about 11 MB.
@@ -291,7 +294,7 @@ The five ready bosses are free to fight, as often as you like. Making your own i
 
 | Path | What it is |
 |---|---|
-| `src/` | The game: rules, bosses, practice, the room, the hero, film shaders, sound, the front page and login |
+| `src/` | The game: rules, bosses, practice, the room, the hero, film shaders, sound, and the front page |
 | `convex/` | The backend: characters, jobs, purse, speech, login, limits and hosting |
 | `cook/` | How a character is made: the character sheet, the recipe for each picture and film, and the calls to Hedra |
 | `public/bosses/` | The five ready bosses: films, sounds and pictures |

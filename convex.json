@@ -9,5 +9,38 @@
   },
   "aiFiles": {
     "enabled": false
+  },
+  "authKit": {
+    "dev": {
+      "configure": {
+        "redirectUris": [
+          "http://localhost:5173/callback",
+          "http://localhost:5250/callback"
+        ],
+        "appHomepageUrl": "http://localhost:5173",
+        "corsOrigins": [
+          "http://localhost:5173",
+          "http://localhost:5250"
+        ]
+      },
+      "localEnvVars": {
+        "VITE_WORKOS_CLIENT_ID": "${authEnv.WORKOS_CLIENT_ID}"
+      }
+    },
+    "prod": {
+      "configure": {
+        "redirectUris": [
+          "http://localhost:5173/callback",
+          "http://localhost:5250/callback",
+          "https://affable-wombat-185.convex.site/callback"
+        ],
+        "appHomepageUrl": "https://affable-wombat-185.convex.site",
+        "corsOrigins": [
+          "http://localhost:5173",
+          "http://localhost:5250",
+          "https://affable-wombat-185.convex.site"
+        ]
+      }
+    }
   }
 }

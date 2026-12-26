@@ -1,7 +1,7 @@
 import { defineSchema, defineTable } from 'convex/server'
 import { v } from 'convex/values'
 export default defineSchema({
-  users: defineTable({ name: v.optional(v.string()) }),
+  users: defineTable({ name: v.optional(v.string()), workos: v.optional(v.string()) }).index('by_workos', ['workos']),
   bosses: defineTable({
     slug: v.string(), words: v.string(), owner: v.id('users'), status: v.union(v.literal('writing'), v.literal('making'), v.literal('ready'), v.literal('refused'), v.literal('failed')),
     note: v.optional(v.string()), sheet: v.optional(v.string()), avoid: v.optional(v.string()), name: v.optional(v.string()), title: v.optional(v.string()), back: v.optional(v.array(v.number())),
