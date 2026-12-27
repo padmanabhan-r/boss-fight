@@ -102,16 +102,17 @@ You shoot by yourself. Get past three attacks and your big shot is loaded.
 ## How it works
 
 1. **Say who you want to fight.** Type it, or tap **Say it instead** and speak. It can be a character you dreamed up or
-   something that drives you mad. Only made-up characters are allowed: no photos, no real names, nobody famous.
+   something that drives you mad. Only made-up characters are allowed: no photos, no real names, nobody famous. You
+   get one last look at your line before it is made.
 
 <table>
   <tr>
     <th width="50%">The front page</th>
-    <th width="50%">One last look before it's made</th>
+    <th width="50%">Log in, and it's yours to keep</th>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/screens/home.jpg" width="100%" alt="The front page: Who do you want to fight? Made-up characters only. In the box: A teapot who gossips about everyone, with boxing gloves and a tiny crown. A Bring it to life button and a Say it instead link." /></td>
-    <td valign="top"><img src="assets/screens/confirm.jpg" width="100%" alt="The question before a character is made: Is this what you want? A teapot who gossips about everyone, with boxing gloves and a tiny crown. You can only do this once. Buttons: Yes, bring it to life, and Let me change it." /></td>
+    <td valign="top"><img src="assets/screens/home.jpg" width="100%" alt="The front page: Who do you want to fight? In the box: A teapot who gossips about everyone, with a Bring it to life button and a Say it instead link. Beside it FIVE O'CLOCK, a furious desk calendar in a tie, stamps its feet above a Fight it now button." /></td>
+    <td valign="top"><img src="assets/screens/login.jpg" width="100%" alt="Log in first. A teapot who gossips about everyone. One character each, saved to your email so it is yours on any device. Buttons: Continue with email, and Not now." /></td>
   </tr>
 </table>
 
@@ -146,7 +147,7 @@ You shoot by yourself. Get past three attacks and your big shot is loaded.
 </table>
 
 5. **It falls to pieces, and gets back up.** Beat it and it bursts into bits of itself. Then the bits pull together for
-   one more round.
+   one more round. Win that, and you are dealt a trophy card with its picture, your time and the hits you took.
 
 <table>
   <tr>
@@ -155,7 +156,7 @@ You shoot by yourself. Get past three attacks and your big shot is loaded.
   </tr>
   <tr>
     <td valign="top"><img src="assets/screens/shatter.jpg" width="100%" alt="The boss explodes in a burst of golden light, with pieces of its own face, tie and pages flying across the room." /></td>
-    <td valign="top"><img src="assets/screens/won.jpg" width="100%" alt="The winning screen: Meeting Declined. Forever. FIVE O'CLOCK went down in 1:01. You were hit 2 times. Level 2 is faster and angrier. A button: Fight level 2." /></td>
+    <td valign="top"><img src="assets/screens/won.jpg" width="100%" alt="The winning screen: Meeting Declined. Forever. Level 2 is faster and angrier. Beside it a trophy card stamped Beaten, with FIVE O'CLOCK's picture, the line it began as, the time, the hits taken and the level." /></td>
   </tr>
 </table>
 
