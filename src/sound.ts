@@ -57,6 +57,8 @@ function level0(b: AudioBuffer, n: string) {
     gain: n === 'music' ? 1 : Math.min(6, 0.24 / Math.max(top, 0.02)),
   })
 }
+/** Sound was switched off on the front page. */
+export const silent = () => localStorage.getItem('sound') === 'off'
 /** Browsers allow sound only after a press, so this runs from the first one. */
 export function wake() {
   if (ctx) {
@@ -68,7 +70,7 @@ export function wake() {
   ctx = new AudioContext()
   const squash = ctx.createDynamicsCompressor()
   out = ctx.createGain()
-  out.gain.value = 0.5
+  out.gain.value = silent() ? 0 : 0.5
   out.connect(squash).connect(ctx.destination)
   tune = ctx.createGain()
   tune.gain.value = 0

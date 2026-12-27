@@ -240,7 +240,7 @@ before anything is written (`cook/famous.ts`).
 | What | Where | Result |
 |---|---|---|
 | Page opened to ready to fight | Live site, laptop size | 8.5 seconds, 3.7 MB |
-| A whole fight: entrance, comeback, win, level 2 | Local build, 1280 x 720 | Won in 1:01; 3 slow frames out of 3,933; no errors |
+| A whole fight: entrance, comeback, win, level 2 | Local build, 1280 x 720 | Won in about 55 seconds; 3 slow frames out of 3,933; no errors |
 | The practice, start to finish | Local build, 393 x 852 with touch | 22 seconds, no errors |
 | A recorded sentence turned into words | Live site | About 3 seconds, every word right |
 
@@ -254,7 +254,7 @@ before anything is written (`cook/famous.ts`).
 
 A beginner wins level 1 about 3 times in 10 at first, 5 or 6 in 10 after one loss, and more than 7 in 10 after two.
 
-46 tests cover the rules, the levels, the practice, the character sheet and the money: one character each, no overspending, and a clear
+48 tests cover the rules, the levels, the practice, the character sheet and the money: one character each, no overspending, and a clear
 answer when the budget runs out (`npm test`).
 
 ## The tech, part by part

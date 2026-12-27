@@ -16,7 +16,7 @@ import { BossFilm, whole } from './film'
 import { Hero } from './hero'
 import { CHARGE, fight, FOOT, HEARTS, type Ev, type Fight, type Keys } from './rules'
 import { practice, PRACTICE, SPOTS, type Step } from './practice'
-import { level, loadSounds, play, say, sleep, startMusic, stopMusic, wake } from './sound'
+import { level, loadSounds, play, say, silent, sleep, startMusic, stopMusic, wake } from './sound'
 
 const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E
 const touch = matchMedia('(pointer:coarse)').matches,
@@ -44,14 +44,24 @@ const { boss, card, at, ours } = await loadBoss(slug).catch(() => {
 })
 $('start').hidden = false
 document.body.style.setProperty('--pic', `url(${at('start.jpg')})`)
-const tl = new T.TextureLoader(),
-  [floor, back, ...own] = await Promise.all(
-    [
-      '/floor.jpg',
-      '/back.jpg',
-      ...(card.shapes ? ['throws', 'falls', 'swings'].map((n) => at(n + '.webp')) : []),
-    ].map((u) => tl.loadAsync(u)),
-  )
+const tl = new T.TextureLoader()
+/** One dropped picture must not stop a fight, so each gets three tries. */
+const picture = async (u: string) => {
+  for (let i = 1; i < 3; i++)
+    try {
+      return await tl.loadAsync(u)
+    } catch {
+      await new Promise((r) => setTimeout(r, 600 * i))
+    }
+  return tl.loadAsync(u)
+}
+const [floor, back, ...own] = await Promise.all(
+  [
+    '/floor.jpg',
+    '/back.jpg',
+    ...(card.shapes ? ['throws', 'falls', 'swings'].map((n) => at(n + '.webp')) : []),
+  ].map(picture),
+)
 const props: Props | null = card.shapes
   ? { throws: own[0], falls: own[1], swings: own[2], shapes: card.shapes }
   : null
@@ -272,12 +282,7 @@ function feel(e: Ev) {
       zoom = 0.35
       if (first && !taught.charge) {
         taught.charge = true
-        hint(
-          touch
-            ? 'Yes! Get past 3 attacks to load your big shot'
-            : 'Yes! Get past 3 attacks to load your big shot',
-          3.4,
-        )
+        hint('Yes! Get past 3 attacks to load your big shot', 3.4)
       }
       if (h.charge >= CHARGE && !taught.big) hint(touch ? 'Loaded. Hit Big shot!' : 'Loaded. Press E!', 5)
       show()
@@ -445,7 +450,7 @@ function finish(won: boolean) {
   $('hud').hidden = $('pad').hidden = true
   $('end').hidden = false
   const n = f.g.taken,
-    s = Math.round(f.g.t)
+    s = Math.round(f.g.t - f.g.since) // the clock stops at the last blow, not after the collapse
   $('etitle').textContent = won ? card.won : card.lost
   $('etext').textContent = won
     ? `${boss.name} went down in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. ${n ? `You were hit ${n} time${n > 1 ? 's' : ''}.` : 'It never touched you.'} ${lv < LEVELS ? `Level ${lv + 1} is faster and angrier.` : `That was level ${LEVELS}, the last one.`}`
@@ -714,7 +719,7 @@ function enter() {
     } else setTimeout(go, 700)
   }
   v.onerror = go
-  v.muted = !!card.quiet
+  v.muted = !!card.quiet || silent()
   wake()
   film.unlock()
   if (!card.shakes) {
@@ -778,24 +783,37 @@ const look = new T.Vector3(),
   fps = { n: 0, slow: 0, worst: 0 }
 let before = performance.now(),
   avg = 16,
-  checked = 0
+  checked = 0,
+  soft = 0, // how slow it was before the picture was last made softer
+  settled = false
 function frame(now: number) {
   requestAnimationFrame(frame)
   const real = Math.min(0.05, (now - before) / 1000),
     ms = now - before
   before = now
   t += real
-  if (mode === 'fight') {
+  if (mode === 'fight' && ms < 250) {
+    // a longer gap is somebody looking at another tab
     fps.n++
     if (ms > 25) fps.slow++
     fps.worst = Math.max(fps.worst, ms)
     avg += (ms - avg) * 0.03
     checked += real
-    if (checked > 3 && avg > 21 && ratio > 0.8) {
-      ratio *= 0.82
-      size()
+    if (checked > 3) {
       checked = 0
-      avg = 16
+      // Softer only while it helps: a phone that saves power runs at half speed whatever we draw.
+      if (soft && avg > soft * 0.93) {
+        ratio /= 0.82
+        settled = true
+        size()
+      }
+      soft = 0
+      if (avg > 21 && !settled && ratio > 0.8) {
+        soft = avg
+        avg = 16
+        ratio *= 0.82
+        size()
+      }
     }
   }
   if (mode === 'fight' || mode === 'end') {
@@ -908,12 +926,18 @@ const waiting = localStorage.getItem('making')
 if (waiting && waiting !== slug)
   server.onUpdate(api.bosses.get, { slug: waiting }, (b) => {
     const n = $<HTMLAnchorElement>('news')
-    if (!b || b.status === 'failed' || b.status === 'refused') {
-      n.hidden = true
+    n.hidden = !b
+    if (!b) {
       localStorage.removeItem('making')
       return
     }
-    n.hidden = false
+    if (b.status === 'failed' || b.status === 'refused') {
+      // the front page says why, and gives the words back
+      n.href = '/'
+      n.textContent = "Your character didn't make it. See why"
+      n.classList.remove('go')
+      return
+    }
     n.href = b.status === 'ready' ? `/?boss=${waiting}` : '/'
     n.textContent =
       b.status === 'ready'

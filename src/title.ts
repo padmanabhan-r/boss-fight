@@ -6,6 +6,7 @@ const LOUD = { thud: 1.6, begin: 0.55, tick: 0.3, theme: 0.34 }
 let ctx: AudioContext | null = null,
   all: GainNode,
   playing = false,
+  wanted = false,
   on = localStorage.getItem('sound') !== 'off'
 const tell = new Set<() => void>()
 export const sound = {
@@ -36,7 +37,8 @@ function play(n: (typeof files)[number], late = 0) {
   s.start(ctx.currentTime + late)
 }
 function tune(late = 0) {
-  if (playing) return
+  wanted = true
+  if (playing || !buf.has('theme')) return // still on its way: it starts when it lands
   playing = true
   play('theme', late)
 }
@@ -57,6 +59,7 @@ function wake() {
     [...raw].map(async ([n, p]) => {
       try {
         buf.set(n, await ctx!.decodeAudioData((await p).slice(0)))
+        if (n === 'theme' && wanted) tune()
       } catch {
         /* silent, never broken */
       }

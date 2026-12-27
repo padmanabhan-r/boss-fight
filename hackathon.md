@@ -25,11 +25,11 @@
   deployment in `convex/http.ts:5`.
 - **WorkOS:** players log in with AuthKit, through Convex's WorkOS integration: a checked email, or Google, Microsoft, GitHub or Apple. So a
   character belongs to one person. AuthKit is set up in `convex.json:13`
-  and `src/home.tsx:326`, its tokens are accepted in `convex/auth.config.ts:8`, and Convex finds the player behind every
+  and `src/home.tsx:332`, its tokens are accepted in `convex/auth.config.ts:8`, and Convex finds the player behind every
   request in `convex/users.ts:5` before a character is made (`convex/bosses.ts:98`) or listed (`convex/bosses.ts:198`).
-- **AssemblyAI:** "Say it instead". The browser records up to ten seconds (`src/speak.tsx:20`), and a Convex action sends it to
+- **AssemblyAI:** "Say it instead". The browser records up to ten seconds (`src/speak.tsx:28`), and a Convex action sends it to
   `https://api.assemblyai.com/v2/` with the `assemblyai-stt-3-7` model and returns the words
-  (`convex/speak.ts:15`, `convex/speak.ts:39`).
+  (`convex/speak.ts:16`, `convex/speak.ts:40`).
 - **Sentry:** reports what breaks, with no names, words or voices in it. In the page with `@sentry/browser`
   (`src/watch.ts:5`), and in the workshop with `@sentry/node`, which says which part of which boss went wrong
   (`convex/make.ts:17`, `convex/make.ts:32`).

@@ -26,9 +26,6 @@ export interface Sheet {
   slamWith: string
   roarHow: string
   throwWith: string
-  sweepWith: string
-  hurtHow: string
-  dieHow: string
   throws: string
   falls: string
   swings: string
@@ -135,9 +132,6 @@ export function check(words: string, raw: string): Sheet | { refuse: string } {
     slamWith: text(j.slamWith, 80, 'slamWith'),
     roarHow: long('roarHow'),
     throwWith: text(j.throwWith, 80, 'throwWith'),
-    sweepWith: text(j.sweepWith, 80, 'sweepWith'),
-    hurtHow: long('hurtHow'),
-    dieHow: long('dieHow'),
     throws: text(j.throws, 120, 'throws'),
     falls: text(j.falls, 120, 'falls'),
     swings: text(j.swings, 140, 'swings'),

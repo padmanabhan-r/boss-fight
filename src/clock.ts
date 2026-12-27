@@ -1,5 +1,5 @@
 import type { Boss } from './rules'
-// One boss, described in full. Films are named after the files in public/boss.
+// One boss, described in full. Films are named after the files in public/bosses/clock.
 export const clock: Boss = {
   words: 'my alarm clock',
   name: 'OLD SIX A.M.',

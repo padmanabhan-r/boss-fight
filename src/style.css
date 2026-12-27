@@ -643,8 +643,9 @@ button:disabled {
   background: var(--amber);
   color: #1b0d06;
 }
-#news[hidden] {
-  display: none;
+#news[hidden],
+.touch:has(#hud:not([hidden])) #news {
+  display: none; /* on a phone it would cover the health bar: it waits for the end of the fight */
 }
 html:has(.front) {
   overflow: auto;
