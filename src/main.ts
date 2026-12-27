@@ -15,6 +15,7 @@ const server = new ConvexClient(import.meta.env.VITE_CONVEX_URL)
 import { comeback } from './comeback'
 import { BossFilm, whole } from './film'
 import { Hero } from './hero'
+import { LOOK } from './look'
 import { CHARGE, fight, FOOT, HEARTS, type Ev, type Fight, type Keys } from './rules'
 import { practice, PRACTICE, SPOTS, type Step } from './practice'
 import { hush, level, loadSounds, play, say, silent, sleep, startMusic, stopMusic, wake } from './sound'
@@ -413,6 +414,10 @@ function feel(e: Ev) {
       shake(0.16)
       bits.burst(9, e.x, 0.2, e.z, 6, 0.26, 0.9, WOOD, { up: 3 })
       glow.burst(7, e.x, 0.3, e.z, 7, 0.3, 0.4, SPARK)
+      break
+    case 'settle':
+      // a little dust as it goes
+      if (LOOK.settle) bits.burst(6, e.x, 0.15, e.z, 1.6, 0.34, 0.7, DUST, { fall: 1, drag: 4, feather: 1 })
       break
     case 'phase':
       say('face')

@@ -52,11 +52,13 @@ export type Ev =
   | { k: 'film'; film: string }
   | { k: 'say'; line: Line }
   | { k: 'ring' | 'fan' | 'hand' }
-  | { k: 'fall' | 'land'; x: number; z: number }
+  | { k: 'fall' | 'land' | 'settle'; x: number; z: number }
   | { k: 'phase'; phase: number }
 
 export const ARENA = { x: 9, near: 9, far: 0 }
 export const FOOT = { x: 0, z: -4 }
+/** How long a fallen thing lies on the table before it fades, in seconds. */
+export const SETTLE = 0.85
 const SPEED = 7.8,
   DASH = 17,
   DASH_FOR = 0.27,
@@ -92,6 +94,8 @@ export interface Fall {
   t: number
   land: number
   done: boolean
+  /** It has lain on the table and is fading away. Nothing it does now can hurt. */
+  gone?: boolean
 }
 export interface Hand {
   id: number
@@ -470,8 +474,12 @@ export function fight(boss: Boss, seed: number) {
         ev.push({ k: 'land', x: f.x, z: f.z })
         if (Math.hypot(f.x - h.x, f.z - h.z) < 1.5) touch('falls')
       }
+      if (!f.gone && f.t >= f.land + SETTLE) {
+        f.gone = true
+        ev.push({ k: 'settle', x: f.x, z: f.z })
+      }
     }
-    g.falls = g.falls.filter((f) => f.t < f.land + 0.5)
+    g.falls = g.falls.filter((f) => f.t < f.land + SETTLE + 0.45)
     for (const a of g.hands) {
       a.t += dt
       if (a.t > a.warn) {

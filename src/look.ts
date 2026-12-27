@@ -1,0 +1,9 @@
+// The finishing touches on the room. Each one has its own switch: `?look=-grade,-mirror` turns those two off, to compare.
+export const LOOK = {
+  /** Fallen things settle on the table and fade, instead of shrinking away. */
+  settle: true,
+}
+const off = new Set(
+  (new URLSearchParams(location.search).get('look') ?? '').split(',').map((s) => s.replace('-', '')),
+)
+for (const k of Object.keys(LOOK) as (keyof typeof LOOK)[]) if (off.has(k)) LOOK[k] = false

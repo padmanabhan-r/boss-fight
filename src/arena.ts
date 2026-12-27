@@ -1,5 +1,16 @@
 import * as T from 'three'
-import { FOOT, handAt, type Coin, type Fall, type Fight, type Hand, type Ring, type Shot } from './rules'
+import { LOOK } from './look'
+import {
+  FOOT,
+  handAt,
+  SETTLE,
+  type Coin,
+  type Fall,
+  type Fight,
+  type Hand,
+  type Ring,
+  type Shot,
+} from './rules'
 const HOT = new T.Color(1, 0.22, 0.05)
 /** Everything that can hurt you is this one colour, whoever is throwing it. */
 const DANGER = new T.Color(1, 0.2, 0.05)
@@ -354,7 +365,11 @@ export class Arena {
       () => {
         const g = new T.Group(),
           u = { k: { value: 0 } },
-          c = new T.Mesh<T.BufferGeometry, T.Material>(drop ? drop.geo : cog[0], drop ? drop.mat : brass)
+          // its own copy, so one can fade while the others stay solid
+          c = new T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>(
+            drop ? drop.geo : cog[0],
+            (drop ? drop.mat : brass).clone(),
+          )
         c.castShadow = true
         const m = new T.Mesh(
           mark,
@@ -371,16 +386,49 @@ export class Arena {
       },
       (g, f, t) => {
         const k = f.t / f.land,
-          c = g.children[0] as T.Mesh
+          c = g.children[0] as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>
         g.position.set(f.x, 0, f.z)
         g.userData.u.k.value = f.t < 0 ? 0 : k
         c.visible = f.t >= 0.25
         if (!drop) c.geometry = cog[f.id % 2]
         const over = Math.max(0, f.t - f.land)
-        c.position.y = k < 1 ? 1.1 + 24 * Math.pow(1 - k, 1.5) : 0.9 + over * 5 - over * over * 16
-        if (drop) c.rotation.set(-0.3, Math.sin(f.id) * 0.3, Math.sin(t * 3 + f.id) * 0.5 + over * 3)
-        else c.rotation.set(t * 5 + f.id, f.id, over * 4)
-        c.scale.setScalar(Math.max(0.01, 1 - over * 1.4))
+        if (!LOOK.settle) {
+          // before: one bounce, shrinking into the table, then gone
+          c.visible &&= over < 0.5
+          c.position.y = k < 1 ? 1.1 + 24 * Math.pow(1 - k, 1.5) : 0.9 + over * 5 - over * over * 16
+          if (drop) c.rotation.set(-0.3, Math.sin(f.id) * 0.3, Math.sin(t * 3 + f.id) * 0.5 + over * 3)
+          else c.rotation.set(t * 5 + f.id, f.id, over * 4)
+          c.scale.setScalar(Math.max(0.01, 1 - over * 1.4))
+          return
+        }
+        // one small bounce, then it lies flat where it landed, and fades
+        const hop = Math.max(0, over * 3.2 - over * over * 11),
+          lie = Math.min(1, over / 0.3),
+          ease = lie * lie * (3 - 2 * lie),
+          fade = 1 - Math.min(1, Math.max(0, over - SETTLE) / 0.4)
+        c.position.y = k < 1 ? 1.1 + 24 * Math.pow(1 - k, 1.5) : (drop ? 1.1 : 0.25) + hop
+        if (k < 1) {
+          if (drop) c.rotation.set(-0.3, Math.sin(f.id) * 0.3, Math.sin(t * 3 + f.id) * 0.5)
+          else c.rotation.set(t * 5 + f.id, f.id, 0)
+          g.userData.spin = c.rotation.clone()
+        } else {
+          const r = g.userData.spin as T.Euler
+          if (drop) {
+            // a picture stays standing where it landed, leaning a little, so it can still be seen from the table
+            c.rotation.set(-0.3 - 0.12 * ease, r.y, r.z * (1 - ease) + Math.sin(f.id * 7) * 0.12 * ease)
+          } else {
+            // a cog falls flat, by the shortest turn from however it was spinning
+            const flat = -Math.PI / 2 + Math.PI * 2 * Math.round((r.x + Math.PI / 2) / (Math.PI * 2))
+            c.rotation.set(r.x + (flat - r.x) * ease, r.y, 0)
+          }
+        }
+        c.scale.setScalar(1)
+        c.material.opacity = fade
+        c.material.transparent = true
+        c.material.alphaTest = drop ? Math.max(0.01, 0.3 * fade) : 0
+        c.material.depthWrite = fade > 0.98
+        c.castShadow = fade > 0.5
+        c.visible &&= fade > 0.01
       },
       12,
     )
