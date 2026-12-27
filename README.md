@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.jpg" width="100%" alt="Boss Fight. Whatever drives you mad, go and fight it. In a browser window, a furious desk calendar with a tie and jagged teeth roars at a tiny hero in striped pyjamas, and three glowing red shockwaves race across the table." />
+<img src="assets/banner.jpg" width="100%" alt="Boss Fight. Whatever drives you mad, go and fight it. In a browser window, a furious desk calendar with a tie and jagged teeth roars at a tiny hero in striped pyjamas, and a glowing red shockwave races across the table. Monsters by Hedra. Runs on Convex." />
 
 # Boss Fight
 
@@ -26,30 +26,35 @@ Now you can finally fight that boss who books meetings at 5 on a Friday.
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="180">
-      <img src="assets/logos/hedra.svg" width="56" height="56" alt="Hedra" /><br />
-      <b>Hedra</b><br />
-      <sub>The monster maker. Writes, draws, films and voices each new character.</sub>
+    <td align="center" valign="top" width="440">
+      <img src="assets/logos/hedra.svg" width="88" height="88" alt="Hedra" /><br />
+      <b><a href="#hedra-from-a-sentence-to-a-living-thing">Hedra makes the monster</a></b><br />
+      <sub>One typed line in. A written character, 6 pictures, 5 films and 9 shouted lines out, from one API and one key.</sub>
     </td>
-    <td align="center" valign="top" width="180">
-      <img src="assets/logos/convex.svg" width="56" height="56" alt="Convex" /><br />
-      <b>Convex</b><br />
-      <sub>The workshop. Runs every job, keeps every file and limit, and hosts the game.</sub>
+    <td align="center" valign="top" width="440">
+      <img src="assets/logos/convex.svg" width="88" height="88" alt="Convex" /><br />
+      <b><a href="#convex-the-workshop-that-keeps-every-piece-moving">Convex runs the show</a></b><br />
+      <sub>Every piece is its own job. Convex starts it, retries it, pays for it, stores it, shows it live, and hosts the game.</sub>
     </td>
-    <td align="center" valign="top" width="180">
-      <img src="assets/logos/workos.png" width="56" height="56" alt="WorkOS" /><br />
+  </tr>
+</table>
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="290">
+      <img src="assets/logos/workos.png" width="40" height="40" alt="WorkOS" /><br />
       <b>WorkOS</b><br />
       <sub>The door. Checks your email, so your character stays yours.</sub>
     </td>
-    <td align="center" valign="top" width="180">
-      <img src="assets/logos/assemblyai.png" width="56" height="56" alt="AssemblyAI" /><br />
+    <td align="center" valign="top" width="290">
+      <img src="assets/logos/assemblyai.png" width="40" height="40" alt="AssemblyAI" /><br />
       <b>AssemblyAI</b><br />
-      <sub>The ears. Say who you want to fight, and it is written down for you.</sub>
+      <sub>The ears. Say who you want to fight, and it is written down.</sub>
     </td>
-    <td align="center" valign="top" width="180">
-      <img src="assets/logos/sentry.svg" width="56" height="56" alt="Sentry" /><br />
+    <td align="center" valign="top" width="290">
+      <img src="assets/logos/sentry.svg" width="40" height="40" alt="Sentry" /><br />
       <b>Sentry</b><br />
-      <sub>The night watch. Reports what breaks, in the page or in the workshop.</sub>
+      <sub>The night watch. Reports what breaks, in the page or the workshop.</sub>
     </td>
   </tr>
 </table>
@@ -79,7 +84,9 @@ can fight it.
 
 Built for **Build Break**, week 2. **For the judges:** open
 [FIVE O'CLOCK's fight](https://affable-wombat-185.convex.site/?boss=five-oclock) and press **Fight it**. It needs no
-login and works on a phone. The [build log](hackathon.md) names the files that prove each partner.
+login and works on a phone. Then see
+[how one was made](https://affable-wombat-185.convex.site/?made=php8kmfz), piece by piece, by Hedra and Convex. The
+[build log](hackathon.md) names the files and lines that prove each partner.
 
 ## Try it in ten seconds
 
@@ -93,7 +100,7 @@ login and works on a phone. The [build log](hackathon.md) names the files that p
 | **Laptop** | Arrow keys or WASD | Space | Q or Shift | E, or click |
 | **Phone** | Drag on the left | Jump | Dodge | Big shot |
 
-You shoot by yourself. Get past three attacks and your big shot is loaded.
+Your match fires on its own. Get past three attacks and your big shot is loaded.
 
 ## Watch it
 
@@ -117,7 +124,7 @@ You shoot by yourself. Get past three attacks and your big shot is loaded.
 </table>
 
 2. **It comes to life.** Hedra writes its name, its temper and its insults. Then it draws the puppet, films it moving and
-   gives it a voice, many jobs side by side. You can watch the count go up, or fight another boss while you wait.
+   gives it a voice, many jobs side by side. You can watch it take shape, or fight another boss while you wait.
 
 3. **It wakes up.** Every boss starts as something harmless. Then it doesn't.
 
@@ -183,33 +190,64 @@ You shoot by yourself. Get past three attacks and your big shot is loaded.
   </tr>
 </table>
 
-## Inside the workshop
+## How Hedra and Convex bring it to life
 
-One typed line becomes **30 pieces**. Hedra makes 20 of them: 6 pictures, 5 films and 9 spoken lines. Then there are 7 noises,
-a tune, and small copies of two pictures so the page opens fast.
+One typed line becomes **30 pieces**. Hedra makes 20 of them: 6 pictures, 5 films and 9 spoken lines. The rest are 7 noises,
+a tune, and small copies of two pictures so the page opens fast. Convex runs all of it.
+
+For AUNT-O-MATIC 3000, Hedra's 20 pieces add up to **6 minutes 48 seconds** of work. Convex ran up to 18 of them at once, and
+the whole boss was ready in **74 seconds**.
 
 **[See how AUNT-O-MATIC 3000 was made](https://affable-wombat-185.convex.site/?made=php8kmfz)**: the typed line, every
 piece at the second it landed, and the pictures, films and voice themselves. No login.
 
 ```mermaid
 flowchart LR
-  A["One line,<br/>typed or spoken"] --> B["Hedra writes<br/>the character"]
+  A["One line,<br/>typed or spoken"] --> M["Convex checks the player,<br/>the limits and the purse"]
+  M --> B["Hedra writes<br/>the character"]
   B --> C["Hedra draws<br/>the puppet"]
-  C --> D["4 fight films"]
-  C --> E["2 scenes"] --> F["Its entrance film"]
-  C --> G["What it throws,<br/>drops and swings"]
-  C --> H["9 spoken lines,<br/>7 noises, a tune"]
-  D & F & G & H --> I["The fight"]
+  C --> D["Hedra films<br/>4 fight moves"]
+  C --> E["Hedra draws<br/>2 scenes"] --> F["Hedra films<br/>its entrance"]
+  C --> G["Hedra draws what it<br/>throws, drops and swings"]
+  C --> H["Hedra shouts<br/>9 lines"]
+  C --> N["7 noises<br/>and a tune"]
+  D & F & G & H & N --> S["Convex stores each piece<br/>and shows it live"]
+  S --> I["The fight"]
 ```
 
-- **Every picture, film and spoken line is its own Convex job.** They run side by side. If one fails, only that one is
-  made again, up to three goes.
-- **The page is live.** The count of finished pieces comes from a Convex query, so it moves by itself.
-- **The puppet stands on plain green or pink.** The game removes the colour as it plays, so a film can stand inside a 3D
-  room, throw a shadow and break into pieces.
-- **Films land on the beat.** The game finds the loudest moment in a film and lines it up with the attack.
-- **A purse guards the money.** Before Hedra is asked for a piece, a Convex transaction checks there is room for it. If the
-  money runs out half way, the player is told and gets their turn back. The ready bosses keep fighting.
+### Hedra: from a sentence to a living thing
+
+Four kinds of model, one key, one small file of plain `fetch` calls ([`cook/hedra.ts`](cook/hedra.ts)). FIVE O'CLOCK and
+AUNT-O-MATIC 3000 were made this way, each from one line, and so is every character a player makes. The other four ready
+bosses were made earlier, with other film tools.
+
+| What Hedra does | How the game uses it | Why it matters |
+|---|---|---|
+| **Writes** with `glm-5.3-flash` | One line becomes a name, a look, a temper, nine lines to shout and three weapons, as JSON that code checks ([`cook/sheet.ts`](cook/sheet.ts)) | The fight suits the character. A bossy calendar throws meeting invitations |
+| **Draws** with `gpt-image-2.5-flare` | The puppet comes first. Its two entrance scenes are drawn with that picture as the reference | It is the same creature in every scene |
+| **Films** with `minimax-h3-max-turbo` | Each fight move starts and ends on the puppet's own picture. The entrance runs from the first scene to the second | Moves loop and cut into each other without a jump, so film can be played like a game |
+| **Speaks** with `minimax-speech-25-turbo-preview` | Nine shouted lines, in the voice picked for that character | It taunts you, roars, and has the last word |
+| **Thinks ahead** with the writer again | Before anything is drawn, it is asked which famous character this one might drift towards. If there is one, the entrance is filmed a different way, from the finished monster ([`cook/recipe.ts`](cook/recipe.ts)) | Your character stays your own |
+| **Bills each job** | The real cost of every piece is saved beside it. An empty wallet stops the work at once | We know what a boss's pictures, films and voice really cost: $0.80 |
+
+### Convex: the workshop that keeps every piece moving
+
+There is no other server. Jobs, files, money, limits, logins and the web pages all live in one Convex deployment.
+
+| What Convex does | How the game uses it | Why it matters |
+|---|---|---|
+| **Scheduler and actions** | Every Hedra picture, film and spoken line is its own job, started the moment what it needs is ready ([`convex/bosses.ts`](convex/bosses.ts), [`convex/make.ts`](convex/make.ts)) | 6 minutes 48 seconds of Hedra's work, done in 74 seconds |
+| **Retries and rescue** | A failed piece is made again by itself, up to three goes. A later check finds any that went silent, and a file that lands too late is thrown away | One bad film never costs you the whole boss |
+| **Transactions** | Money for a piece is set aside before Hedra is asked for it ([`convex/purse.ts`](convex/purse.ts)) | Two players pressing at once can never overspend. [Tests](test/purse.test.ts) try it |
+| **Realtime queries** | The page watches the boss being built, and its progress bar moves by itself ([`src/home.tsx`](src/home.tsx)) | You see your creature before it is finished |
+| **File storage** | Every picture, film and sound is stored, and its own timestamps draw the making-of page | Each boss gets a link that keeps working |
+| **Components** | `rate-limiter` shares out new characters, spoken lines and fight records. `static-hosting` serves the game ([`convex/convex.config.ts`](convex/convex.config.ts)) | Fair to everyone, with nothing else to host |
+
+**Then the browser takes over.** The puppet is filmed on plain green or pink, and the game removes that colour as it plays, so
+a Hedra film can stand inside a 3D room, throw a shadow and break into pieces. It also listens for the moment each film gets
+loud, and lines that up with the attack.
+
+If the money runs out half way, the player is told and gets their turn back. The ready bosses keep fighting.
 
 ## Real runs
 
@@ -235,9 +273,10 @@ before anything is written (`cook/famous.ts`).
 |---|---|
 | Four fight films, made side by side | 27 seconds |
 | Pictures of its scenes and props, nine spoken lines, noises and music | 24 seconds |
-| Hedra's bill for the finished character | $0.80 |
+| Hedra's bill for its pictures, films and voice | $0.80 |
 
-**Making AUNT-O-MATIC 3000 from one line, start to finish:** all 30 pieces in 74 seconds.
+**Making AUNT-O-MATIC 3000 from one line, start to finish:** all 30 pieces in 74 seconds. Hedra's 20, timed
+one by one from Convex's own records, add up to 408 seconds.
 
 **Fighting it, in Chrome**
 
@@ -280,9 +319,6 @@ answer when the budget runs out (`npm test`).
 | The fight's rules | Own code (`src/rules.ts`, `src/boss.ts`) | Runs 120 steps a second with no drawing in it, so it can be tested and played by simulated players |
 | The film on stage | three.js and own shaders (`src/film.ts`, `src/arena.ts`) | Removes the background, lights the boss, and cuts it into a 20 by 12 grid of pieces that burst and come back |
 | When things break | Sentry (`src/watch.ts`, `convex/make.ts`) | Reports errors with no names, words or voices in them |
-
-FIVE O'CLOCK and AUNT-O-MATIC 3000 came out of this workshop, each from one line. The other four ready bosses were made earlier, with other
-film tools.
 
 ## Run it yourself
 

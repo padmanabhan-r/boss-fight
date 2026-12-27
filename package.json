@@ -2,6 +2,7 @@
   "name": "boss-fight",
   "private": true,
   "version": "0.0.1",
+  "description": "Describe a character and fight it. Hedra makes the monster, Convex runs the show.",
   "type": "module",
   "scripts": {
     "dev": "vite",

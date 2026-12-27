@@ -1,6 +1,6 @@
 'use node'
-// The workshop. Every picture and film is its own job, so they are made side by side,
-// and one failure repeats only itself.
+// The workshop, where Convex runs the jobs and Hedra makes the pieces. Every picture, film and spoken line is its own
+// job, so they are made side by side, and one failure repeats only itself.
 import * as Sentry from '@sentry/node'
 import sharp from 'sharp'
 import { v } from 'convex/values'

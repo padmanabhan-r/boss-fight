@@ -90,7 +90,7 @@ npx convex run purse:allow '{"names":["*"],"cents":200}'
 ```
 
 **Make one.** On the front page, type a character, press **Bring it to life**, log in with your email, and
-confirm. The page counts the pieces as they arrive.
+confirm. A bar fills as the pieces arrive.
 
 **See what it cost, and close the purse again:**
 
