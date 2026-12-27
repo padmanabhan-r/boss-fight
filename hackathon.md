@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-27T01:58:02Z
+- **Last updated:** 2026-12-27T02:31:17Z
 
 ## Partner evidence
 
@@ -136,3 +136,8 @@ A player whose character fails is now told why, wherever they are in the game, a
 the fight, a picture that fails to load gets three tries, the winning time stops at the last blow, and switching tabs no longer
 blurs the picture. Two new tests cover the rescue of a silent piece and the limit on spoken lines (`convex/bosses.ts`,
 `convex/speak.ts`, `src/main.ts`, `src/home.tsx`, `test/purse.test.ts`).
+
+### 2026-12-27 - 243dc4f
+See how AUNT-O-MATIC 3000 was made, at https://affable-wombat-185.convex.site/?made=php8kmfz: the typed line, a timeline of
+every piece at the second it landed, and the pictures, films, voice and noises to look at and play. A Convex query works it out
+from the jobs and their files (`convex/bosses.ts`, `src/made.tsx`, `test/purse.test.ts`).
