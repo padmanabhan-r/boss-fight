@@ -57,7 +57,7 @@ const picture = async (u: string) => {
 }
 const [floor, back, ...own] = await Promise.all(
   [
-    '/floor.jpg',
+    '/floor.webp',
     '/back.jpg',
     ...(card.shapes ? ['throws', 'falls', 'swings'].map((n) => at(n + '.webp')) : []),
   ].map(picture),
