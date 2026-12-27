@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo, minimax-speech-25-turbo-preview, and Hedra's sound-effect and music models, all through Hedra; assemblyai-stt-3-7
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-27T12:15:36Z
+- **Last updated:** 2026-12-27T13:34:44Z
 
 ## Partner evidence
 
@@ -26,7 +26,7 @@
   message never comes. Whichever arrives first claims the piece in a transaction (`convex/bosses.ts:363`), found by an
   index on the job (`convex/schema.ts:48`). Finished files go into Convex storage (`convex/make.ts:124`) and the page
   shows them live (`convex/bosses.ts:144`, `src/home.tsx:92`), even in the middle of another fight
-  (`src/main.ts:1027`). A transaction sets the money aside before Hedra is asked for a piece (`convex/purse.ts:34`).
+  (`src/main.ts:1086`). A transaction sets the money aside before Hedra is asked for a piece (`convex/purse.ts:34`).
   The making-of page is a query over the jobs and the stored files' own timestamps (`convex/bosses.ts:190`,
   `src/made.tsx:311`). Limits are in `convex/bosses.ts:23`, tables in `convex/schema.ts`, and the site is served from
   the deployment in `convex/http.ts:23`.
@@ -194,3 +194,10 @@ tune, each its own job, so one bad noise is made again alone. Hedra now posts to
 signature is checked against Hedra's key before anything is believed; Convex still looks for itself if a message is lost.
 Tried on FIVE O'CLOCK: all eight sounds landed by Hedra's message, the slowest in 9 seconds, for $0.69 (`cook/hedra.ts`,
 `convex/make.ts`, `convex/http.ts`, `convex/bosses.ts`, `test/hedra.test.ts`).
+
+### 2026-12-27 - 9154c5d
+The fight looks finished. Things that fall now land, lie on the table and fade, instead of shrinking away. One colour grade
+ties the painted room, the table and the filmed boss together, the boss shows a faint reflection in the polished table, and
+fire sparks cool from white-yellow to red as they die. Each touch can be switched off from the address (`?look=-mirror`),
+and a phone that falls behind drops them before the picture gets softer; `#fps` shows the speed. Together they cost about
+1 ms a frame (`src/look.ts`, `src/main.ts`, `src/film.ts`, `src/bits.ts`, `src/arena.ts`, `src/rules.ts`).
