@@ -393,6 +393,12 @@ function Home() {
             </a>
           ))}
         </div>
+        <p>
+          This is a trial build, with one character each. Want more tries? Message the developer on X:{' '}
+          <a href={`https://x.com/${DEV}`} target="_blank" rel="noreferrer">
+            @{DEV}
+          </a>
+        </p>
       </footer>
     </div>
   )

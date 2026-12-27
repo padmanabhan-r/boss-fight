@@ -27,7 +27,7 @@
   (`convex/bosses.ts:182`, `src/made.tsx:304`). Limits are in `convex/bosses.ts:21`, tables in `convex/schema.ts`, and
   the site is served from the deployment in `convex/http.ts:5`.
 - **WorkOS:** players log in with AuthKit, through Convex's WorkOS integration: a checked email, or Google, Microsoft,
-  GitHub or Apple. So a character belongs to one person. AuthKit is set up in `convex.json:10` and `src/home.tsx:403`,
+  GitHub or Apple. So a character belongs to one person. AuthKit is set up in `convex.json:10` and `src/home.tsx:409`,
   its tokens are accepted in `convex/auth.config.ts:8`, and Convex finds the player behind every request in
   `convex/users.ts:5` before a character is made (`convex/bosses.ts:98`) or listed (`convex/bosses.ts:228`).
 - **AssemblyAI:** "Say it instead". The browser records up to ten seconds (`src/speak.tsx:28`), and a Convex action

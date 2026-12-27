@@ -1737,6 +1737,20 @@ kbd {
   outline-offset: 3px;
   opacity: 1;
 }
+.page footer p {
+  flex-basis: 100%;
+  margin: 8px 0 0;
+  font-size: 20px;
+  text-wrap: balance;
+}
+.page footer p a {
+  display: inline-block;
+  min-height: 0;
+  padding: 8px 0;
+  color: var(--amber);
+  text-underline-offset: 4px;
+  opacity: 1;
+}
 .page footer img {
   display: block;
   height: 20px;
