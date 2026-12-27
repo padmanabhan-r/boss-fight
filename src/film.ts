@@ -75,6 +75,9 @@ export class BossFilm {
   mesh: T.Mesh<T.BufferGeometry, T.ShaderMaterial>
   /** Its shadow on the table: the same film, laid flat, away from the light. */
   cast: T.Mesh<T.BufferGeometry, T.ShaderMaterial>
+  /** Its faint reflection in the polished table: the same film, upside down under its feet, fading as it goes. */
+  mirror: T.Mesh<T.BufferGeometry, T.ShaderMaterial>
+  shine = { value: 1 }
   flash = 0
   punch = 0
   u = {
@@ -140,6 +143,33 @@ void main(){float h=max(0.,v.y-.09);vec2 q=px*(2.+30.*h);
     )
     this.cast.frustumCulled = false
     this.cast.renderOrder = 1
+    this.mirror = new T.Mesh(
+      new T.PlaneGeometry(WIDE, TALL, 1, 8).translate(0, TALL / 2 - TALL * FEET, 0),
+      new T.ShaderMaterial({
+        uniforms: { ...this.u, shine: this.shine },
+        transparent: true,
+        depthWrite: false,
+        side: T.BackSide, // upside down, it faces the other way
+        // Drawn where its mirror image would be seen, but kept at the table's depth, so whatever stands in front still hides it.
+        vertexShader: `varying vec2 v;varying float h;void main(){v=uv;vec4 w=modelMatrix*vec4(position,1.);h=max(w.y,0.);
+  vec3 p=vec3(w.x,-h,w.z),f=cameraPosition+(p-cameraPosition)*cameraPosition.y/(cameraPosition.y+h);f.y=.02;
+  vec4 a=projectionMatrix*viewMatrix*vec4(p,1.),b=projectionMatrix*viewMatrix*vec4(f,1.);a.z=b.z/b.w*a.w;gl_Position=a;}`,
+        fragmentShader: `uniform sampler2D map;uniform vec2 px;uniform float pink;uniform float broken;uniform float lid;uniform float shine;varying vec2 v;varying float h;
+float key(vec3 c){return pink>.5?1.-smoothstep(.34,.6,min(c.r,c.b)-c.g):1.-smoothstep(.07,.27,c.g-max(c.r,c.b));}
+void main(){vec2 q=px*(2.+h*1.2);
+  vec3 c0=texture2D(map,v).rgb,c1=texture2D(map,v+vec2(q.x,0.)).rgb,c2=texture2D(map,v-vec2(q.x,0.)).rgb,c3=texture2D(map,v+vec2(0.,q.y)).rgb,c4=texture2D(map,v-vec2(0.,q.y)).rgb;
+  float a=(key(c0)*2.+key(c1)+key(c2)+key(c3)+key(c4))/6.;vec3 c=(c0*2.+c1+c2+c3+c4)/6.;
+  if(pink>.5){c.r=min(c.r,c.g*1.3+.03);c.b=min(c.b,c.g*1.05+.02);}else c.g=min(c.g,max(c.r,c.b));
+  a*=smoothstep(0.,.03,v.x)*smoothstep(1.,.97,v.x)*smoothstep(.085,.115,v.y)*smoothstep(min(lid,.95)+.05,min(lid,.95)-.1,v.y);
+  a*=pow(max(0.,1.-h/8.),2.)*.32*max(0.,1.-broken*4.)*shine;
+  if(a<.004)discard;
+  gl_FragColor=vec4(pow(c,vec3(2.2))*vec3(1.,.8,.62),a);
+  #include <colorspace_fragment>
+}`,
+      }),
+    )
+    this.mirror.frustumCulled = false
+    this.mirror.renderOrder = 1
   }
   /** Fetch every film whole first: phones will not load a video by themselves until somebody taps. */
   load(
@@ -297,5 +327,7 @@ void main(){float h=max(0.,v.y-.09);vec2 q=px*(2.+30.*h);
     this.cast.position.x = this.mesh.position.x
     this.mesh.scale.set((1 + this.punch * 0.5) * (2 - Math.min(1.6, pop)), (1 - this.punch) * pop, 1)
     this.cast.scale.copy(this.mesh.scale)
+    this.mirror.position.copy(this.mesh.position)
+    this.mirror.scale.copy(this.mesh.scale)
   }
 }

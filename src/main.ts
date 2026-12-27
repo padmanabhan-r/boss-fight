@@ -77,7 +77,7 @@ if (touch) arena.sun.shadow.mapSize.set(1024, 1024)
 film.home = FOOT.x
 film.mesh.position.set(FOOT.x, 0, FOOT.z)
 film.cast.position.set(FOOT.x, 0, FOOT.z)
-scene.add(film.cast, film.mesh, hero.g)
+scene.add(film.cast, film.mirror, film.mesh, hero.g)
 const comp = new EffectComposer(
     gl,
     new T.WebGLRenderTarget(2, 2, { type: T.HalfFloatType, samples: touch ? 2 : 4 }),
@@ -105,6 +105,8 @@ comp.addPass(grade)
 function applyLook() {
   grade.enabled = LOOK.grade
   glow.heat.value = LOOK.heat ? 1 : 0
+  film.shine.value = LOOK.mirror ? 1 : 0
+  film.mirror.visible = LOOK.mirror
 }
 applyLook()
 if (location.hash === '#test')
