@@ -175,6 +175,8 @@ export function opening() {
   document.body.append(el)
   document.documentElement.classList.add('held')
   el.focus({ preventScroll: true })
+  // It has the focus from the start, so the ring waits for somebody who uses the keyboard.
+  el.onkeydown = () => el.classList.add('keys')
   const name = el.querySelector<HTMLElement>('.name')!,
     bits = calm ? null : dust(el.querySelector('canvas')!),
     shake = (n: number) => {

@@ -107,11 +107,12 @@ void main(){
   a*=smoothstep(0.,.015,v.x)*smoothstep(1.,.985,v.x)*smoothstep(0.,.01,v.y)*smoothstep(1.,.985,v.y)*smoothstep(lid+.12,lid,v.y);
   if(a<.02)discard;
   vec2 s=px*3.;float R=cut(v+vec2(s.x,0.)),L=cut(v-vec2(s.x,0.)),n=min(min(R,L),min(cut(v+vec2(0.,s.y)),cut(v-vec2(0.,s.y))));
-  c=clamp((c-(1.-a)*back)/max(a,.35),0.,1.);if(pink>.5){float m=max(0.,min(c.r,c.b)-c.g*1.05-.03)*(1.-smoothstep(.55,.98,min(a,n)));c.r-=m;c.b-=m;}else{c.g=min(c.g,max(c.r,c.b)*1.02);c.b=min(c.b,max(c.r,c.g)*1.15);}
+  c=clamp((c-(1.-a)*back)/max(a,.35),0.,1.);if(pink>.5){float m=max(0.,min(c.r,c.b)-c.g*1.05-.03)*(1.-smoothstep(.55,.98,min(a,n)));c.r-=m;c.b-=m;float k=1.-smoothstep(.5,.98,min(a,n));c.r=mix(c.r,min(c.r,c.g*1.3+.03),k);c.b=mix(c.b,min(c.b,c.g*1.05+.02),k);}else{c.g=min(c.g,max(c.r,c.b)*1.02);c.b=min(c.b,max(c.r,c.g)*1.15);}
   if(pink<.5){float k=1.-smoothstep(.5,.98,min(a,n)),lim=c.r*1.08+.03;c.g=mix(c.g,min(c.g,lim),k);c.b=mix(c.b,min(c.b,lim*1.05),k);} // the green screen shines on its edges
+  a=smoothstep(.45,.97,a);c*=mix(.72,1.,smoothstep(.25,1.,n)); // the last sliver of screen goes, and the edge turns into its own shade instead of a pale line
   c=pow(c,vec3(2.2))*(.86+.4*smoothstep(0.,.6,v.y));
   c*=mix(vec3(.8,.9,1.14),vec3(1.16,1.,.8),smoothstep(.34,.66,v.x))*mix(.5,1.,smoothstep(.09,.2,v.y)); // the lamp is on the right, the window on the left, and its feet are in its own shade
-  c+=(vec3(1.,.48,.13)*max(0.,L-R)+vec3(.1,.24,.62)*max(0.,R-L))*.5*a;
+  c+=(vec3(1.,.48,.13)*max(0.,L-R)+vec3(.16,.34,.8)*max(0.,R-L))*(c*1.5+.03)*a; // light catches what is there, so an edge keeps its cloth, paper or skin
   if(rage>0.){float e=0.;for(int i=1;i<4;i++){vec2 q=px*3.*float(i);e+=1.-(cut(v+vec2(q.x,0.))+cut(v-vec2(q.x,0.))+cut(v+vec2(0.,q.y))+cut(v-vec2(0.,q.y)))*.25;}e=smoothstep(0.,1.6,e);c=mix(c,c*vec3(1.1,.45,.35)+vec3(.62,.035,.005),e*rage);} // anger glows in from its edges and leaves its colours alone
   c=mix(c,vec3(2.2,1.7,1.1),flash*.7);
   gl_FragColor=vec4(c,a);
