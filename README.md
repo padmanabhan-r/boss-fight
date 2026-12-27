@@ -225,8 +225,8 @@ flowchart LR
 
 Six models, one key, one small file of plain `fetch` calls ([`cook/hedra.ts`](cook/hedra.ts)). FIVE O'CLOCK and
 AUNT-O-MATIC 3000 were made this way, each from one line, and so is every character a player makes. The other four ready
-bosses were made earlier, with other film tools, and the noises and tunes of the ready bosses came from a sound generator
-before Hedra made those too.
+bosses were made earlier, with other film tools. FIVE O'CLOCK's noises and tune are Hedra's too; the other ready bosses
+got theirs from a sound generator, before Hedra made sounds as well.
 
 | What Hedra does | How the game uses it | Why it matters |
 |---|---|---|
