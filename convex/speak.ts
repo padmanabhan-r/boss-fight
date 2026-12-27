@@ -4,13 +4,14 @@ import { ConvexError, v } from 'convex/values'
 import { components, internal } from './_generated/api'
 import { action, env, internalMutation } from './_generated/server'
 const limits = new RateLimiter(components.rateLimiter, {
-  spoken: { kind: 'fixed window', rate: 300, period: DAY },
+  // It fills up again all day, so a rush never closes it until tomorrow.
+  said: { kind: 'token bucket', rate: 300, period: DAY, capacity: 30 },
 })
 const AT = 'https://api.assemblyai.com/v2/'
 export const allow = internalMutation({
   args: {},
   returns: v.boolean(),
-  handler: async (ctx) => (await limits.limit(ctx, 'spoken')).ok,
+  handler: async (ctx) => (await limits.limit(ctx, 'said')).ok,
 })
 export const hear = action({
   args: { sound: v.bytes() },
@@ -21,7 +22,7 @@ export const hear = action({
     if (sound.byteLength < 1000) throw new ConvexError('I did not hear anything. Try again.')
     if (sound.byteLength > 900_000) throw new ConvexError('That was a bit long. Try one sentence.')
     if (!(await ctx.runMutation(internal.speak.allow, {})))
-      throw new ConvexError('My ears are tired today. Please type it.')
+      throw new ConvexError('My ears need a few minutes. Please type it.')
     const call = async (path: string, body?: BodyInit, type = 'application/json') => {
       const r = await fetch(AT + path, {
         method: body ? 'POST' : 'GET',

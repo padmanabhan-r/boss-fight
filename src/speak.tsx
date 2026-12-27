@@ -5,15 +5,23 @@ import { api } from '../convex/_generated/api'
 /** Hold a thought, say it, see it written. Stops by itself after ten seconds. */
 export function Speak({ heard, wrong }: { heard: (words: string) => void; wrong: (why: string) => void }) {
   const hear = useAction(api.speak.hear),
-    [state, setState] = useState<'off' | 'on' | 'busy'>('off'),
+    [state, setState] = useState<'off' | 'asking' | 'on' | 'busy'>('off'),
     tape = useRef<MediaRecorder | null>(null)
   if (!navigator.mediaDevices || typeof MediaRecorder === 'undefined') return null
   async function start() {
     wrong('')
+    setState('asking') // a second press while the browser asks must not start a second recording
     let mic: MediaStream
+    const s = (navigator as { audioSession?: { type: string } }).audioSession,
+      loud = () => {
+        if (s) s.type = 'playback'
+      }
+    if (s) s.type = 'play-and-record' // an iPhone set to play only refuses the microphone
     try {
       mic = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch {
+      loud()
+      setState('off')
       wrong('I need the microphone for that. You can type instead.')
       return
     }
@@ -24,6 +32,7 @@ export function Speak({ heard, wrong }: { heard: (words: string) => void; wrong:
     r.onstop = async () => {
       clearTimeout(end)
       mic.getTracks().forEach((t) => t.stop())
+      loud()
       setState('busy')
       try {
         heard(await hear({ sound: await new Blob(bits).arrayBuffer() }))
@@ -43,7 +52,7 @@ export function Speak({ heard, wrong }: { heard: (words: string) => void; wrong:
       type="button"
       className="plain"
       aria-pressed={state === 'on'}
-      disabled={state === 'busy'}
+      disabled={state === 'busy' || state === 'asking'}
       onClick={() => (state === 'on' ? tape.current?.stop() : void start())}
     >
       {state === 'on' ? 'Listening. Tap when done' : state === 'busy' ? 'Writing it down' : 'Say it instead'}

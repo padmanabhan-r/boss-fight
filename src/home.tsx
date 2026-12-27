@@ -117,6 +117,7 @@ function Home() {
   useEffect(() => {
     if (watched && (watched.status === 'refused' || watched.status === 'failed')) {
       setError(watched.note ?? 'That one did not work. Try another.')
+      setWords((w) => w || watched.words)
       localStorage.removeItem('making')
       setLast(null)
     }
@@ -152,7 +153,12 @@ function Home() {
       setSure(false)
     }
   }
-  const enter = () => void signIn()
+  const enter = () => void signIn(),
+    bad = error && (
+      <p className="bad" role="alert">
+        {error}
+      </p>
+    )
   useEffect(() => {
     if (!isAuthenticated) return
     void hello()
@@ -188,10 +194,13 @@ function Home() {
         {busy ? (
           <Making slug={busy.slug} />
         ) : open === undefined ? null : !open ? (
-          <p className="ask">
-            Every one of these began as a single typed line. New characters are closed for now, so pick a
-            fight.
-          </p>
+          <>
+            {bad}
+            <p className="ask">
+              Every one of these began as a single typed line. New characters are closed for now, so pick a
+              fight.
+            </p>
+          </>
         ) : asking && !isAuthenticated ? (
           <div className="panel">
             <h2>Log in first</h2>
@@ -222,6 +231,7 @@ function Home() {
             </p>
             <p>
               This is a free trial and we keep credits low, so it may not look exactly how you picture it.
+              Your line and your character join the list below, where anyone can fight it.
             </p>
             <div className="row">
               <button autoFocus disabled={sent} onClick={() => void yes()}>
@@ -257,11 +267,7 @@ function Home() {
                 }
               }}
             />
-            {error && (
-              <p className="bad" role="alert">
-                {error}
-              </p>
-            )}
+            {bad}
             <div className="row">
               <button disabled={sent}>{sent ? 'One moment' : 'Bring it to life'}</button>
               <Speak heard={setWords} wrong={setError} />

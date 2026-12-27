@@ -356,9 +356,12 @@ export const stuck = internalMutation({
     if (b?.status === 'writing' && Date.now() - b._creationTime >= WRITING)
       await ctx.db.patch('bosses', boss, { status: 'failed', note: SLOW })
     if (b?.status !== 'making') return null
-    let any = false
-    for (const p of await partsOf(ctx, boss))
-      if (p.status === 'making' && Date.now() - p.since > SILENT) {
+    let any = false,
+      busy = false
+    for (const p of await partsOf(ctx, boss)) {
+      if (p.status !== 'making') continue
+      busy = true
+      if (Date.now() - p.since > SILENT) {
         if (p.tries >= 2) {
           await ctx.db.patch('bosses', boss, { status: 'failed', note: SLOW })
           return null
@@ -366,7 +369,10 @@ export const stuck = internalMutation({
         await ctx.db.patch('parts', p._id, { status: 'waiting', tries: p.tries + 1 })
         any = true
       }
+    }
     if (any) await start(ctx, boss)
+    // Something is on its second or third go, so look once more later.
+    else if (busy) await ctx.scheduler.runAfter(SILENT + 60_000, internal.bosses.stuck, { boss })
     return null
   },
 })

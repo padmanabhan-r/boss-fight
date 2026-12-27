@@ -137,3 +137,33 @@ test('writing that goes silent gives the player their turn back', async () => {
   expect((await newest(t)).status).toBe('failed')
   expect(await why(as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' }))).toBe('yes')
 })
+
+test('while a piece is on another go, somebody always looks again later', async () => {
+  const t = await world(1000)
+  await begun(t)
+  const boss = (await newest(t))._id,
+    looks = () =>
+      t.run(
+        async (ctx) =>
+          (await ctx.db.system.query('_scheduled_functions').collect()).filter((f) =>
+            f.name.includes('stuck'),
+          ).length,
+      ),
+    before = await looks()
+  await t.mutation(internal.bosses.stuck, { boss }) // too early to call anything silent
+  expect(await looks()).toBe(before + 1)
+  await t.run((ctx) => ctx.db.patch('bosses', boss, { status: 'failed' }))
+  await t.mutation(internal.bosses.stuck, { boss })
+  expect(await looks()).toBe(before + 1) // and it stops once the boss is finished with
+})
+
+test('a rush of spoken lines closes speaking for minutes, not for the day', async () => {
+  const t = await world(0),
+    say = () => t.mutation(internal.speak.allow, {})
+  let heard = 0
+  for (let i = 0; i < 60; i++) if (await say()) heard++
+  expect(heard).toBe(30)
+  expect(await say()).toBe(false)
+  vi.advanceTimersByTime(6 * 60_000)
+  expect(await say()).toBe(true)
+})
