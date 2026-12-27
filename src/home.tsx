@@ -46,12 +46,11 @@ const record = (b: One) =>
   !b.fights
     ? 'Nobody has fought it yet'
     : `${b.fights === 1 ? 'Fought once' : `Fought ${b.fights} times`}, ${!b.beaten ? 'never beaten' : b.beaten === 1 ? 'beaten once' : `beaten ${b.beaten} times`}`
-const Boss = ({ b, ours, by }: { b: One; ours?: boolean; by?: string }) => (
+const Boss = ({ b, ours }: { b: One; ours?: boolean }) => (
   <a className="boss" href={`/?boss=${b.slug}`}>
     <img src={ours ? `/bosses/${b.slug}/poster.jpg` : (b.picture ?? '')} alt="" loading="lazy" />
     <b>{b.name}</b>
     <span>{b.words}</span>
-    {by && <em>{by}</em>}
     {!ours && <i>{record(b)}</i>}
   </a>
 )
@@ -144,7 +143,12 @@ function Home() {
   const watched = useQuery(api.bosses.get, last ? { slug: last } : 'skip'),
     busy = mine?.bosses.find((b) => b.status !== 'ready'),
     left = mine ? mine.each - mine.bosses.length : 1,
-    yours = left > 0 ? undefined : mine?.bosses.find((b) => b.status === 'ready')
+    yours = left > 0 ? undefined : mine?.bosses.find((b) => b.status === 'ready'),
+    // your own is never listed as somebody else's, not even while the page is still finding out who you are
+    others =
+      isLoading || (isAuthenticated && mine === undefined)
+        ? undefined
+        : all?.filter((b) => !mine?.bosses.some((m) => m.slug === b.slug))
   useEffect(() => {
     if (watched && (watched.status === 'refused' || watched.status === 'failed')) {
       setError(watched.note ?? 'That one did not work. Try another.')
@@ -344,21 +348,26 @@ function Home() {
       )}
       <section>
         <h2>Ready to fight</h2>
-        <p className="ask">
-          <a href={`/?made=${SHOWN.slug}`}>See how {SHOWN.name} was made</a>, from one line, in 74 seconds.
-          Every character a player makes joins this list, so anyone can fight it.
-        </p>
         <div className="line">
-          {all
-            ?.filter((b) => !mine?.bosses.some((m) => m.slug === b.slug))
-            .map((b) => (
-              <Boss key={b.slug} b={b} by={isAuthenticated ? 'Made by another player' : 'Made by a player'} />
-            ))}
           {OURS.map(([slug, name, words]) => (
             <Boss key={slug} ours b={{ slug, name, words }} />
           ))}
         </div>
       </section>
+      {!!others?.length && (
+        <section>
+          <h2>{isAuthenticated ? 'Created by other players' : 'Created by players'}</h2>
+          <p className="ask">
+            Typed in as one line, and open for anyone to fight.{' '}
+            <a href={`/?made=${SHOWN.slug}`}>See how {SHOWN.name} was made</a>, in 74 seconds.
+          </p>
+          <div className="line">
+            {others.map((b) => (
+              <Boss key={b.slug} b={b} />
+            ))}
+          </div>
+        </section>
+      )}
       <footer>
         <h2>Made with</h2>
         <div>

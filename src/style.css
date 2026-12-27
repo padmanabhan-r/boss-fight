@@ -1070,15 +1070,6 @@ button:disabled {
   font-size: 26px;
   margin-top: 6px;
 }
-.boss em {
-  justify-self: start;
-  padding: 2px 9px 3px;
-  font-size: 16px;
-  font-style: normal;
-  color: #1b0d06;
-  background: var(--cream);
-  border-radius: 4px 9px 5px 8px;
-}
 .boss span,
 .boss i {
   font-size: 18px;
