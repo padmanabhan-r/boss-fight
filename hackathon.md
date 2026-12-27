@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-27T05:41:42Z
+- **Last updated:** 2026-12-27T06:31:59Z
 
 ## Partner evidence
 
@@ -175,3 +175,7 @@ Bosses made by players now have their own section on the front page (`src/home.t
 A beaten boss now gets back up in the dark. The lamp goes out, its wreck glows red, it pulls itself together, and its bar fills
 in front of the player. People who ask for less motion get a plain fade (`src/comeback.ts`, `src/arena.ts`, `src/main.ts`).
 Opening films and the table picture are lighter to download (`public/bosses/`, `public/floor.webp`).
+
+### 2026-12-27 - 2d6fdbe
+Bosses no longer have a bright line around them. Each edge keeps its own cloth, paper or metal, lit by the room
+(`src/film.ts`). On the title screen, pressing a key shows a clear ring around "Tap to start" (`src/title.ts`).
