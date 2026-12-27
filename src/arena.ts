@@ -162,14 +162,17 @@ export class Arena {
   sun = new T.DirectionalLight(0xffdcb4, 4.6)
   glow = new T.PointLight(0xff8a2a, 0, 30, 1.5)
   eyes = new T.PointLight(0xffa040, 60, 22, 1.6)
+  ember = new T.PointLight(0xff2a08, 0, 26, 1.5)
   rings
   coins
   falls
   hands
   shots
-  back: T.Mesh
+  back: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial>
   shade: T.Mesh
   amber: T.Color
+  /** How far the lamp is out: 0 is lit, 1 leaves only the moon in the window. */
+  lamp: (out: number) => void
   constructor(
     readonly scene: T.Scene,
     tex: { floor: T.Texture; back: T.Texture },
@@ -228,9 +231,17 @@ export class Arena {
     )
     pool.position.set(19, 0.015, -11)
     scene.add(pool)
+    const lit = new T.Color(0xbfc4d2),
+      moon = new T.Color(0.02, 0.09, 0.48)
+    this.lamp = (out) => {
+      this.sun.intensity = 4.6 * (1 - 0.9 * out)
+      this.back.material.color.copy(lit).lerp(moon, out)
+      pool.visible = out < 0.6
+    }
     this.glow.position.set(0, 2, -2)
     this.eyes.position.set(0, 7, 0)
-    scene.add(this.glow, this.eyes)
+    this.ember.position.set(FOOT.x, 4.2, FOOT.z - 1.2)
+    scene.add(this.glow, this.eyes, this.ember)
     // the boss's shadow on the table
     this.shade = new T.Mesh(
       new T.PlaneGeometry(17, 5.4).rotateX(-Math.PI / 2),
@@ -494,7 +505,8 @@ export class Arena {
       14,
     )
   }
-  sync(f: Fight, t: number, dt: number) {
+  /** `heat` is the red light in a beaten boss's wreck, from 0 to 1. */
+  sync(f: Fight, t: number, dt: number, heat = 0) {
     const g = f.g
     this.rings.sync(g.rings, t)
     this.coins.sync(g.coins, t)
@@ -505,5 +517,6 @@ export class Arena {
     this.glow.intensity += ((r ? 160 / (1 + r.t * 1.6) : 0) - this.glow.intensity) * Math.min(1, dt * 12)
     this.glow.color.copy(HOT)
     this.eyes.intensity = (g.state === 'down' || g.state === 'won' ? 0 : 60) * (0.9 + Math.sin(t * 9) * 0.1)
+    this.ember.intensity = heat * 420
   }
 }

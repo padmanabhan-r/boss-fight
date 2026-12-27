@@ -12,6 +12,7 @@ import { ConvexClient } from 'convex/browser'
 import { api } from '../convex/_generated/api'
 import { angrier, ease, LEVELS, loadBoss } from './boss'
 const server = new ConvexClient(import.meta.env.VITE_CONVEX_URL)
+import { comeback } from './comeback'
 import { BossFilm, whole } from './film'
 import { Hero } from './hero'
 import { CHARGE, fight, FOOT, HEARTS, type Ev, type Fight, type Keys } from './rules'
@@ -281,6 +282,8 @@ let f: Fight = fight(boss, 1),
   t = 0,
   zoom = 0,
   red = 0,
+  dark = 0,
+  near = 0,
   rose = false,
   runs = 0,
   losses = 0,
@@ -439,14 +442,28 @@ function feel(e: Ev) {
       bits.burst(60, 0, 6, FOOT.z + 0.6, 14, 0.45, 2.4, BRASS, { up: 5 })
       rose = false
       show()
+      later(1.1, () => $('boss').classList.add('away'))
+      later(1.9, () => play('wind', 0.7, 0.5))
       break
     case 'rise':
       film.u.rage.value = 1
+      film.flash = 1
+      film.punch = 0.2
+      stop = 0.12
+      zoom = 1
       startMusic(1.12)
-      shake(0.9)
+      shake(1)
       play('roar', 1, 1.15)
-      hint('It put itself back together. Beat it once more.', 3)
-      show()
+      play('slam', 1, 0.75)
+      glow.burst(150, 0, 5, FOOT.z + 0.6, 20, 0.8, 1.2, SPARK, { drag: 1.9 })
+      bits.burst(40, 0, 0.4, FOOT.z + 1.2, 12, 0.5, 1.6, DUST, { up: 3 })
+      $('back').hidden = false
+      later(1.3, () => ($('back').hidden = true))
+      $('hp').style.transform = $('ghost').style.transform = 'scaleX(0)'
+      $('bar').classList.add('fills')
+      $('boss').classList.remove('away')
+      later(0.15, show)
+      later(1.3, () => $('bar').classList.remove('fills'))
       break
     case 'won':
       $('rest').hidden = true
@@ -706,6 +723,9 @@ function begin() {
   $('lv').textContent = `Level ${lv}`
   film.whole()
   film.play('idle')
+  $('back').hidden = true
+  $('boss').classList.remove('away')
+  $('bar').classList.remove('fills')
   startMusic(1)
   show()
   down.clear()
@@ -937,7 +957,17 @@ function frame(now: number) {
   const h = f.g.hero,
     dt = stop > 0 ? 0 : real * slow
   hero.tick(dt || 0.0001, h, t, f.g.state === 'lost')
-  arena.sync(f, t, real)
+  const fallen = f.g.state === 'down',
+    room = comeback(fallen ? f.g.since : 0, calm < 1)
+  dark = fallen ? room.dark : dark * Math.exp(-real * 7)
+  near = fallen ? room.near : near * Math.exp(-real * 5)
+  gl.toneMappingExposure = 1.15 * (1 - 0.45 * dark)
+  arena.lamp(dark)
+  if (fallen && room.heat) {
+    film.u.rage.value = room.heat * 2
+    if (f.g.since > 4.6) trauma = Math.max(trauma, 0.32)
+  }
+  arena.sync(f, t, real, fallen ? room.heat : 0)
   film.tick(real)
   glow.tick(dt)
   bits.tick(dt)
@@ -971,7 +1001,7 @@ function frame(now: number) {
   cam.position.set(
     look.x * (tallScreen ? 0.86 : 0.42) + Math.sin(t * 53) * q * 0.6,
     (tallScreen ? 13.5 : 11.6) + Math.sin(t * 67) * q * 0.5,
-    far + (look.z - 6) * (look.z > 6 ? 1.1 : 0.5) - zoom * 1.3, // step back as you do, so your feet stay in the picture
+    far + (look.z - 6) * (look.z > 6 ? 1.1 : 0.5) - zoom * 1.3 - near * 3.4, // step back as you do, so your feet stay in the picture
   )
   cam.lookAt(look.x * (tallScreen ? 0.6 : 0.16), tallScreen ? 2.2 : 3.9 - wide * 0.5, FOOT.z)
   cam.rotation.z += Math.sin(t * 41) * q * 0.03

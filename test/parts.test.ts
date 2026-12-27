@@ -4,6 +4,7 @@ import { famous } from '../cook/famous'
 import { recipe } from '../cook/recipe'
 import { rude } from '../cook/rude'
 import { aloud, askFit, readFit, type Sheet } from '../cook/sheet'
+import { comeback } from '../src/comeback'
 import { LINES as TYPED } from './lines/lines'
 import { UNFIT } from './lines/unfit'
 test('no two parts of a boss share a name', () => {
@@ -55,4 +56,15 @@ test('the second reading sees the line and the writing, and only a clear yes is 
   for (const no of ['{"line":false,"writing":true}', '{"line":"true","writing":true}', '{}'])
     expect(readFit(no), no).toBe('no')
   expect(() => readFit('sure, looks fine')).toThrow()
+})
+
+test('the lamp is lit when a boss falls, dips no more than twice, and is out before it rises', () => {
+  for (const calm of [false, true]) {
+    let dips = 0
+    for (let s = 0; s < 6; s += 1 / 120) if (comeback(s, calm).dark > comeback(s + 1 / 120, calm).dark) dips++
+    expect(comeback(0, calm)).toEqual({ dark: 0, heat: 0, near: 0 })
+    expect(dips).toBe(calm ? 0 : 2)
+    expect(comeback(5.9, calm).dark).toBe(1)
+    expect(comeback(5.9, calm).near).toBe(1)
+  }
 })
