@@ -31,8 +31,8 @@ type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
   readonly ASSEMBLYAI_API_KEY: string | undefined;
-  readonly ELEVENLABS_API_KEY: string | undefined;
   readonly HEDRA_API_KEY: string | undefined;
+  readonly HEDRA_REPLY_TO: string | undefined;
   readonly SENTRY_DSN: string | undefined;
   readonly WORKOS_API_KEY: string | undefined;
   readonly WORKOS_CLIENT_ID: string;

@@ -7,7 +7,7 @@ import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from
 /** The most one go at a part can cost, in cents, rounded up. */
 const PRICES: Record<string, number> = {
   sheet: 1,
-  sounds: 0, // not paid for from this purse, but it still waits for a yes
+  music: 60,
   enter: 20,
   idle: 13,
   slam: 13,
@@ -16,15 +16,19 @@ const PRICES: Record<string, number> = {
   scene1: 3,
   scene2: 3,
 }
-/** A spoken line is a cent. Any other picture is two. */
-export const price = (name: string) => PRICES[name] ?? (name.startsWith('v-') ? 1 : 2)
-/** A complete boss, in cents. */
-export const WHOLE = 100
+/** A spoken line is a cent, a noise three (up to three seconds). Any other picture is two. */
+export const price = (name: string) =>
+  PRICES[name] ?? (name.startsWith('v-') ? 1 : name.startsWith('s-') ? 3 : 2)
+/** A complete boss, in cents: every part once, rounded up. */
+export const WHOLE = 180
 
 /** There is one purse at most. */
 const purse = (ctx: QueryCtx) => ctx.db.query('purse').first()
 const allows = (names: string[], name: string) =>
-  names.includes('*') || names.includes(name.startsWith('v-') ? 'voices' : name)
+  names.includes('*') ||
+  names.includes(
+    name.startsWith('v-') ? 'voices' : name.startsWith('s-') || name === 'music' ? 'sounds' : name,
+  )
 
 /** Take the money for one go at one part. False means do not buy it. */
 export async function take(ctx: MutationCtx, name: string) {

@@ -11,8 +11,7 @@ code need no keys. Making new characters does, and that part costs money, so it 
 | Git | To clone the repository | https://git-scm.com |
 | A recent Chrome, Edge, Safari or Firefox | To play | |
 | A Convex account (free) | Runs the backend and sets up logging in | https://dashboard.convex.dev |
-| A Hedra account with money in its wallet | Optional: makes new characters, about $0.80 each | https://www.hedra.com/develop |
-| A sound generator account | Needed with Hedra: a new character isn't finished without its noises and music | https://elevenlabs.io |
+| A Hedra account with money in its wallet | Optional: makes new characters, about $1.50 each, sounds included | https://www.hedra.com/develop |
 | An AssemblyAI account | Optional: "Say it instead" | https://www.assemblyai.com/dashboard/signup |
 
 ## 1. Clone and install
@@ -72,21 +71,31 @@ whatever is using 5173 and start again.
 
 ## 5. Make your own characters (optional, costs money)
 
-**Add the keys.** In Hedra, open the developer page, create an API key and add money to the wallet. On the sound
-generator's site, open **Developers**, then **API Keys**. Keys live only in your Convex deployment and never reach the browser.
+**Add the keys.** In Hedra, open the developer page, create an API key and add money to the wallet. That one key makes
+everything: the words, pictures, films, voice, noises and music. Keys live only in your Convex deployment and never reach
+the browser.
 
 ```bash
 npx convex env set HEDRA_API_KEY <your Hedra key>
-npx convex env set ELEVENLABS_API_KEY <your sound generator key>   # needed too, for noises and music
 npx convex env set ASSEMBLYAI_API_KEY <your AssemblyAI key>     # optional, for "Say it instead"
 npx convex env set SENTRY_DSN <your Sentry DSN>                 # optional, for error reports
 ```
 
-**Open the purse.** Nothing is bought until you say how much may be spent, in cents. A new character needs at least 100
-free, and costs about 80 on Hedra. This allows two dollars:
+**Open the purse.** Nothing is bought until you say how much may be spent, in cents. A new character needs at least 180
+free, and costs about 150 on Hedra. This allows two dollars:
 
 ```bash
 npx convex run purse:allow '{"names":["*"],"cents":200}'
+```
+
+**When Hedra says a piece is done.** Each job is sent with your deployment's address, and Hedra posts to `/hedra` when
+it finishes. A cloud deployment needs nothing more. A copy running on your own computer can't be reached, so it looks
+for finished jobs itself every 15 seconds; that works, a little slower. To try the messages locally, open a tunnel to
+port 3211 and name it:
+
+```bash
+cloudflared tunnel --url http://127.0.0.1:3211          # prints an https://...trycloudflare.com address
+npx convex env set HEDRA_REPLY_TO https://<that address>
 ```
 
 **Make one.** On the front page, type a character, press **Bring it to life**, log in with your email, and

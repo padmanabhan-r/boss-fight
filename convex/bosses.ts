@@ -207,6 +207,7 @@ export const made = query({
           const kept = p.file && (await ctx.db.system.get('_storage', p.file))
           return {
             name: p.name,
+            hedra: p.cost !== undefined, // older noises and tunes were made elsewhere
             from: p.since ? after(p.since) : null, // a small copy is never started, it comes with its scene
             to: kept ? after(kept._creationTime) : null,
             url: p.file && !WORKING.includes(p.name) ? await ctx.storage.getUrl(p.file) : null,
@@ -322,25 +323,56 @@ export const begin = internalMutation({
 async function start(ctx: MutationCtx, boss: Id<'bosses'>) {
   const parts = await partsOf(ctx, boss),
     ready = new Set(parts.filter((p) => p.status === 'ready').map((p) => p.name))
-  let sounds = false
   for (const p of parts) {
     if (p.status !== 'waiting' || !needs(p.name).every((n) => ready.has(n))) continue
     if (p.name === 'start' || p.name === 'poster') continue // these two come with scene1 and scene2
-    const sound = SOUNDS.includes(p.name)
-    const paid = sound ? sounds || (await take(ctx, 'sounds')) : await take(ctx, p.name)
-    if (!paid) {
+    if (!(await take(ctx, p.name))) {
       if (!(await dry(ctx))) continue // not allowed yet, so it waits
       // The money is gone, so say so and give the player their turn back.
       await ctx.db.patch('bosses', boss, { status: 'failed', note: CLOSED })
       return
     }
-    await ctx.db.patch('parts', p._id, { status: 'making', since: Date.now() })
-    if (sound) sounds = true
-    else await ctx.scheduler.runAfter(0, internal.make.part, { boss, name: p.name })
+    await ctx.db.patch('parts', p._id, { status: 'making', since: Date.now(), job: undefined })
+    await ctx.scheduler.runAfter(0, internal.make.part, { boss, name: p.name })
   }
-  if (sounds) await ctx.scheduler.runAfter(0, internal.make.sounds, { boss })
   await ctx.scheduler.runAfter(SILENT + 60_000, internal.bosses.stuck, { boss })
 }
+/** Hedra has started on a part. */
+export const sent = internalMutation({
+  args: { boss: v.id('bosses'), name: v.string(), job: v.string() },
+  returns: v.null(),
+  handler: async (ctx, a) => {
+    const p = await partOf(ctx, a.boss, a.name)
+    if (p?.status === 'making') await ctx.db.patch('parts', p._id, { job: a.job })
+    return null
+  },
+})
+/** Is a part still waiting for this job? */
+export const waiting = internalQuery({
+  args: { job: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { job }) => {
+    const p = await ctx.db
+      .query('parts')
+      .withIndex('by_job', (q) => q.eq('job', job))
+      .first()
+    return p?.status === 'making'
+  },
+})
+/** Take a finished job for its part, once. Hedra's message and our own look may both arrive; only the first gets it. */
+export const claim = internalMutation({
+  args: { job: v.string() },
+  returns: v.union(v.null(), v.object({ boss: v.id('bosses'), name: v.string(), since: v.number() })),
+  handler: async (ctx, { job }) => {
+    const p = await ctx.db
+      .query('parts')
+      .withIndex('by_job', (q) => q.eq('job', job))
+      .first()
+    if (p?.status !== 'making') return null
+    await ctx.db.patch('parts', p._id, { job: undefined })
+    return { boss: p.boss, name: p.name, since: p.since }
+  },
+})
 /** A piece is finished. The last one makes the boss ready. */
 export const done = internalMutation({
   args: {
@@ -373,7 +405,6 @@ export const again = internalMutation({
   returns: v.null(),
   handler: async (ctx, a) => {
     if ((await ctx.db.get('bosses', a.boss))?.status !== 'making') return null
-    let sounds = false
     for (const name of a.names) {
       const p = await partOf(ctx, a.boss, name)
       if (p?.status !== 'making') continue
@@ -385,19 +416,17 @@ export const again = internalMutation({
         return null
       }
       // Another go is another bill.
-      if (!(await take(ctx, SOUNDS.includes(name) ? 'sounds' : name))) {
+      if (!(await take(ctx, name))) {
         if (await dry(ctx)) {
           await ctx.db.patch('bosses', a.boss, { status: 'failed', note: CLOSED })
           return null
         }
-        await ctx.db.patch('parts', p._id, { status: 'waiting', tries: p.tries + 1 })
+        await ctx.db.patch('parts', p._id, { status: 'waiting', tries: p.tries + 1, job: undefined })
         continue
       }
-      await ctx.db.patch('parts', p._id, { tries: p.tries + 1, since: Date.now() })
-      if (SOUNDS.includes(name)) sounds = true
-      else await ctx.scheduler.runAfter(3000, internal.make.part, { boss: a.boss, name })
+      await ctx.db.patch('parts', p._id, { tries: p.tries + 1, since: Date.now(), job: undefined })
+      await ctx.scheduler.runAfter(3000, internal.make.part, { boss: a.boss, name })
     }
-    if (sounds) await ctx.scheduler.runAfter(5000, internal.make.sounds, { boss: a.boss })
     return null
   },
 })
@@ -420,7 +449,7 @@ export const stuck = internalMutation({
           await ctx.db.patch('bosses', boss, { status: 'failed', note: SLOW })
           return null
         }
-        await ctx.db.patch('parts', p._id, { status: 'waiting', tries: p.tries + 1 })
+        await ctx.db.patch('parts', p._id, { status: 'waiting', tries: p.tries + 1, job: undefined })
         any = true
       }
     }
@@ -454,7 +483,8 @@ export const redo = internalMutation({
     for (const n of a.names) {
       const p = await partOf(ctx, b._id, n)
       if (p?.file) await ctx.storage.delete(p.file)
-      if (p) await ctx.db.patch('parts', p._id, { status: 'waiting', tries: 0, file: undefined })
+      if (p)
+        await ctx.db.patch('parts', p._id, { status: 'waiting', tries: 0, file: undefined, job: undefined })
     }
     await start(ctx, b._id)
     return null

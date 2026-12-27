@@ -46,12 +46,12 @@ test('one player gets one character, however fast they press', async () => {
   expect(got.filter((g) => g === 'yes')).toHaveLength(1)
 })
 test('a shut purse makes nothing, and nobody starts without room for a whole character', async () => {
-  for (const cents of [0, 99]) {
+  for (const cents of [0, 179]) {
     const t = await world(cents)
     expect(await t.query(api.bosses.workshop, {})).toBe(false)
     expect(await why(as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' }))).toMatch(/closed/)
   }
-  const t = await world(150)
+  const t = await world(270)
   await as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' })
   expect(await why(as(t, 'b').mutation(api.bosses.make, { words: 'a teapot' }))).toMatch(/closed/)
 })
@@ -78,7 +78,7 @@ test('when the money runs out half way, the player is told and gets their turn b
   const b = await newest(t)
   expect(b.status).toBe('failed')
   expect(b.note).toMatch(/run out/)
-  await t.mutation(internal.purse.allow, { names: ['*'], cents: 100 })
+  await t.mutation(internal.purse.allow, { names: ['*'], cents: 180 })
   expect(await why(as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' }))).toBe('yes')
 })
 test('a piece that fails when the money has gone ends it too', async () => {
@@ -116,18 +116,18 @@ test('five new characters a day for everyone together', async () => {
   expect(await why(as(t, 'f').mutation(api.bosses.make, { words: 'a teapot' }))).toMatch(/full/)
 })
 test('a character is ready when all 30 pieces are, and costs less than the money kept for it', async () => {
-  const t = await world(100)
+  const t = await world(180)
   await begun(t)
   await finish(t, 'still')
   await finish(t, 'start')
   await finish(t, 'poster')
   for (let i = 0; i < 4; i++) for (const n of await making(t)) await finish(t, n)
   expect((await newest(t)).status).toBe('ready')
-  expect((await purse(t)).taken).toBeLessThanOrEqual(100)
+  expect((await purse(t)).taken).toBeLessThanOrEqual(180)
   expect(await t.run((ctx) => ctx.db.query('parts').collect())).toHaveLength(30)
 })
 test('writing that goes silent gives the player their turn back', async () => {
-  const t = await world(150)
+  const t = await world(270)
   await as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' })
   const { _id: boss } = await newest(t)
   await t.mutation(internal.bosses.stuck, { boss })

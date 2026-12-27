@@ -47,14 +47,19 @@ function Times({ m }: { m: Made }) {
     tick = useRef(0)
   const rows = m.parts
       .filter((p) => p.to !== null)
-      .map((p) => ({ name: p.name, from: p.from ?? p.to! - 0.4, to: p.to! }))
+      .map((p) => ({
+        name: p.name,
+        from: p.from ?? p.to! - 0.4,
+        to: p.to!,
+        other: !p.hedra && /^(s-|music)/.test(p.name), // older bosses' noises and tunes were made elsewhere
+      }))
       .sort((a, b) => a.from - b.from || a.to - b.to),
     end = Math.max(...rows.map((r) => r.to)),
     drawn = rows.find((r) => r.name === 'still')!,
     together = rows.filter((r) => r.from >= drawn.to - 1 && r.from < drawn.to + 1),
     film = rows.find((r) => r.name === 'enter')!,
     all = [
-      { name: 'writing', from: 0, to: drawn.from },
+      { name: 'writing', from: 0, to: drawn.from, other: false },
       ...rows.filter((r) => LABELS[r.name] !== 'Small copy'),
     ]
   function play() {
@@ -115,7 +120,7 @@ function Times({ m }: { m: Made }) {
           <p>
             <b ref={time}>{clock(end)}</b>
             <span className="key">Hedra</span>
-            <span className="key other">Noises and the tune</span>
+            {all.some((r) => r.other) && <span className="key other">Noises and the tune</span>}
             <button className="plain" onClick={play}>
               Play it again
             </button>
@@ -129,7 +134,7 @@ function Times({ m }: { m: Made }) {
                 key={r.name}
                 data-from={r.from}
                 data-to={r.to}
-                className={(r.from / end > 0.3 ? 'late ' : '') + (/^(s-|music)/.test(r.name) ? 'other' : '')}
+                className={(r.from / end > 0.3 ? 'late ' : '') + (r.other ? 'other' : '')}
                 style={{ '--a': r.from / end, '--b': r.to / end } as React.CSSProperties}
               >
                 <i />
@@ -204,8 +209,10 @@ function Page({ m }: { m: Made }) {
           <p className="ask">began as this one line:</p>
           <blockquote>{m.words}</blockquote>
           <p className="ask">
-            Hedra made the pictures, the films and the voice, for {Math.round(m.dollars * 100)} cents. Convex
-            ran every job side by side.
+            {m.parts.some((p) => p.name === 'music' && p.hedra)
+              ? 'Hedra made the pictures, the films, the voice, the noises and the tune'
+              : 'Hedra made the pictures, the films and the voice'}
+            , for {Math.round(m.dollars * 100)} cents. Convex ran every job side by side.
           </p>
           <div className="row">
             <a className="button" href={`/?boss=${m.slug}`}>

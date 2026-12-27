@@ -42,5 +42,8 @@ export default defineSchema({
     file: v.optional(v.id('_storage')),
     aspect: v.optional(v.number()),
     cost: v.optional(v.number()),
-  }).index('by_boss_and_name', ['boss', 'name']),
+    job: v.optional(v.string()), // the Hedra job making it now
+  })
+    .index('by_boss_and_name', ['boss', 'name'])
+    .index('by_job', ['job']),
 })

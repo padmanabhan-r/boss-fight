@@ -197,8 +197,9 @@ Your match fires on its own. Get past three attacks and your big shot is loaded.
 
 ## How Hedra and Convex bring it to life
 
-One typed line becomes **30 pieces**. Hedra makes 20 of them: 6 pictures, 5 films and 9 spoken lines. The rest are 7 noises,
-a tune, and small copies of two pictures so the page opens fast. Convex runs all of it.
+One typed line becomes **30 pieces**. Hedra makes 28 of them: 6 pictures, 5 films, 9 spoken lines, 7 noises and a battle
+tune. The other two are small copies of two pictures, so the page opens fast. Convex runs all of it, and Hedra tells Convex
+the moment each piece is done.
 
 For AUNT-O-MATIC 3000, Hedra's 20 pieces add up to **6 minutes 48 seconds** of work. Convex ran up to 18 of them at once, and
 the whole boss was ready in **74 seconds**.
@@ -215,16 +216,17 @@ flowchart LR
   C --> E["Hedra draws<br/>2 scenes"] --> F["Hedra films<br/>its entrance"]
   C --> G["Hedra draws what it<br/>throws, drops and swings"]
   C --> H["Hedra shouts<br/>9 lines"]
-  C --> N["7 noises<br/>and a tune"]
+  C --> N["Hedra makes 7 noises<br/>and a tune"]
   D & F & G & H & N --> S["Convex stores each piece<br/>and shows it live"]
   S --> I["The fight"]
 ```
 
 ### Hedra: from a sentence to a living thing
 
-Four kinds of model, one key, one small file of plain `fetch` calls ([`cook/hedra.ts`](cook/hedra.ts)). FIVE O'CLOCK and
+Six models, one key, one small file of plain `fetch` calls ([`cook/hedra.ts`](cook/hedra.ts)). FIVE O'CLOCK and
 AUNT-O-MATIC 3000 were made this way, each from one line, and so is every character a player makes. The other four ready
-bosses were made earlier, with other film tools.
+bosses were made earlier, with other film tools, and the noises and tunes of the ready bosses came from a sound generator
+before Hedra made those too.
 
 | What Hedra does | How the game uses it | Why it matters |
 |---|---|---|
@@ -232,8 +234,10 @@ bosses were made earlier, with other film tools.
 | **Draws** with `gpt-image-2.5-flare` | The puppet comes first. Code measures it, stands it on its mark, and sends a bad one back to be drawn again ([`cook/cut.ts`](cook/cut.ts)). Its two entrance scenes are drawn with that picture as the reference | It is the same creature in every scene |
 | **Films** with `minimax-h3-max-turbo` | Each fight move starts and ends on the puppet's own picture. The entrance runs from the first scene to the second | Moves loop and cut into each other without a jump, so film can be played like a game |
 | **Speaks** with `minimax-speech-25-turbo-preview` | Nine shouted lines, in the voice picked for that character | It taunts you, roars, and has the last word |
+| **Sounds** with `elevenlabs-sound-effects` and `elevenlabs-music` | Seven noises written for this character, each cut to the length the fight needs, and a one-minute instrumental tune that loops | A popcorn bucket pops when it lands. Every boss has its own battle music |
+| **Says when it is done** with a signed webhook | Every job is sent with our own address. Hedra posts there when it finishes, and the ed25519 signature is checked before anything is believed ([`convex/http.ts`](convex/http.ts), [`cook/hedra.ts`](cook/hedra.ts)) | A piece lands the moment it is ready, and no one can fake one |
 | **Thinks ahead** with the writer again | Before anything is drawn, it is asked which famous character this one might drift towards. If there is one, the entrance is filmed a different way, from the finished monster ([`cook/recipe.ts`](cook/recipe.ts)) | Your character stays your own |
-| **Bills each job** | The real cost of every picture, film and spoken line is saved beside it. An empty wallet stops the work at once | We know what a boss's pictures, films and voice really cost: $0.80 |
+| **Bills each job** | The real cost of every piece is saved beside it. An empty wallet stops the work at once | We know what a boss really costs: $0.80 for FIVE O'CLOCK's pictures, films and voice, about 70 cents more for its sounds |
 
 ### Convex: the workshop that keeps every piece moving
 
@@ -241,8 +245,9 @@ There is no other server. Jobs, files, money, limits, logins and the web pages a
 
 | What Convex does | How the game uses it | Why it matters |
 |---|---|---|
-| **Scheduler and actions** | Every Hedra picture, film and spoken line is its own job, started as soon as the picture it is made from is ready ([`convex/bosses.ts`](convex/bosses.ts), [`convex/make.ts`](convex/make.ts)) | 6 minutes 48 seconds of Hedra's work, done in 74 seconds |
-| **Retries and rescue** | A failed piece is made again by itself, up to three goes. A later check finds any that went silent, and a file that lands too late is thrown away | One bad film is made again without starting over |
+| **Scheduler and actions** | Every Hedra piece is its own job, started as soon as the picture it is made from is ready ([`convex/bosses.ts`](convex/bosses.ts), [`convex/make.ts`](convex/make.ts)) | 6 minutes 48 seconds of Hedra's work, done in 74 seconds |
+| **HTTP actions** | `POST /hedra` takes Hedra's message that a job is done, checks its signature in a Node action, and hands the result to a scheduled job ([`convex/http.ts`](convex/http.ts)) | No action sits waiting on a film for minutes |
+| **Retries and rescue** | A failed piece is made again by itself, up to three goes. If Hedra's message never comes, a scheduled look finds the job anyway. Whichever arrives first claims the piece in a transaction, so it lands once, and a file that lands too late is thrown away | One bad film is made again without starting over |
 | **Transactions** | Money for a piece is set aside before Hedra is asked for it, and each boss being made keeps enough back to be finished ([`convex/purse.ts`](convex/purse.ts)) | Two players pressing at once can never overspend. [Tests](test/purse.test.ts) try it |
 | **Realtime queries** | The page watches the boss being built, and its progress bar moves by itself ([`src/home.tsx`](src/home.tsx)). Fight another while you wait, and that fight tells you when yours is ready ([`src/main.ts`](src/main.ts)) | You see your creature before it is finished |
 | **File storage** | Every picture, film and sound is stored, and its own timestamps draw the making-of page | Each boss gets a link that keeps working |
@@ -319,7 +324,7 @@ answer when the budget runs out (`npm test`).
 | Drawing it | Hedra, `gpt-image-2.5-flare` | The puppet, its two entrance scenes, and what it throws, drops and swings. The scenes are drawn from the puppet's own picture so it stays the same |
 | Filming it | Hedra, `minimax-h3-max-turbo` | Four fight films that begin and end on the same picture, so they loop, and a sharper film of it waking up |
 | Its voice | Hedra, `minimax-speech-25-turbo-preview` | Nine shouted lines, in the voice that suits it |
-| Noises and music | A sound generator (`cook/studio.ts`) | Seven noises and a one-minute battle tune for each boss |
+| Noises and music | Hedra, `elevenlabs-sound-effects` and `elevenlabs-music` | Seven noises and a one-minute instrumental battle tune for each boss |
 | Say it instead | AssemblyAI, `assemblyai-stt-3-7` (`convex/speak.ts`, `src/speak.tsx`) | Turns up to ten seconds of speech into the typed line |
 | The workshop | Convex actions and scheduler (`convex/make.ts`, `convex/bosses.ts`) | Starts each piece as soon as what it needs is ready, tries again when one fails, and rescues any that go silent |
 | Files and live progress | Convex storage and queries (`convex/bosses.ts`, `convex/schema.ts`) | Keeps every film, picture and sound, and tells the page as each arrives |
@@ -348,11 +353,10 @@ npm run dev                                            # in a second terminal
 | `VITE_CONVEX_URL` | `.env.local`, written by `npx convex dev` | The browser's connection to Convex |
 | `WORKOS_CLIENT_ID`, `WORKOS_API_KEY` | Convex, set up by `npx convex dev` | Checking logins |
 | `VITE_WORKOS_CLIENT_ID` | `.env.local`, written by `npx convex dev` | The login button |
-| `HEDRA_API_KEY` | Convex (optional) | Making new characters |
+| `HEDRA_API_KEY` | Convex (optional) | Making new characters: words, pictures, films, voice, noises and music |
+| `HEDRA_REPLY_TO` | Convex (optional) | A public https address for a copy running on your own computer, so Hedra's messages reach it. Without it, that copy looks for finished jobs itself |
 | `ASSEMBLYAI_API_KEY` | Convex (optional) | Say it instead |
 | `SENTRY_DSN` | Convex (optional) | Error reports from the workshop |
-
-New characters also need a sound generator's key for their noises and music. [SETUP.md](SETUP.md) shows where it goes.
 
 ## Status and limits
 
