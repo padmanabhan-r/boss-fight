@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-26T16:20:25Z
+- **Last updated:** 2026-12-27T01:58:02Z
 
 ## Partner evidence
 
@@ -130,3 +130,9 @@ backend (`convex/bosses.ts`, `test/purse.test.ts`, `oxlint.config.ts`, `.github/
 Tried 24 typed lines on the writing step, with the right answers fixed first: 11 of 12 real people and famous characters
 were refused, all 12 invented ones were made, and every feature asked for was kept. Famous names are now turned down
 before anything is written or paid for (`cook/famous.ts`, `convex/trial.ts`, `test/lines/results.json`).
+
+### 2026-12-27 - 78c8339
+A player whose character fails is now told why, wherever they are in the game, and gets their line back. "Sound off" holds in
+the fight, a picture that fails to load gets three tries, the winning time stops at the last blow, and switching tabs no longer
+blurs the picture. Two new tests cover the rescue of a silent piece and the limit on spoken lines (`convex/bosses.ts`,
+`convex/speak.ts`, `src/main.ts`, `src/home.tsx`, `test/purse.test.ts`).
