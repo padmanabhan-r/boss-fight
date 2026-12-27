@@ -740,25 +740,103 @@ button:disabled {
   height: 54px;
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), transparent);
 }
-.waiting canvas {
+.alive {
   position: relative;
   width: 100%;
   max-width: 560px;
   aspect-ratio: 1.252;
+}
+.alive canvas {
+  display: block;
+  width: 100%;
   opacity: 0;
+  transform-origin: 50% 97%;
   transition: opacity 0.4s;
-  mask-image: linear-gradient(transparent, #000 16%);
 }
-.waiting canvas.on {
+.alive canvas.on {
   opacity: 1;
+  animation: alive 2.9s step-end infinite; /* held poses, like a puppet moved by hand */
 }
-.waiting video {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  opacity: 0.01;
+@keyframes alive {
+  0% {
+    transform: translateY(0%) skewX(0deg) scaleY(1);
+  }
+  4.17% {
+    transform: translateY(0%) skewX(-0.6deg) scaleY(1.006);
+  }
+  8.33% {
+    transform: translateY(0%) skewX(-1.2deg) scaleY(1.012);
+  }
+  12.5% {
+    transform: translateY(0%) skewX(-1.6deg) scaleY(1.014);
+  }
+  16.67% {
+    transform: translateY(0%) skewX(-1.3deg) scaleY(1.008);
+  }
+  20.83% {
+    transform: translateY(0%) skewX(-0.6deg) scaleY(1);
+  }
+  25% {
+    transform: translateY(0%) skewX(0.2deg) scaleY(0.994);
+  }
+  29.17% {
+    transform: translateY(0%) skewX(0.9deg) scaleY(1);
+  }
+  33.33% {
+    transform: translateY(0%) skewX(1.4deg) scaleY(1.008);
+  }
+  37.5% {
+    transform: translateY(0%) skewX(1.7deg) scaleY(1.012);
+  }
+  41.67% {
+    transform: translateY(0%) skewX(1.3deg) scaleY(1.006);
+  }
+  45.83% {
+    transform: translateY(0%) skewX(0.6deg) scaleY(0.998);
+  }
+  50% {
+    transform: translateY(0%) skewX(0deg) scaleY(0.985);
+  }
+  54.17% {
+    transform: translateY(0%) skewX(-1deg) scaleY(0.97);
+  }
+  58.33% {
+    transform: translateY(0%) skewX(1.2deg) scaleY(0.968);
+  }
+  62.5% {
+    transform: translateY(0%) skewX(-1.3deg) scaleY(0.965);
+  }
+  66.67% {
+    transform: translateY(0%) skewX(1.4deg) scaleY(0.965);
+  }
+  70.83% {
+    transform: translateY(0%) skewX(-1.2deg) scaleY(0.962);
+  }
+  75% {
+    transform: translateY(-3.4%) skewX(0deg) scaleY(1.035);
+  }
+  79.17% {
+    transform: translateY(-4.2%) skewX(0.3deg) scaleY(1.03);
+  }
+  83.33% {
+    transform: translateY(0%) skewX(0deg) scaleY(0.94);
+  }
+  87.5% {
+    transform: translateY(0%) skewX(-0.4deg) scaleY(1.022);
+  }
+  91.67% {
+    transform: translateY(0%) skewX(0.2deg) scaleY(0.988);
+  }
+  95.83% {
+    transform: translateY(0%) skewX(0deg) scaleY(1.004);
+  }
 }
-.waiting > span {
+@media (prefers-reduced-motion: reduce) {
+  .alive canvas.on {
+    animation: none;
+  }
+}
+.waiting > span + span {
   position: relative;
   display: grid;
   justify-items: center;
@@ -795,7 +873,7 @@ button:disabled {
   .waiting {
     align-self: start;
   }
-  .waiting canvas {
+  .alive {
     max-width: 220px;
   }
   .waiting:before {
@@ -827,7 +905,7 @@ button:disabled {
     bottom: 0;
     height: 26px;
   }
-  .waiting > span {
+  .waiting > span + span {
     justify-items: start;
     margin: 0;
   }

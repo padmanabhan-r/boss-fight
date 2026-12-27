@@ -2,10 +2,10 @@ import { ConvexProviderWithAuthKit } from '@convex-dev/workos'
 import { AuthKitProvider, useAuth } from '@workos-inc/authkit-react'
 import { ConvexReactClient, useConvexAuth, useMutation, useQuery } from 'convex/react'
 import { ConvexError } from 'convex/values'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api } from '../convex/_generated/api'
-import { Cut, usePainted } from './cut'
+import { Cut } from './cut'
 import { Speak } from './speak'
 import { opening, sound } from './title'
 opening()
@@ -54,52 +54,23 @@ const Boss = ({ b, ours }: { b: One; ours?: boolean }) => (
     {!ours && <i>{record(b)}</i>}
   </a>
 )
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
 /** Where to ask for another character. */
 const DEV = 'limb404'
 /** One boss, awake and waiting: ours before you have typed a word, your own once you have made it. */
 function Waiting({ own }: { own?: One }) {
-  const at = useRef<HTMLCanvasElement>(null),
-    v = useRef<HTMLVideoElement>(null),
-    made = useQuery(api.bosses.get, own ? { slug: own.slug } : 'skip'),
-    from = made?.files.idle,
-    [film, setFilm] = useState<string>()
-  usePainted(at, v, own ? undefined : [0.24, 0.2, 0.52, 0.72])
-  useEffect(() => {
-    if (!from) return
-    let live = true,
-      url = ''
-    // Fetched whole, so the browser lets the page cut the character out of it.
-    void fetch(from)
-      .then((r) => r.blob())
-      .then((b) => {
-        if (live) setFilm((url = URL.createObjectURL(b)))
-      })
-      .catch(() => {})
-    return () => {
-      live = false
-      URL.revokeObjectURL(url)
-    }
-  }, [from])
-  const src = own ? film : '/bosses/five-oclock/idle.mp4'
-  useEffect(() => {
-    const look = new IntersectionObserver(([e]) => {
-      if (e!.isIntersecting && !calm) void v.current?.play().catch(() => {})
-      else v.current?.pause()
-    })
-    look.observe(at.current!)
-    return () => look.disconnect()
-  }, [src])
+  const made = useQuery(api.bosses.get, own ? { slug: own.slug } : 'skip'),
+    src = own ? made?.files.still : '/bosses/five-oclock/still.webp'
   return (
     <a className="waiting" href={`/?boss=${own?.slug ?? 'five-oclock'}`}>
-      <canvas
-        ref={at}
-        role="img"
-        aria-label={
-          own ? `${own.name}, awake and angry` : 'A furious desk calendar in a tie, stamping its feet'
-        }
-      />
-      <video ref={v} src={src} muted loop playsInline preload="auto" />
+      <span className="alive">
+        {src && (
+          <Cut
+            src={src}
+            close={1.252}
+            alt={own ? `${own.name}, awake and angry` : 'A furious desk calendar in a tie, stamping its feet'}
+          />
+        )}
+      </span>
       <span>
         <b>{own?.name ?? "FIVE O'CLOCK"}</b>
         <i>{own?.words ?? OURS[0][2]}</i>
