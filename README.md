@@ -34,7 +34,7 @@ Now you can finally fight that boss who books meetings at 5 on a Friday.
     <td align="center" valign="top" width="440">
       <img src="assets/logos/convex.svg" width="88" height="88" alt="Convex" /><br />
       <b><a href="#convex-the-workshop-that-keeps-every-piece-moving">Convex runs the show</a></b><br />
-      <sub>Every piece is its own job. Convex starts it, retries it, pays for it, stores it, shows it live, and hosts the game.</sub>
+      <sub>Every picture, film and line is its own job. Convex starts it, retries it, pays for it, stores it, shows it live, and hosts the game.</sub>
     </td>
   </tr>
 </table>
@@ -84,8 +84,11 @@ can fight it.
 
 Built for **Build Break**, week 2. **For the judges:** open
 [FIVE O'CLOCK's fight](https://affable-wombat-185.convex.site/?boss=five-oclock) and press **Fight it**. It needs no
-login and works on a phone. Then see
-[how one was made](https://affable-wombat-185.convex.site/?made=php8kmfz), piece by piece, by Hedra and Convex. The
+login and works on a phone.
+
+Then meet one that was born on the live site:
+[fight AUNT-O-MATIC 3000](https://affable-wombat-185.convex.site/?boss=php8kmfz), with films and a voice by Hedra, served
+live from Convex, and see [how it was made](https://affable-wombat-185.convex.site/?made=php8kmfz), piece by piece. The
 [build log](hackathon.md) names the files and lines that prove each partner.
 
 ## Try it in ten seconds
@@ -224,11 +227,11 @@ bosses were made earlier, with other film tools.
 | What Hedra does | How the game uses it | Why it matters |
 |---|---|---|
 | **Writes** with `glm-5.3-flash` | One line becomes a name, a look, a temper, nine lines to shout and three weapons, as JSON that code checks ([`cook/sheet.ts`](cook/sheet.ts)) | The fight suits the character. A bossy calendar throws meeting invitations |
-| **Draws** with `gpt-image-2.5-flare` | The puppet comes first. Its two entrance scenes are drawn with that picture as the reference | It is the same creature in every scene |
+| **Draws** with `gpt-image-2.5-flare` | The puppet comes first. Code measures it, stands it on its mark, and sends a bad one back to be drawn again ([`cook/cut.ts`](cook/cut.ts)). Its two entrance scenes are drawn with that picture as the reference | It is the same creature in every scene |
 | **Films** with `minimax-h3-max-turbo` | Each fight move starts and ends on the puppet's own picture. The entrance runs from the first scene to the second | Moves loop and cut into each other without a jump, so film can be played like a game |
 | **Speaks** with `minimax-speech-25-turbo-preview` | Nine shouted lines, in the voice picked for that character | It taunts you, roars, and has the last word |
 | **Thinks ahead** with the writer again | Before anything is drawn, it is asked which famous character this one might drift towards. If there is one, the entrance is filmed a different way, from the finished monster ([`cook/recipe.ts`](cook/recipe.ts)) | Your character stays your own |
-| **Bills each job** | The real cost of every piece is saved beside it. An empty wallet stops the work at once | We know what a boss's pictures, films and voice really cost: $0.80 |
+| **Bills each job** | The real cost of every picture, film and spoken line is saved beside it. An empty wallet stops the work at once | We know what a boss's pictures, films and voice really cost: $0.80 |
 
 ### Convex: the workshop that keeps every piece moving
 
@@ -236,10 +239,10 @@ There is no other server. Jobs, files, money, limits, logins and the web pages a
 
 | What Convex does | How the game uses it | Why it matters |
 |---|---|---|
-| **Scheduler and actions** | Every Hedra picture, film and spoken line is its own job, started the moment what it needs is ready ([`convex/bosses.ts`](convex/bosses.ts), [`convex/make.ts`](convex/make.ts)) | 6 minutes 48 seconds of Hedra's work, done in 74 seconds |
-| **Retries and rescue** | A failed piece is made again by itself, up to three goes. A later check finds any that went silent, and a file that lands too late is thrown away | One bad film never costs you the whole boss |
-| **Transactions** | Money for a piece is set aside before Hedra is asked for it ([`convex/purse.ts`](convex/purse.ts)) | Two players pressing at once can never overspend. [Tests](test/purse.test.ts) try it |
-| **Realtime queries** | The page watches the boss being built, and its progress bar moves by itself ([`src/home.tsx`](src/home.tsx)) | You see your creature before it is finished |
+| **Scheduler and actions** | Every Hedra picture, film and spoken line is its own job, started as soon as the picture it is made from is ready ([`convex/bosses.ts`](convex/bosses.ts), [`convex/make.ts`](convex/make.ts)) | 6 minutes 48 seconds of Hedra's work, done in 74 seconds |
+| **Retries and rescue** | A failed piece is made again by itself, up to three goes. A later check finds any that went silent, and a file that lands too late is thrown away | One bad film is made again without starting over |
+| **Transactions** | Money for a piece is set aside before Hedra is asked for it, and each boss being made keeps enough back to be finished ([`convex/purse.ts`](convex/purse.ts)) | Two players pressing at once can never overspend. [Tests](test/purse.test.ts) try it |
+| **Realtime queries** | The page watches the boss being built, and its progress bar moves by itself ([`src/home.tsx`](src/home.tsx)). Fight another while you wait, and that fight tells you when yours is ready ([`src/main.ts`](src/main.ts)) | You see your creature before it is finished |
 | **File storage** | Every picture, film and sound is stored, and its own timestamps draw the making-of page | Each boss gets a link that keeps working |
 | **Components** | `rate-limiter` shares out new characters, spoken lines and fight records. `static-hosting` serves the game ([`convex/convex.config.ts`](convex/convex.config.ts)) | Fair to everyone, with nothing else to host |
 

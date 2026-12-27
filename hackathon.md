@@ -13,18 +13,19 @@
 - **Auth:** WorkOS
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-27T03:02:29Z
+- **Last updated:** 2026-12-27T03:05:13Z
 
 ## Partner evidence
 
 - **Convex:** runs the whole workshop, and there is no other server. Components are registered in
   `convex/convex.config.ts:15`. Each picture, film and spoken line is its own scheduled job that starts when what it
-  needs is ready (`convex/bosses.ts:298`), is tried again if it fails (`convex/bosses.ts:347`) and is rescued if it goes silent
-  (`convex/bosses.ts:381`). Run side by side, 408 seconds of Hedra's work landed in 74. Finished files go into Convex
-  storage (`convex/make.ts:93`) and the page shows them live (`convex/bosses.ts:136`, `src/home.tsx:91`). A transaction
-  sets the money aside before Hedra is asked for a piece (`convex/purse.ts:30`). The making-of page is a query over the
-  jobs and the stored files' own timestamps (`convex/bosses.ts:182`, `src/made.tsx:304`). Limits are in
-  `convex/bosses.ts:21`, tables in `convex/schema.ts`, and the site is served from the deployment in `convex/http.ts:5`.
+  needs is ready (`convex/bosses.ts:298`), is tried again if it fails (`convex/bosses.ts:347`) and is rescued if it goes
+  silent (`convex/bosses.ts:381`). Run side by side, 408 seconds of Hedra's work landed in 74. Finished files go into
+  Convex storage (`convex/make.ts:93`) and the page shows them live (`convex/bosses.ts:136`, `src/home.tsx:91`), even in
+  the middle of another fight (`src/main.ts:947`). A transaction sets the money aside before Hedra is asked for a piece
+  (`convex/purse.ts:30`). The making-of page is a query over the jobs and the stored files' own timestamps
+  (`convex/bosses.ts:182`, `src/made.tsx:304`). Limits are in `convex/bosses.ts:21`, tables in `convex/schema.ts`, and
+  the site is served from the deployment in `convex/http.ts:5`.
 - **WorkOS:** players log in with AuthKit, through Convex's WorkOS integration: a checked email, or Google, Microsoft,
   GitHub or Apple. So a character belongs to one person. AuthKit is set up in `convex.json:10` and `src/home.tsx:359`,
   its tokens are accepted in `convex/auth.config.ts:8`, and Convex finds the player behind every request in
