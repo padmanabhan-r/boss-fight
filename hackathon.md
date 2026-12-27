@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-27T05:02:35Z
+- **Last updated:** 2026-12-27T05:41:42Z
 
 ## Partner evidence
 
@@ -22,7 +22,7 @@
   needs is ready (`convex/bosses.ts:322`), is tried again if it fails (`convex/bosses.ts:371`) and is rescued if it goes
   silent (`convex/bosses.ts:405`). Run side by side, 408 seconds of Hedra's work landed in 74. Finished files go into
   Convex storage (`convex/make.ts:111`) and the page shows them live (`convex/bosses.ts:144`, `src/home.tsx:92`), even in
-  the middle of another fight (`src/main.ts:997`). A transaction sets the money aside before Hedra is asked for a piece
+  the middle of another fight (`src/main.ts:1027`). A transaction sets the money aside before Hedra is asked for a piece
   (`convex/purse.ts:30`). The making-of page is a query over the jobs and the stored files' own timestamps
   (`convex/bosses.ts:190`, `src/made.tsx:304`). Limits are in `convex/bosses.ts:23`, tables in `convex/schema.ts`, and
   the site is served from the deployment in `convex/http.ts:5`.
@@ -170,3 +170,8 @@ A character has to be fit for a family game. Rude words are turned down for free
 tragedies as well as real people, and a second reading judges the line and the writing before anything is drawn. Tried on 46
 typed lines: 26 of 26 bad ones refused, 19 of 20 good ones made (`cook/rude.ts`, `cook/sheet.ts`, `test/lines/results.json`).
 Bosses made by players now have their own section on the front page (`src/home.tsx`).
+
+### 2026-12-27 - 9d9f0ea
+A beaten boss now gets back up in the dark. The lamp goes out, its wreck glows red, it pulls itself together, and its bar fills
+in front of the player. People who ask for less motion get a plain fade (`src/comeback.ts`, `src/arena.ts`, `src/main.ts`).
+Opening films and the table picture are lighter to download (`public/bosses/`, `public/floor.webp`).

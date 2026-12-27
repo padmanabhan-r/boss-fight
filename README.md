@@ -156,16 +156,18 @@ Your match fires on its own. Get past three attacks and your big shot is loaded.
   </tr>
 </table>
 
-5. **It falls to pieces, and gets back up.** Beat it and it bursts into bits of itself. Then the bits pull together for
-   one more round. Win that, and you are dealt a trophy card with its picture, your time and the hits you took.
+5. **It falls to pieces, and gets back up.** Beat it and it bursts into bits of itself. Then the lamp goes out, the
+   wreck glows red, and the bits pull together for one more round. Win that, and you are dealt a trophy card with its picture, your time and the hits you took.
 
 <table>
   <tr>
-    <th width="50%">Down it goes</th>
-    <th width="50%">And that's that</th>
+    <th width="33%">Down it goes</th>
+    <th width="33%">Or not</th>
+    <th width="33%">And that's that</th>
   </tr>
   <tr>
     <td valign="top"><img src="assets/screens/shatter.jpg" width="100%" alt="The boss explodes in a burst of golden light, with pieces of its own face, tie and pages flying across the room." /></td>
+    <td valign="top"><img src="assets/screens/comeback.jpg" width="100%" alt="In a dark room lit red from the table, torn pieces of the calendar pull back together into an angry face above the small wizard." /></td>
     <td valign="top"><img src="assets/screens/won.jpg" width="100%" alt="The winning screen: Meeting Declined. Forever. Level 2 is faster and angrier. Beside it a trophy card stamped Beaten, with FIVE O'CLOCK's picture, the line it began as, the time, the hits taken and the level." /></td>
   </tr>
 </table>
@@ -306,7 +308,7 @@ one by one from Convex's own records, add up to 408 seconds.
 
 A beginner wins level 1 about 3 times in 10 at first, 5 or 6 in 10 after one loss, and more than 7 in 10 after two.
 
-53 tests cover the rules, the levels, the practice, the character sheet and the money: one character each, no overspending, and a clear
+54 tests cover the rules, the levels, the practice, the character sheet and the money: one character each, no overspending, and a clear
 answer when the budget runs out (`npm test`).
 
 ## The tech, part by part
