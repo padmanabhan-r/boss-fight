@@ -676,6 +676,50 @@ button:disabled {
 .yourself {
   min-height: 340px; /* the form arrives a moment later, and must not push the page down */
 }
+.hero.spent {
+  grid-template-rows: 1fr auto auto 1fr;
+  padding: 0 0 3vh;
+}
+.spent h1 {
+  grid-area: 2/1;
+}
+.spent .yourself {
+  grid-area: 3/1;
+}
+.page .spent .waiting {
+  grid-area: 1/2/5/3;
+}
+.spent .yourself {
+  min-height: 0;
+}
+.own {
+  max-width: 40ch;
+  font-size: 22px;
+}
+.page .own h2 {
+  margin: 0 0 8px;
+  line-height: 1.1;
+  color: var(--amber);
+}
+.own p {
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.own span {
+  white-space: nowrap;
+}
+.own a {
+  color: var(--cream);
+  text-underline-offset: 4px;
+}
+.own a:hover {
+  color: var(--amber);
+}
+.own a:focus-visible {
+  outline: 4px solid var(--amber);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
 .waiting {
   grid-area: 1/2/3/3;
   align-self: center;
@@ -727,6 +771,8 @@ button:disabled {
 }
 .waiting i {
   font-style: normal;
+  line-height: 1.25;
+  text-wrap: balance;
   color: var(--amber);
 }
 .waiting .button {

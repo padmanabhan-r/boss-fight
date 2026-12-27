@@ -55,11 +55,33 @@ const Boss = ({ b, ours }: { b: One; ours?: boolean }) => (
   </a>
 )
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
-/** One boss, awake and waiting, so there is somebody to fight before you have typed a word. */
-function Waiting() {
+/** Where to ask for another character. */
+const DEV = 'limb404'
+/** One boss, awake and waiting: ours before you have typed a word, your own once you have made it. */
+function Waiting({ own }: { own?: One }) {
   const at = useRef<HTMLCanvasElement>(null),
-    v = useRef<HTMLVideoElement>(null)
-  usePainted(at, v, [0.24, 0.2, 0.52, 0.72])
+    v = useRef<HTMLVideoElement>(null),
+    made = useQuery(api.bosses.get, own ? { slug: own.slug } : 'skip'),
+    from = made?.files.idle,
+    [film, setFilm] = useState<string>()
+  usePainted(at, v, own ? undefined : [0.24, 0.2, 0.52, 0.72])
+  useEffect(() => {
+    if (!from) return
+    let live = true,
+      url = ''
+    // Fetched whole, so the browser lets the page cut the character out of it.
+    void fetch(from)
+      .then((r) => r.blob())
+      .then((b) => {
+        if (live) setFilm((url = URL.createObjectURL(b)))
+      })
+      .catch(() => {})
+    return () => {
+      live = false
+      URL.revokeObjectURL(url)
+    }
+  }, [from])
+  const src = own ? film : '/bosses/five-oclock/idle.mp4'
   useEffect(() => {
     const look = new IntersectionObserver(([e]) => {
       if (e!.isIntersecting && !calm) void v.current?.play().catch(() => {})
@@ -67,15 +89,21 @@ function Waiting() {
     })
     look.observe(at.current!)
     return () => look.disconnect()
-  }, [])
+  }, [src])
   return (
-    <a className="waiting" href="/?boss=five-oclock">
-      <canvas ref={at} role="img" aria-label="A furious desk calendar in a tie, stamping its feet" />
-      <video ref={v} src="/bosses/five-oclock/idle.mp4" muted loop playsInline preload="auto" />
+    <a className="waiting" href={`/?boss=${own?.slug ?? 'five-oclock'}`}>
+      <canvas
+        ref={at}
+        role="img"
+        aria-label={
+          own ? `${own.name}, awake and angry` : 'A furious desk calendar in a tie, stamping its feet'
+        }
+      />
+      <video ref={v} src={src} muted loop playsInline preload="auto" />
       <span>
-        <b>FIVE O'CLOCK</b>
-        <i>{OURS[0][2]}</i>
-        <span className="button">Fight it now</span>
+        <b>{own?.name ?? "FIVE O'CLOCK"}</b>
+        <i>{own?.words ?? OURS[0][2]}</i>
+        <span className="button">{own ? 'Fight yours' : 'Fight it now'}</span>
       </span>
     </a>
   )
@@ -141,7 +169,8 @@ function Home() {
     [idea] = useState(() => IDEAS[Math.floor(Math.random() * IDEAS.length)])
   const watched = useQuery(api.bosses.get, last ? { slug: last } : 'skip'),
     busy = mine?.bosses.find((b) => b.status !== 'ready'),
-    left = mine ? mine.each - mine.bosses.length : 1
+    left = mine ? mine.each - mine.bosses.length : 1,
+    yours = left > 0 ? undefined : mine?.bosses.find((b) => b.status === 'ready')
   useEffect(() => {
     if (watched && (watched.status === 'refused' || watched.status === 'failed')) {
       setError(watched.note ?? 'That one did not work. Try another.')
@@ -215,13 +244,28 @@ function Home() {
             </button>
           ))}
       </header>
-      <div className="hero">
+      <div className={yours ? 'hero spent' : 'hero'}>
         <h1>Who do you want to fight?</h1>
-        <Waiting />
+        {isAuthenticated && mine === undefined ? null : <Waiting key={yours?.slug} own={yours} />}
         <div className="yourself">
           {busy ? (
             <Making slug={busy.slug} />
-          ) : open === undefined ? null : !open ? (
+          ) : yours ? (
+            <div className="own">
+              <h2>You've used your one character</h2>
+              <p>
+                This is a trial build, so it's one each. <span>{yours.name}</span> is yours to fight as often
+                as you like.
+              </p>
+              <p>
+                Want another? Message the developer on X:{' '}
+                <a href={`https://x.com/${DEV}`} target="_blank" rel="noreferrer">
+                  @{DEV}
+                </a>
+              </p>
+              <a href={`/?made=${yours.slug}`}>See how yours was made</a>
+            </div>
+          ) : open === undefined || (isAuthenticated && mine === undefined) ? null : !open ? (
             <>
               {bad}
               <p className="ask">
@@ -312,7 +356,7 @@ function Home() {
           )}
         </div>
       </div>
-      {!!mine?.bosses.some((b) => b.status === 'ready') && (
+      {!yours && !!mine?.bosses.some((b) => b.status === 'ready') && (
         <section>
           <h2>Yours</h2>
           <div className="line">
