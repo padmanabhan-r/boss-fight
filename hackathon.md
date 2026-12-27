@@ -160,3 +160,7 @@ A boss is awake on the front page, one press from a fight, with no login. The pa
 ### 2026-12-27 - 47de7d5
 A fight can be paused with Esc, P or the button in the corner, and pauses by itself when you leave the tab. The big shot fills in
 three parts as you get past attacks (`src/main.ts`, `src/film.ts`, `src/style.css`).
+
+### 2026-12-27 - cc457e3
+Once you have made your character, the front page shows it awake and ready, says each player gets one while this is a trial, and
+says who to ask for another (`src/home.tsx`, `src/cut.tsx`).
