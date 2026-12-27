@@ -2,6 +2,10 @@
 export const LOOK = {
   /** Fallen things settle on the table and fade, instead of shrinking away. */
   settle: true,
+  /** One colour grade and a soft vignette over the whole picture. */
+  grade: true,
+  /** Sparks from fire cool as they fly, white-yellow to deep red. */
+  heat: true,
 }
 const off = new Set(
   (new URLSearchParams(location.search).get('look') ?? '').split(',').map((s) => s.replace('-', '')),

@@ -6,6 +6,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { Arena, type Props } from './arena'
 import { Bits } from './bits'
 import { ConvexClient } from 'convex/browser'
@@ -85,6 +86,38 @@ const comp = new EffectComposer(
 comp.addPass(new RenderPass(scene, cam))
 comp.addPass(bloom)
 comp.addPass(new OutputPass())
+// One grade over the whole picture, so the painted room, the table and the filmed boss look shot on the same night:
+// shadows a touch bluer, light a touch warmer, the corners a little darker.
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader:
+    'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `uniform sampler2D tDiffuse;varying vec2 u;
+void main(){vec4 t=texture2D(tDiffuse,u);vec3 c=t.rgb;float l=dot(c,vec3(.2126,.7152,.0722));
+c+=vec3(-.01,.004,.035)*(1.-smoothstep(.0,.45,l))+vec3(.035,.012,-.02)*smoothstep(.4,1.,l);
+c=mix(vec3(l),c,1.05);
+c*=1.-.3*smoothstep(.45,1.,length(u-.5)*1.41);
+c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
+gl_FragColor=vec4(c,t.a);}`,
+})
+comp.addPass(grade)
+/** Turns each finishing touch on or off to match LOOK. */
+function applyLook() {
+  grade.enabled = LOOK.grade
+  glow.heat.value = LOOK.heat ? 1 : 0
+}
+applyLook()
+if (location.hash === '#test')
+  Object.assign(window, {
+    // the same moment drawn with and without a touch, for before-and-after pictures
+    __grab: (o: Partial<typeof LOOK>) => {
+      Object.assign(LOOK, o)
+      applyLook()
+      comp.render(0)
+      return gl.domElement.toDataURL('image/png')
+    },
+    __look: LOOK,
+  })
 let wide = 0,
   tallScreen = false
 function size() {
@@ -356,13 +389,16 @@ function feel(e: Ev) {
         play('slam', 0.9, 1.25)
         play('roar', 0.55, 0.8)
         say('face')
-        glow.burst(90, e.x, e.y, FOOT.z + 0.6, 19, 0.75, 0.9, SPARK, { drag: 2.2, fall: 10 })
+        glow.burst(90, e.x, e.y, FOOT.z + 0.6, 19, 0.75, 0.9, SPARK, { drag: 2.2, fall: 10, hot: 1 })
         bits.burst(26, e.x, e.y, FOOT.z + 0.6, 13, 0.4, 1.8, BRASS, { up: 3 })
       } else {
         film.flash = Math.max(film.flash, e.open ? 0.22 : 0.14)
         film.punch = Math.max(film.punch, 0.012)
         play('hit', e.open ? 0.3 : 0.14, (e.open ? 1.25 : 0.95) + Math.random() * 0.2, 0.07)
-        glow.burst(e.open ? 6 : 3, e.x, e.y, FOOT.z + 0.4, e.open ? 9 : 6, 0.34, 0.35, SPARK, { drag: 3 })
+        glow.burst(e.open ? 6 : 3, e.x, e.y, FOOT.z + 0.4, e.open ? 9 : 6, 0.34, 0.35, SPARK, {
+          drag: 3,
+          hot: 1,
+        })
       }
       show()
       break
@@ -413,7 +449,7 @@ function feel(e: Ev) {
       play('land', 0.42, 0.85 + Math.random() * 0.4, 0.05)
       shake(0.16)
       bits.burst(9, e.x, 0.2, e.z, 6, 0.26, 0.9, WOOD, { up: 3 })
-      glow.burst(7, e.x, 0.3, e.z, 7, 0.3, 0.4, SPARK)
+      glow.burst(7, e.x, 0.3, e.z, 7, 0.3, 0.4, SPARK, { hot: 1 })
       break
     case 'settle':
       // a little dust as it goes
@@ -427,7 +463,7 @@ function feel(e: Ev) {
       film.punch = 0.2
       play('roar', 0.8, 0.7)
       play('burst', 0.6, 1.2)
-      glow.burst(110, 0, 6, FOOT.z + 0.6, 18, 0.7, 1.1, SPARK, { drag: 2 })
+      glow.burst(110, 0, 6, FOOT.z + 0.6, 18, 0.7, 1.1, SPARK, { drag: 2, hot: 1 })
       startMusic(1.05)
       break
     case 'heart':
@@ -443,7 +479,7 @@ function feel(e: Ev) {
       stopMusic(0.3)
       play('burst', 1)
       play('slam', 1, 0.8)
-      glow.burst(160, 0, 6, FOOT.z + 0.6, 21, 0.85, 1.4, SPARK, { drag: 1.8 })
+      glow.burst(160, 0, 6, FOOT.z + 0.6, 21, 0.85, 1.4, SPARK, { drag: 1.8, hot: 1 })
       bits.burst(60, 0, 6, FOOT.z + 0.6, 14, 0.45, 2.4, BRASS, { up: 5 })
       rose = false
       show()
@@ -460,7 +496,7 @@ function feel(e: Ev) {
       shake(1)
       play('roar', 1, 1.15)
       play('slam', 1, 0.75)
-      glow.burst(150, 0, 5, FOOT.z + 0.6, 20, 0.8, 1.2, SPARK, { drag: 1.9 })
+      glow.burst(150, 0, 5, FOOT.z + 0.6, 20, 0.8, 1.2, SPARK, { drag: 1.9, hot: 1 })
       bits.burst(40, 0, 0.4, FOOT.z + 1.2, 12, 0.5, 1.6, DUST, { up: 3 })
       $('back').hidden = false
       later(1.3, () => ($('back').hidden = true))

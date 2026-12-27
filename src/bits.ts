@@ -10,10 +10,12 @@ export class Bits {
   life
   spin
   geo = new T.BufferGeometry()
+  /** Sparks marked hot cool as they fly: white-yellow, then orange, then deep red. 0 keeps them one colour. */
+  heat = { value: 1 }
   constructor(
     scene: T.Scene,
     readonly n: number,
-    glow: boolean,
+    readonly glow: boolean,
   ) {
     this.pos = new Float32Array(n * 3).fill(-99)
     this.vel = new Float32Array(n * 3)
@@ -28,11 +30,11 @@ export class Bits {
       transparent: true,
       depthWrite: false,
       blending: glow ? T.AdditiveBlending : T.NormalBlending,
-      uniforms: { h: { value: 900 } },
+      uniforms: { h: { value: 900 }, heat: this.heat },
       vertexShader:
         'attribute vec3 color;attribute vec4 look;varying vec3 c;varying vec3 l;uniform float h;void main(){c=color;l=look.yzw;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=look.x*h/-p.z;gl_Position=projectionMatrix*p;}',
-      fragmentShader: `varying vec3 c;varying vec3 l;void main(){vec2 p=gl_PointCoord*2.-1.;float a;
-${glow ? 'float d=length(p);a=pow(max(0.,1.-d),1.6);gl_FragColor=vec4(c*(1.+2.*a),a*l.x);' : 'float s=sin(l.y),k=cos(l.y);p=mat2(k,s,-s,k)*p;float w=l.z>.5?.34*(1.-p.x*p.x*.8):.55;a=smoothstep(w,w-.12,abs(p.y))*smoothstep(1.,.85,abs(p.x));gl_FragColor=vec4(c*(l.z>.5?.8+.3*step(abs(p.y),.04):1.),a*l.x);if(l.z>1.5)gl_FragColor=vec4(c,.2*l.x*pow(max(0.,1.-length(p)),1.4));'}
+      fragmentShader: `varying vec3 c;varying vec3 l;uniform float heat;void main(){vec2 p=gl_PointCoord*2.-1.;float a;
+${glow ? 'float d=length(p);a=pow(max(0.,1.-d),1.6);vec3 k=c;if(l.z>.5&&heat>.5){float r=l.y;vec3 b=mix(vec3(.6,.07,.015),vec3(1.,.42,.09),smoothstep(0.,.5,r));b=mix(b,vec3(1.,.8,.5),smoothstep(.55,1.,r));k=b*c.r*(.35+.35*r);}gl_FragColor=vec4(k*(1.+2.*a),a*l.x);' : 'float s=sin(l.y),k=cos(l.y);p=mat2(k,s,-s,k)*p;float w=l.z>.5?.34*(1.-p.x*p.x*.8):.55;a=smoothstep(w,w-.12,abs(p.y))*smoothstep(1.,.85,abs(p.x));gl_FragColor=vec4(c*(l.z>.5?.8+.3*step(abs(p.y),.04):1.),a*l.x);if(l.z>1.5)gl_FragColor=vec4(c,.2*l.x*pow(max(0.,1.-length(p)),1.4));'}
 #include <colorspace_fragment>
 }`,
     })
@@ -73,7 +75,7 @@ ${glow ? 'float d=length(p);a=pow(max(0.,1.-d),1.6);gl_FragColor=vec4(c*(1.+2.*a
     size: number,
     life: number,
     c: T.Color,
-    o: { up?: number; fall?: number; drag?: number; feather?: number } = {},
+    o: { up?: number; fall?: number; drag?: number; feather?: number; hot?: number } = {},
   ) {
     for (let k = 0; k < n; k++) {
       const a = Math.random() * 6.283,
@@ -91,7 +93,7 @@ ${glow ? 'float d=length(p);a=pow(max(0.,1.-d),1.6);gl_FragColor=vec4(c*(1.+2.*a
         c,
         o.fall ?? 14,
         o.drag ?? 1,
-        o.feather ?? 0,
+        o.hot ?? o.feather ?? 0,
       )
     }
   }
@@ -119,7 +121,9 @@ ${glow ? 'float d=length(p);a=pow(max(0.,1.-d),1.6);gl_FragColor=vec4(c*(1.+2.*a
         this.vel[j + 2] *= 0.6
       }
       this.look[i * 4 + 1] = Math.min(1, (this.life[j] / this.life[j + 1]) * 2)
-      this.look[i * 4 + 2] += dt * 3
+      // a spark keeps how hot it still is where a chip keeps its turn
+      if (this.glow) this.look[i * 4 + 2] = this.life[j] / this.life[j + 1]
+      else this.look[i * 4 + 2] += dt * 3
     }
     for (const k of ['position', 'color', 'look']) this.geo.attributes[k].needsUpdate = true
   }
