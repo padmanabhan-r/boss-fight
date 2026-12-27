@@ -46,11 +46,12 @@ const record = (b: One) =>
   !b.fights
     ? 'Nobody has fought it yet'
     : `${b.fights === 1 ? 'Fought once' : `Fought ${b.fights} times`}, ${!b.beaten ? 'never beaten' : b.beaten === 1 ? 'beaten once' : `beaten ${b.beaten} times`}`
-const Boss = ({ b, ours }: { b: One; ours?: boolean }) => (
+const Boss = ({ b, ours, by }: { b: One; ours?: boolean; by?: string }) => (
   <a className="boss" href={`/?boss=${b.slug}`}>
     <img src={ours ? `/bosses/${b.slug}/poster.jpg` : (b.picture ?? '')} alt="" loading="lazy" />
     <b>{b.name}</b>
     <span>{b.words}</span>
+    {by && <em>{by}</em>}
     {!ours && <i>{record(b)}</i>}
   </a>
 )
@@ -345,12 +346,13 @@ function Home() {
         <h2>Ready to fight</h2>
         <p className="ask">
           <a href={`/?made=${SHOWN.slug}`}>See how {SHOWN.name} was made</a>, from one line, in 74 seconds.
+          Every character a player makes joins this list, so anyone can fight it.
         </p>
         <div className="line">
           {all
             ?.filter((b) => !mine?.bosses.some((m) => m.slug === b.slug))
             .map((b) => (
-              <Boss key={b.slug} b={b} />
+              <Boss key={b.slug} b={b} by={isAuthenticated ? 'Made by another player' : 'Made by a player'} />
             ))}
           {OURS.map(([slug, name, words]) => (
             <Boss key={slug} ours b={{ slug, name, words }} />
