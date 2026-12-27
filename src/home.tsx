@@ -2,10 +2,10 @@ import { ConvexProviderWithAuthKit } from '@convex-dev/workos'
 import { AuthKitProvider, useAuth } from '@workos-inc/authkit-react'
 import { ConvexReactClient, useConvexAuth, useMutation, useQuery } from 'convex/react'
 import { ConvexError } from 'convex/values'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api } from '../convex/_generated/api'
-import { Cut } from './cut'
+import { Cut, usePainted } from './cut'
 import { Speak } from './speak'
 import { opening, sound } from './title'
 opening()
@@ -54,6 +54,32 @@ const Boss = ({ b, ours }: { b: One; ours?: boolean }) => (
     {!ours && <i>{record(b)}</i>}
   </a>
 )
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
+/** One boss, awake and waiting, so there is somebody to fight before you have typed a word. */
+function Waiting() {
+  const at = useRef<HTMLCanvasElement>(null),
+    v = useRef<HTMLVideoElement>(null)
+  usePainted(at, v, [0.24, 0.2, 0.52, 0.72])
+  useEffect(() => {
+    const look = new IntersectionObserver(([e]) => {
+      if (e!.isIntersecting && !calm) void v.current?.play().catch(() => {})
+      else v.current?.pause()
+    })
+    look.observe(at.current!)
+    return () => look.disconnect()
+  }, [])
+  return (
+    <a className="waiting" href="/?boss=five-oclock">
+      <canvas ref={at} role="img" aria-label="A furious desk calendar in a tie, stamping its feet" />
+      <video ref={v} src="/bosses/five-oclock/idle.mp4" muted loop playsInline preload="auto" />
+      <span>
+        <b>FIVE O'CLOCK</b>
+        <i>{OURS[0][2]}</i>
+        <span className="button">Fight it now</span>
+      </span>
+    </a>
+  )
+}
 const STEPS = [
   [0, 'Finding its face'],
   [8, 'Sharpening its weapons'],
@@ -191,107 +217,100 @@ function Home() {
       </header>
       <div className="hero">
         <h1>Who do you want to fight?</h1>
-        {open && (
-          <p className="rule">
-            <b>Made-up characters only.</b> No photos of people, no real names, nobody famous.
-          </p>
-        )}
-        {busy ? (
-          <Making slug={busy.slug} />
-        ) : open === undefined ? null : !open ? (
-          <>
-            {bad}
-            <p className="ask">
-              Every one of these began as a single typed line. New characters are closed for now, so pick a
-              fight.
-            </p>
-          </>
-        ) : asking && !isAuthenticated ? (
-          <div className="panel">
-            <h2>Log in first</h2>
-            <p>One character each, saved to your email so it is yours on any device.</p>
-            <div className="row">
-              <button autoFocus onClick={enter}>
-                Continue with email
-              </button>
-              <button
-                type="button"
-                className="plain"
-                onClick={() => {
-                  localStorage.removeItem('go')
-                  setAsking(false)
-                }}
-              >
-                Not now
-              </button>
+        <Waiting />
+        <div className="yourself">
+          {busy ? (
+            <Making slug={busy.slug} />
+          ) : open === undefined ? null : !open ? (
+            <>
+              {bad}
+              <p className="ask">
+                Every one of these began as a single typed line. New characters are closed for now, so pick a
+                fight.
+              </p>
+            </>
+          ) : asking && !isAuthenticated ? (
+            <div className="panel">
+              <h2>Log in first</h2>
+              <blockquote>{words.trim()}</blockquote>
+              <p>One character each, saved to your email so it is yours on any device.</p>
+              <div className="row">
+                <button autoFocus onClick={enter}>
+                  Continue with email
+                </button>
+                <button
+                  type="button"
+                  className="plain"
+                  onClick={() => {
+                    localStorage.removeItem('go')
+                    setAsking(false)
+                  }}
+                >
+                  Not now
+                </button>
+              </div>
             </div>
-          </div>
-        ) : left > 0 && sure ? (
-          <div className="panel sure" role="group" aria-labelledby="sure">
-            <h2 id="sure">Is this what you want?</h2>
-            <blockquote>{words.trim()}</blockquote>
-            <p>
-              <b>You can only do this once.</b> After this you can fight it as often as you like, but you
-              can't swap it for another.
-            </p>
-            <p>
-              This is a free trial and we keep credits low, so it may not look exactly how you picture it.
-              Your line and your character join the list below, where anyone can fight it.
-            </p>
-            <div className="row">
-              <button autoFocus disabled={sent} onClick={() => void yes()}>
-                {sent ? 'One moment' : 'Yes, bring it to life'}
-              </button>
-              <button type="button" className="plain" disabled={sent} onClick={() => setSure(false)}>
-                Let me change it
-              </button>
+          ) : left > 0 && sure ? (
+            <div className="panel sure" role="group" aria-labelledby="sure">
+              <h2 id="sure">Is this what you want?</h2>
+              <blockquote>{words.trim()}</blockquote>
+              <p>
+                <b>You can only do this once.</b> After this you can fight it as often as you like, but you
+                can't swap it for another.
+              </p>
+              <p>
+                This is a free trial and we keep credits low, so it may not look exactly how you picture it.
+                Your line and your character join the list below, where anyone can fight it.
+              </p>
+              <p>No real names, nobody famous, and nobody from films or games.</p>
+              <div className="row">
+                <button autoFocus disabled={sent} onClick={() => void yes()}>
+                  {sent ? 'One moment' : 'Yes, bring it to life'}
+                </button>
+                <button type="button" className="plain" disabled={sent} onClick={() => setSure(false)}>
+                  Let me change it
+                </button>
+              </div>
             </div>
-          </div>
-        ) : left > 0 ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              go()
-            }}
-          >
-            <label className="ask" htmlFor="words">
-              Dream up a character, or tell us what drives you mad. We turn it into a creature, it comes
-              alive, and you fight.
-            </label>
-            <textarea
-              id="words"
-              rows={2}
-              maxLength={160}
-              value={words}
-              placeholder={idea}
-              onChange={(e) => setWords(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  go()
-                }
+          ) : left > 0 ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                go()
               }}
-            />
-            {bad}
-            <div className="row">
-              <button disabled={sent}>{sent ? 'One moment' : 'Bring it to life'}</button>
-              <Speak heard={setWords} wrong={setError} />
-              <span>
-                <b>Limited free preview.</b> You get one, so make it count.
-              </span>
-            </div>
-            <p className="small">
-              This is a free trial and we keep credits low, so your character may not look exactly how you
-              picture it.
-            </p>
-            <p className="small">
-              Someone getting on your nerves? Tell us what they do, not who they are. Characters from films
-              and games are out too.
-            </p>
-          </form>
-        ) : (
-          <p className="ask">You have made your character. Time to fight it.</p>
-        )}
+            >
+              <label className="ask" htmlFor="words">
+                Dream up a character, or tell us what drives you mad. We turn it into a creature, it comes
+                alive, and you fight.
+              </label>
+              <textarea
+                id="words"
+                rows={2}
+                maxLength={160}
+                value={words}
+                placeholder={idea}
+                onChange={(e) => setWords(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    go()
+                  }
+                }}
+              />
+              {bad}
+              <div className="row">
+                <button disabled={sent}>{sent ? 'One moment' : 'Bring it to life'}</button>
+                <Speak heard={setWords} wrong={setError} />
+              </div>
+              <p className="rule">
+                <b>Made-up characters only, no real people.</b> Limited free preview: you get one, so make it
+                count.
+              </p>
+            </form>
+          ) : (
+            <p className="ask">You have made your character. Time to fight it.</p>
+          )}
+        </div>
       </div>
       {!!mine?.bosses.some((b) => b.status === 'ready') && (
         <section>

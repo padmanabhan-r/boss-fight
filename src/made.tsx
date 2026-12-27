@@ -3,7 +3,7 @@ import type { FunctionReturnType } from 'convex/server'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api } from '../convex/_generated/api'
-import { clear, Cut } from './cut'
+import { Cut, usePainted } from './cut'
 import './made.css'
 type Made = NonNullable<FunctionReturnType<typeof api.bosses.made>>
 const LABELS: Record<string, string> = {
@@ -150,36 +150,7 @@ function Film({ src, name }: { src: string; name: string }) {
     if (seen && !still()) void v.current!.play().catch(() => {})
     else v.current!.pause()
   })
-  function draw() {
-    const f = v.current!,
-      c = at.current
-    if (!c || !f.videoWidth) return
-    const w = f.videoWidth / 2,
-      h = f.videoHeight,
-      g = c.getContext('2d', { willReadFrequently: true })!
-    if (c.width !== w) {
-      c.width = w
-      c.height = h
-    }
-    g.drawImage(f, w / 2, 0, w, h, 0, 0, w, h)
-    const all = g.getImageData(0, 0, w, h)
-    clear(all.data)
-    g.putImageData(all, 0, 0)
-    c.classList.add('on')
-  }
-  useEffect(() => {
-    let id = 0,
-      last = -1
-    const step = () => {
-      if (v.current && v.current.currentTime !== last && v.current.readyState > 1) {
-        last = v.current.currentTime
-        draw()
-      }
-      id = requestAnimationFrame(step)
-    }
-    step()
-    return () => cancelAnimationFrame(id)
-  }, [])
+  usePainted(at, v, [0.25, 0, 0.5, 1])
   return (
     <figure>
       <div className="stage tall">
