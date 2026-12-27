@@ -22,5 +22,6 @@
   "falls": 0.456,
   "swings": 0.027
  },
- "small": true
+ "small": true,
+ "lands": 1.52
 }

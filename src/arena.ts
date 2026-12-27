@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { FOOT, handAt, type Coin, type Fall, type Fight, type Hand, type Ring, type Shot } from './rules'
 const HOT = new T.Color(1, 0.22, 0.05)
+/** Everything that can hurt you is this one colour, whoever is throwing it. */
+const DANGER = new T.Color(1, 0.2, 0.05)
 export interface Props {
   throws: T.Texture
   falls: T.Texture
@@ -8,11 +10,12 @@ export interface Props {
   shapes: { throws: number; falls: number; swings: number }
 }
 /** A cut-out picture that takes the room's light and still reads in the dark. */
-const paper = (map: T.Texture, shine = 0.5) => {
+const paper = (map: T.Texture, shine = 0.5, color = 0xffffff) => {
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 8
   return new T.MeshStandardMaterial({
     map,
+    color,
     emissiveMap: map,
     emissive: 0xffffff,
     emissiveIntensity: shine,
@@ -113,8 +116,8 @@ const floorMat = (frag: string, u: Record<string, T.IUniform>) =>
     uniforms: u,
     side: T.DoubleSide,
     vertexShader:
-      'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec2 v;${frag}`,
+      'varying vec2 v;varying float back;void main(){v=uv;vec4 w=modelMatrix*vec4(position,1.);back=smoothstep(-22.8,-15.,w.z);gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader: `varying vec2 v;varying float back;${frag}`,
   })
 
 /** Keeps one drawn thing for each thing in the rules, and reuses the spares. */
@@ -174,30 +177,30 @@ export class Arena {
     props: Props | null,
   ) {
     this.amber = new T.Color(glow)
-    const G = { value: this.amber }
+    const G = { value: DANGER }
     this.eyes.color.copy(this.amber).lerp(new T.Color(1, 0.7, 0.4), 0.3)
     scene.background = new T.Color(0x05070d)
     scene.fog = new T.Fog(0x0b1124, 26, 60)
     // wide enough for a phone on its side: the middle is the picture, the ends are its mirror
-    tex.floor.wrapS = tex.floor.wrapT = tex.back.wrapS = T.MirroredRepeatWrapping
+    tex.floor.wrapS = tex.floor.wrapT = tex.back.wrapS = tex.back.wrapT = T.MirroredRepeatWrapping
     tex.floor.repeat.set(4, 2)
     tex.floor.offset.x = -1
-    tex.back.repeat.x = 2
-    tex.back.offset.x = -0.5
+    tex.back.repeat.set(4, 1.5)
+    tex.back.offset.x = -1.5
     tex.floor.colorSpace = tex.back.colorSpace = T.SRGBColorSpace
     tex.floor.anisotropy = 8
     const floor = new T.Mesh(
       new T.PlaneGeometry(168, 47).rotateX(-Math.PI / 2),
-      new T.MeshStandardMaterial({ map: tex.floor, roughness: 0.46, metalness: 0, color: 0xc9ccd0 }),
+      new T.MeshStandardMaterial({ map: tex.floor, roughness: 0.62, metalness: 0, color: 0xc9ccd0 }),
     )
     floor.position.set(0, 0, 0.5)
     floor.receiveShadow = true
     scene.add(floor)
     this.back = new T.Mesh(
-      new T.PlaneGeometry(148, 41.6),
+      new T.PlaneGeometry(216, 45.6),
       new T.MeshBasicMaterial({ map: tex.back, fog: false, color: 0xbfc4d2 }),
     )
-    this.back.position.set(0, 7.7, -23)
+    this.back.position.set(-1.5, 12.9, -23) // its own table edge sits exactly where this table ends
     scene.add(this.back)
     scene.add(new T.HemisphereLight(0x9fb0dc, 0x3a2010, 1.7))
     this.sun.position.set(12, 16, 9)
@@ -215,22 +218,32 @@ export class Arena {
     const cool = new T.DirectionalLight(0x5c86ff, 1.1)
     cool.position.set(-14, 8, -4)
     scene.add(cool)
+    // the lamp's pool of light on the table
+    const pool = new T.Mesh(
+      new T.PlaneGeometry(58, 34).rotateX(-Math.PI / 2),
+      floorMat(
+        'void main(){float d=length((v-.5)*2.);float k=pow(max(0.,1.-d),1.8);gl_FragColor=vec4(vec3(1.,.42,.1)*k*.42,k);}',
+        {},
+      ),
+    )
+    pool.position.set(19, 0.015, -11)
+    scene.add(pool)
     this.glow.position.set(0, 2, -2)
     this.eyes.position.set(0, 7, 0)
     scene.add(this.glow, this.eyes)
     // the boss's shadow on the table
     this.shade = new T.Mesh(
-      new T.PlaneGeometry(22, 8).rotateX(-Math.PI / 2),
+      new T.PlaneGeometry(17, 5.4).rotateX(-Math.PI / 2),
       new T.ShaderMaterial({
         transparent: true,
         depthWrite: false,
         vertexShader:
           'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader:
-          'varying vec2 v;void main(){float d=length((v-.5)*2.);gl_FragColor=vec4(0.,0.,0.,.78*smoothstep(1.,.15,d));}',
+          'varying vec2 v;void main(){float d=length((v-.5)*2.);gl_FragColor=vec4(.01,.006,.015,.5*smoothstep(1.,.1,d)+.42*smoothstep(.62,.2,d));}',
       }),
     )
-    this.shade.position.set(0, 0.02, FOOT.z + 0.4)
+    this.shade.position.set(0, 0.02, FOOT.z + 0.1)
     this.shade.renderOrder = 1
     scene.add(this.shade)
 
@@ -243,14 +256,14 @@ export class Arena {
         const w = new T.Mesh(
           wall,
           floorMat(
-            'uniform vec3 G;uniform float gap,at,t;void main(){float a=(v.x>.5?v.x-1.:v.x)*6.28318;float d=abs(a-at);d=min(d,6.28318-d);if(gap>.01&&d<gap*.5)discard;float e=gap>.01?smoothstep(.09,0.,d-gap*.5):0.;float y=clamp(1.-v.y,0.,1.);float h=pow(y,1.7)*(.75+.25*sin(v.x*260.+t*30.));gl_FragColor=vec4(mix(G*1.7+.06,G*1.2+vec3(1.3),e+pow(y,9.)),h);}',
+            'uniform vec3 G;uniform float gap,at,t;void main(){float a=(v.x>.5?v.x-1.:v.x)*6.28318;float d=abs(a-at);d=min(d,6.28318-d);if(gap>.01&&d<gap*.5)discard;float e=gap>.01?smoothstep(.09,0.,d-gap*.5):0.;float y=clamp(1.-v.y,0.,1.);float h=pow(y,1.7)*(.75+.25*sin(v.x*260.+t*30.));gl_FragColor=vec4(mix(G*1.8+.04,G*1.5+vec3(.7,.42,.2),e+pow(y,9.)*.8),h*back);}',
             u,
           ),
         )
         const f = new T.Mesh(
           new T.PlaneGeometry(56, 56).rotateX(-Math.PI / 2),
           floorMat(
-            'uniform vec3 G;uniform float r,gap,at;void main(){vec2 p=(v-.5)*56.;p.y=-p.y;float d=length(p),a=atan(p.x,p.y);float g=abs(a-at);if(gap>.01&&g<gap*.5)discard;float q=d-r;float k=exp(-q*q*2.6)+.35*exp(q*.6)*step(q,0.);gl_FragColor=vec4((G*1.3+.05)*k,k*.8);}',
+            'uniform vec3 G;uniform float r,gap,at;void main(){vec2 p=(v-.5)*56.;p.y=-p.y;float d=length(p),a=atan(p.x,p.y);float g=abs(a-at);if(gap>.01&&g<gap*.5)discard;float q=d-r;float k=exp(-q*q*2.6)+.35*exp(q*.6)*step(q,0.);gl_FragColor=vec4((G*1.3+.05)*k,k*.8*back);}',
             u,
           ),
         )
@@ -370,7 +383,7 @@ export class Arena {
             .rotateX(-Math.PI / 2)
             .rotateY(Math.PI)
             .translate(0, 0, 9),
-          mat: paper(props.swings, 0.35),
+          mat: paper(props.swings, 0.16, 0x8a8078),
           edge: outline(props.swings, new T.Color(1.15, 0.26, 0.04)),
           wide: (w + 0.7) / w,
         }
@@ -454,10 +467,10 @@ export class Arena {
     const a = props.shapes.throws,
       h = 2 * Math.min(1.2, 1.2 / a),
       geo = new T.PlaneGeometry(h * a, h),
-      mat = paper(props.throws, 0.3),
+      mat = paper(props.throws, 0.24, 0xb8b0a8),
       halo = floorMat(
         'uniform vec3 G;void main(){float d=length((v-.5)*2.);gl_FragColor=vec4(G*1.5+.1,pow(max(0.,1.-d),2.2)*.4);}',
-        { G: { value: this.amber } },
+        { G: { value: DANGER } },
       ),
       round = new T.PlaneGeometry(4.4, 4.4)
     return new Pool<Coin, T.Object3D>(
@@ -490,7 +503,7 @@ export class Arena {
     this.shots.sync(g.shots, t)
     const r = g.rings[0]
     this.glow.intensity += ((r ? 160 / (1 + r.t * 1.6) : 0) - this.glow.intensity) * Math.min(1, dt * 12)
-    this.glow.color.copy(g.phase === 2 ? HOT : this.amber)
+    this.glow.color.copy(HOT)
     this.eyes.intensity = (g.state === 'down' || g.state === 'won' ? 0 : 60) * (0.9 + Math.sin(t * 9) * 0.1)
   }
 }

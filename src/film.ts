@@ -3,6 +3,8 @@ import * as T from 'three'
 const NAMES = ['idle', 'slam', 'ring', 'throw', 'sweep', 'hurt', 'die']
 export const TALL = 19.5,
   WIDE = (TALL * 16) / 9
+/** How far up the picture every boss's feet are, as a part of its height. */
+const FEET = 0.097
 /** A file fetched to the end, so it plays without waiting for the network. Tries three times. */
 export async function whole(url: string) {
   for (let i = 0; i < 3; i++) {
@@ -56,21 +58,23 @@ function pieces() {
     }
     const l = [Math.random(), Math.random(), Math.random()]
     for (let j = 0; j < 6; j++) {
-      mid.set([x, y + TALL / 2 - TALL * 0.066], (i + j) * 2)
+      mid.set([x, y + TALL / 2 - TALL * FEET], (i + j) * 2)
       luck.set(l, (i + j) * 3)
     }
   }
-  g.translate(0, TALL / 2 - TALL * 0.066, 0)
+  g.translate(0, TALL / 2 - TALL * FEET, 0)
   g.setAttribute('mid', new T.BufferAttribute(mid, 2))
   g.setAttribute('luck', new T.BufferAttribute(luck, 3))
   return g
 }
 export class BossFilm {
-  films = new Map<string, { el: HTMLVideoElement; tex: T.VideoTexture; from: number }>()
+  films = new Map<string, { el: HTMLVideoElement; tex: T.VideoTexture; from: number; rate: number }>()
   now = ''
   want = ''
   home = 0
   mesh: T.Mesh<T.BufferGeometry, T.ShaderMaterial>
+  /** Its shadow on the table: the same film, laid flat, away from the light. */
+  cast: T.Mesh<T.BufferGeometry, T.ShaderMaterial>
   flash = 0
   punch = 0
   u = {
@@ -81,6 +85,7 @@ export class BossFilm {
     px: { value: new T.Vector2(1 / 1280, 1 / 720) },
     pink: { value: 0 },
     back: { value: new T.Color(0.008, 0.663, 0.282) },
+    lid: { value: 2 },
   }
   constructor() {
     const mat = new T.ShaderMaterial({
@@ -91,7 +96,7 @@ export class BossFilm {
   if(broken>0.){float t=max(0.,broken-luck.z*.12-mid.y*.012);vec2 go=vec2(mid.x*1.1+(luck.x-.5)*9.,4.+luck.y*9.);float y=mid.y+go.y*t-17.*t*t,low=.25+luck.z*.5,down=smoothstep(low+.6,low,y);
     float land=(go.y+sqrt(go.y*go.y+68.*max(.1,mid.y-low)))/34.,k=min(t,land),a=(luck.x-.5)*11.*k;vec2 q=(p.xy-mid)*mix(1.,.8,min(1.,t*3.));q=mat2(cos(a),sin(a),-sin(a),cos(a))*q;q.y*=mix(1.,.35,down);p=vec3(mid.x+go.x*k+q.x,max(y,low)+q.y,(luck.y-.3)*7.*k);}
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-      fragmentShader: `uniform sampler2D map;uniform float flash;uniform float rage;uniform vec2 px;uniform float pink;uniform vec3 back;varying vec2 v;
+      fragmentShader: `uniform sampler2D map;uniform float flash;uniform float rage;uniform vec2 px;uniform float pink;uniform vec3 back;uniform float lid;varying vec2 v;
 float key(vec3 c){return pink>.5?1.-smoothstep(.34,.6,min(c.r,c.b)-c.g):1.-smoothstep(.07,.27,c.g-max(c.r,c.b));}
 float cut(vec2 p){return key(texture2D(map,p).rgb);}
 void main(){
@@ -99,11 +104,14 @@ void main(){
   vec3 c1=texture2D(map,v+vec2(px.x,0.)).rgb,c2=texture2D(map,v-vec2(px.x,0.)).rgb,c3=texture2D(map,v+vec2(0.,px.y)).rgb,c4=texture2D(map,v-vec2(0.,px.y)).rgb;
   float near=(key(c1)+key(c2)+key(c3)+key(c4))*.25,a=min(key(c),near+.15);
   c+=(c-(c1+c2+c3+c4)*.25)*.75*smoothstep(.97,1.,near); // film is soft at this size, so bring its edges back
-  a*=smoothstep(0.,.015,v.x)*smoothstep(1.,.985,v.x)*smoothstep(0.,.01,v.y)*smoothstep(1.,.985,v.y);
+  a*=smoothstep(0.,.015,v.x)*smoothstep(1.,.985,v.x)*smoothstep(0.,.01,v.y)*smoothstep(1.,.985,v.y)*smoothstep(lid+.12,lid,v.y);
   if(a<.02)discard;
-  c=clamp((c-(1.-a)*back)/max(a,.35),0.,1.);if(pink>.5){vec2 q=px*3.;float n=min(min(cut(v+vec2(q.x,0.)),cut(v-vec2(q.x,0.))),min(cut(v+vec2(0.,q.y)),cut(v-vec2(0.,q.y))));float m=max(0.,min(c.r,c.b)-c.g*1.05-.03)*(1.-smoothstep(.55,.98,min(a,n)));c.r-=m;c.b-=m;}else{c.g=min(c.g,max(c.r,c.b)*1.02);c.b=min(c.b,max(c.r,c.g)*1.15);}
-  if(pink<.5){vec2 q=px*2.5;float n=min(min(cut(v+vec2(q.x,0.)),cut(v-vec2(q.x,0.))),min(cut(v+vec2(0.,q.y)),cut(v-vec2(0.,q.y)))),k=1.-smoothstep(.5,.98,min(a,n)),lim=c.r*1.08+.03;c.g=mix(c.g,min(c.g,lim),k);c.b=mix(c.b,min(c.b,lim*1.05),k);} // the green screen shines on its edges
+  vec2 s=px*3.;float R=cut(v+vec2(s.x,0.)),L=cut(v-vec2(s.x,0.)),n=min(min(R,L),min(cut(v+vec2(0.,s.y)),cut(v-vec2(0.,s.y))));
+  c=clamp((c-(1.-a)*back)/max(a,.35),0.,1.);if(pink>.5){float m=max(0.,min(c.r,c.b)-c.g*1.05-.03)*(1.-smoothstep(.55,.98,min(a,n)));c.r-=m;c.b-=m;}else{c.g=min(c.g,max(c.r,c.b)*1.02);c.b=min(c.b,max(c.r,c.g)*1.15);}
+  if(pink<.5){float k=1.-smoothstep(.5,.98,min(a,n)),lim=c.r*1.08+.03;c.g=mix(c.g,min(c.g,lim),k);c.b=mix(c.b,min(c.b,lim*1.05),k);} // the green screen shines on its edges
   c=pow(c,vec3(2.2))*(.86+.4*smoothstep(0.,.6,v.y));
+  c*=mix(vec3(.8,.9,1.14),vec3(1.16,1.,.8),smoothstep(.34,.66,v.x))*mix(.5,1.,smoothstep(.09,.2,v.y)); // the lamp is on the right, the window on the left, and its feet are in its own shade
+  c+=(vec3(1.,.48,.13)*max(0.,L-R)+vec3(.1,.24,.62)*max(0.,R-L))*.5*a;
   if(rage>0.){float e=0.;for(int i=1;i<4;i++){vec2 q=px*3.*float(i);e+=1.-(cut(v+vec2(q.x,0.))+cut(v-vec2(q.x,0.))+cut(v+vec2(0.,q.y))+cut(v-vec2(0.,q.y)))*.25;}e=smoothstep(0.,1.6,e);c=mix(c,c*vec3(1.1,.45,.35)+vec3(.62,.035,.005),e*rage);} // anger glows in from its edges and leaves its colours alone
   c=mix(c,vec3(2.2,1.7,1.1),flash*.7);
   gl_FragColor=vec4(c,a);
@@ -113,6 +121,24 @@ void main(){
     this.mesh = new T.Mesh(pieces(), mat)
     this.mesh.frustumCulled = false
     this.mesh.renderOrder = 2
+    this.cast = new T.Mesh(
+      new T.PlaneGeometry(WIDE, TALL).translate(0, TALL / 2 - TALL * FEET, 0),
+      new T.ShaderMaterial({
+        uniforms: this.u,
+        transparent: true,
+        depthWrite: false,
+        vertexShader:
+          'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position.x-position.y*.62,.03,-position.y*.4,1.);}',
+        fragmentShader: `uniform sampler2D map;uniform vec2 px;uniform float pink;uniform float broken;uniform float lid;varying vec2 v;
+float key(vec2 p){vec3 c=texture2D(map,p).rgb;return pink>.5?1.-smoothstep(.34,.6,min(c.r,c.b)-c.g):1.-smoothstep(.07,.27,c.g-max(c.r,c.b));}
+void main(){float h=max(0.,v.y-.09);vec2 q=px*(2.+30.*h);
+  float a=(key(v)*2.+key(v+q)+key(v-q)+key(v+vec2(q.x,-q.y))+key(v+vec2(-q.x,q.y)))/6.;
+  a*=smoothstep(0.,.03,v.x)*smoothstep(1.,.97,v.x)*smoothstep(.02,.09,v.y)*smoothstep(min(lid,.95)+.05,min(lid,.95)-.1,v.y);
+  gl_FragColor=vec4(.012,.008,.02,a*.85*(1.-h*.6)*max(0.,1.-broken*4.));}`,
+      }),
+    )
+    this.cast.frustumCulled = false
+    this.cast.renderOrder = 1
   }
   /** Fetch every film whole first: phones will not load a video by themselves until somebody taps. */
   load(
@@ -122,8 +148,11 @@ void main(){
     back: number[],
     got: () => void,
     line = false,
+    lands = 0,
+    lid = 2,
   ) {
     this.u.pink.value = pink ? 1 : 0
+    this.u.lid.value = lid
     this.u.back.value.setRGB(back[0] / 255, back[1] / 255, back[2] / 255, T.LinearSRGBColorSpace)
     const shelf = document.createElement('div')
     shelf.className = 'shelf'
@@ -142,10 +171,14 @@ void main(){
         tex.colorSpace = T.NoColorSpace
         tex.minFilter = T.LinearFilter
         tex.generateMipmaps = false
-        const f = { el, tex, from: 0 }
+        const f = { el, tex, from: 0, rate: 1 }
         this.films.set(n, f)
         el.src = await whole(at(`${small ? 's/' : ''}${n}.mp4`))
         got()
+        if (lands && n === 'slam') {
+          f.from = Math.max(0, lands - BEAT.slam!)
+          f.rate = Math.min(1, lands / BEAT.slam!) // one that lands too soon is played a little slower
+        }
         if (line && BEAT[n]) f.from = await lead(el.src, BEAT[n])
         await new Promise<void>((done) => {
           el.onloadeddata = el.onerror = () => done()
@@ -189,7 +222,7 @@ void main(){
     if (this.falling && n !== 'idle') return
     if (!this.falling && !this.mending) this.gone = 0
     this.want = n
-    f.el.playbackRate = rate
+    f.el.playbackRate = rate * f.rate
     if (n !== 'idle' || f.el.paused) f.el.currentTime = f.from
     const show = () => {
       if (this.want !== n) return
@@ -251,6 +284,8 @@ void main(){
     this.u.broken.value = this.gone
     this.mesh.rotation.z = this.reel > 0.01 ? Math.sin(this.age * 15) * 0.16 * this.reel : 0
     this.mesh.position.x = this.home + (this.reel > 0.01 ? Math.sin(this.age * 11) * 0.8 * this.reel : 0)
+    this.cast.position.x = this.mesh.position.x
     this.mesh.scale.set((1 + this.punch * 0.5) * (2 - Math.min(1.6, pop)), (1 - this.punch) * pop, 1)
+    this.cast.scale.copy(this.mesh.scale)
   }
 }

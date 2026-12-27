@@ -73,7 +73,8 @@ const arena = new Arena(scene, { floor, back }, card.glow, props),
 if (touch) arena.sun.shadow.mapSize.set(1024, 1024)
 film.home = FOOT.x
 film.mesh.position.set(FOOT.x, 0, FOOT.z)
-scene.add(film.mesh, hero.g)
+film.cast.position.set(FOOT.x, 0, FOOT.z)
+scene.add(film.cast, film.mesh, hero.g)
 const comp = new EffectComposer(
     gl,
     new T.WebGLRenderTarget(2, 2, { type: T.HalfFloatType, samples: touch ? 2 : 4 }),
@@ -202,6 +203,9 @@ function tooSoon(dodge: boolean, big: boolean) {
 $('bname').textContent = boss.name
 $('cname').textContent = boss.name
 $('ctitle').textContent = boss.title
+$('tname').textContent = boss.name
+$('twords').textContent = boss.words
+$<HTMLImageElement>('tpic').src = at('poster.jpg') || at('start.jpg')
 $('hearts').innerHTML = '<i></i>'.repeat(HEARTS)
 const hearts = [...$('hearts').children],
   pips = [...$('load').querySelectorAll('span')]
@@ -309,7 +313,7 @@ function feel(e: Ev) {
         glow.burst(90, e.x, e.y, FOOT.z + 0.6, 19, 0.75, 0.9, SPARK, { drag: 2.2, fall: 10 })
         bits.burst(26, e.x, e.y, FOOT.z + 0.6, 13, 0.4, 1.8, BRASS, { up: 3 })
       } else {
-        film.flash = Math.max(film.flash, e.open ? 0.4 : 0.16)
+        film.flash = Math.max(film.flash, e.open ? 0.22 : 0.14)
         film.punch = Math.max(film.punch, 0.012)
         play('hit', e.open ? 0.3 : 0.14, (e.open ? 1.25 : 0.95) + Math.random() * 0.2, 0.07)
         glow.burst(e.open ? 6 : 3, e.x, e.y, FOOT.z + 0.4, e.open ? 9 : 6, 0.34, 0.35, SPARK, { drag: 3 })
@@ -335,7 +339,7 @@ function feel(e: Ev) {
         shake(0.7)
         for (const s of [-1, 1]) {
           bits.burst(22, s * 5.2, 0.3, FOOT.z + 1, 9, 0.38, 1.4, WOOD, { up: 5 })
-          bits.burst(10, s * 5.2, 0.4, FOOT.z + 1, 5, 2.6, 1, DUST, { fall: -0.6, drag: 3, feather: 2 })
+          bits.burst(12, s * 5.2, 0.4, FOOT.z + 1, 8, 1.7, 1, DUST, { fall: -0.6, drag: 3, feather: 2 })
         }
       } else {
         play('roar', 0.75, 1, 0.3)
@@ -433,13 +437,21 @@ function feel(e: Ev) {
       break
   }
 }
-const up = (s: string) => s[0].toUpperCase() + s.slice(1).split(/,| with | sweeping | like | that /)[0],
+/** "a heavy brass desk stapler, face down" is "The desk stapler" once it has hit you. */
+const thing = (s: string) =>
+    'The ' +
+    s
+      .split(/,| with | sweeping | like | that | it /)[0]!
+      .trim()
+      .split(' ')
+      .slice(-2)
+      .join(' '),
   GOT = {
     slam: 'Its slam',
     roar: 'Its roar',
-    throws: up(card.throws ?? 'a flying number'),
-    falls: up(card.falls ?? 'a falling cog'),
-    swings: up(card.swings ?? 'the minute hand'),
+    throws: thing(card.throws ?? 'a flying number'),
+    falls: thing(card.falls ?? 'a falling cog'),
+    swings: thing(card.swings ?? 'the minute hand'),
   }
 function finish(won: boolean) {
   if (!ours) void server.mutation(api.bosses.fought, { slug, won }).catch(() => {})
@@ -451,9 +463,16 @@ function finish(won: boolean) {
   $('end').hidden = false
   const n = f.g.taken,
     s = Math.round(f.g.t - f.g.since) // the clock stops at the last blow, not after the collapse
+  $('end').classList.toggle('won', won)
+  $('trophy').hidden = !won
+  if (won) {
+    $('ttime').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+    $('thits').textContent = n ? `${n}` : 'None'
+    $('tlevel').textContent = String(lv)
+  }
   $('etitle').textContent = won ? card.won : card.lost
   $('etext').textContent = won
-    ? `${boss.name} went down in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. ${n ? `You were hit ${n} time${n > 1 ? 's' : ''}.` : 'It never touched you.'} ${lv < LEVELS ? `Level ${lv + 1} is faster and angrier.` : `That was level ${LEVELS}, the last one.`}`
+    ? `${n ? '' : 'It never touched you. '}${lv < LEVELS ? `Level\u00a0${lv + 1} is faster and angrier.` : `That was level ${LEVELS}, the last one.`}`
     : `${GOT[f.g.by || 'roar']} got you. ${boss.name} ${f.g.back ? 'had already been beaten once. So close.' : `had ${Math.ceil((f.g.hp / f.g.max) * 100)}% left.`}${losses < 3 ? ' It will be a little slower next time.' : ''}`
   $('again').textContent = won && lv < LEVELS ? `Fight level ${lv + 1}` : 'Fight again'
   if (won && lv < LEVELS) localStorage.setItem('level:' + slug, String(lv + 1))
@@ -475,14 +494,14 @@ scene.add(mark)
 const cap = (...k: string[]) => k.map((x) => `<kbd>${x}</kbd>`).join('')
 const TELL: Record<Step, [string, string]> = touch
   ? {
-      move: ['', 'Drag on the left to walk to the light. You shoot by yourself.'],
+      move: ['', 'Drag on the left to walk to the light. Your match fires on its own.'],
       jump: ['', 'Tap Jump to hop over the ring.'],
       dodge: ['', 'Tap Dodge to dash right through the ring.'],
       big: ['', 'Every 3 attacks you get past load your big shot. Tap it!'],
       done: ['', 'You have got it!'],
     }
   : {
-      move: [cap('W', 'A', 'S', 'D') + ' or arrows', 'Walk to the light. You shoot by yourself.'],
+      move: [cap('W', 'A', 'S', 'D') + ' or arrows', 'Walk to the light. Your match fires on its own.'],
       jump: [cap('Space'), 'Jump over the ring.'],
       dodge: [cap('Q'), 'Dodge right through the ring.'],
       big: [cap('E') + ' or click', 'Every 3 attacks you get past load your big shot. Fire it!'],
@@ -491,7 +510,7 @@ const TELL: Record<Step, [string, string]> = touch
 const ORDER: Step[] = ['move', 'jump', 'dodge', 'big']
 $('moves').innerHTML = (
   [
-    ['Move', cap('W', 'A', 'S', 'D'), 'Drag on the left', 'You shoot by yourself.'],
+    ['Move', cap('W', 'A', 'S', 'D'), 'Drag on the left', 'Your match fires on its own.'],
     ['Jump', cap('Space'), 'Jump', 'Over the glowing rings.'],
     ['Dodge', cap('Q'), 'Dodge', 'Dash through anything.'],
     ['Big shot', cap('E'), 'Big shot', 'Get past 3 attacks to load it.'],
@@ -580,6 +599,7 @@ function warmed(all: boolean) {
     return
   }
   mode = 'start'
+  $('skip').hidden = true
   $('set').hidden = false
   $('real').focus({ preventScroll: true })
 }
@@ -649,8 +669,8 @@ function begin() {
   if (first)
     hint(
       touch
-        ? 'Drag the left side to move. You shoot by yourself.'
-        : 'WASD or arrows to move. You shoot by yourself.',
+        ? 'Drag the left side to move. Your match fires on its own.'
+        : 'WASD or arrows to move. Your match fires on its own.',
       2.6,
     )
   if (location.hash === '#test')
@@ -899,11 +919,11 @@ function frame(now: number) {
   look.x += (h.x - look.x) * f2
   look.z += (h.z - look.z) * f2
   cam.position.set(
-    look.x * 0.42 + Math.sin(t * 53) * q * 0.6,
+    look.x * (tallScreen ? 0.86 : 0.42) + Math.sin(t * 53) * q * 0.6,
     (tallScreen ? 13.5 : 11.6) + Math.sin(t * 67) * q * 0.5,
-    far + (look.z - 6) * 0.5 - zoom * 1.3,
+    far + (look.z - 6) * (look.z > 6 ? 1.1 : 0.5) - zoom * 1.3, // step back as you do, so your feet stay in the picture
   )
-  cam.lookAt(look.x * 0.16, tallScreen ? 2.2 : 4.1 - wide * 0.5, FOOT.z)
+  cam.lookAt(look.x * (tallScreen ? 0.6 : 0.16), tallScreen ? 2.2 : 3.9 - wide * 0.5, FOOT.z)
   cam.rotation.z += Math.sin(t * 41) * q * 0.03
   comp.render(real)
 }
@@ -956,7 +976,7 @@ const got = () => {
 void loadSounds(at, card.pitch)
 hero.light.castShadow = false
 await Promise.all([
-  film.load(at, phone && !!card.small, card.screen === 'pink', card.back, got, !ours),
+  film.load(at, phone && !!card.small, card.screen === 'pink', card.back, got, !ours, card.lands, card.lid),
   whole(at('enter.mp4')).then((u) => {
     $<HTMLVideoElement>('enter').src = u
     got()
@@ -969,14 +989,12 @@ await Promise.all([
 film.play('idle')
 gl.compile(scene, cam)
 requestAnimationFrame(frame)
+go.disabled = false
+go.textContent = lv > 1 ? `Fight level ${lv}` : 'Fight it'
+$('first').hidden = lv < 2
+go.focus({ preventScroll: true })
 let i = 0
 const type = setInterval(() => {
   $('typed').textContent = boss.words.slice(0, ++i)
-  if (i >= boss.words.length) {
-    clearInterval(type)
-    go.disabled = false
-    go.textContent = lv > 1 ? `Fight level ${lv}` : 'Fight it'
-    $('first').hidden = lv < 2
-    go.focus({ preventScroll: true })
-  }
+  if (i >= boss.words.length) clearInterval(type)
 }, 75)

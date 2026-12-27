@@ -21,6 +21,10 @@ export interface Card {
   films?: string[]
   shots?: number
   quiet?: boolean
+  /** When its slam hits the table, in seconds, for a film that does not land on the usual beat. */
+  lands?: number
+  /** Nothing above this part of the picture is drawn: cards it tosses up would be cut off by the film's edge. */
+  lid?: number
   shakes?: boolean
   throws?: string
   falls?: string
