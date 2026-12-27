@@ -189,7 +189,7 @@ Your match fires on its own. Get past three attacks and your big shot is loaded.
   <tr>
     <td valign="top"><img src="assets/screens/phone-start.jpg" width="100%" alt="On a phone: the desk calendar sits quietly in the dark. Can you beat it? My boss books meetings at 5 on a Friday. A Fight it button, with How to play and Fight another below." /></td>
     <td valign="top"><img src="assets/screens/phone-how.jpg" width="100%" alt="How to play, on a phone: Empty its bar before it takes your 5 hearts. Move, Jump, Dodge and Big shot, each with its button and one line on what it does. A Try the moves button, and Skip to the fight." /></td>
-    <td valign="top"><img src="assets/screens/phone-fight.jpg" width="100%" alt="The fight on a phone: FIVE O'CLOCK, level 1, with a full health bar and five hearts, holding a fan of invitations." /></td>
+    <td valign="top"><img src="assets/screens/phone-fight.jpg" width="100%" alt="The fight on a phone: FIVE O'CLOCK drops brass staplers and sends a glowing ring across the table. The Big shot button is one third full, and a pause button sits top right." /></td>
   </tr>
 </table>
 
