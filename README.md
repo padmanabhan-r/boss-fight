@@ -237,7 +237,7 @@ before Hedra made those too.
 | **Sounds** with Hedra's sound-effect and music models | Seven noises written for this character, each cut to the length the fight needs, and a one-minute instrumental tune that loops | A popcorn bucket pops when it lands. Every boss has its own battle music |
 | **Says when it is done** with a signed webhook | Every job is sent with our own address. Hedra posts there when it finishes, and the ed25519 signature is checked before anything is believed ([`convex/http.ts`](convex/http.ts), [`cook/hedra.ts`](cook/hedra.ts)) | A piece lands the moment it is ready, and no one can fake one |
 | **Thinks ahead** with the writer again | Before anything is drawn, it is asked which famous character this one might drift towards. If there is one, the entrance is filmed a different way, from the finished monster ([`cook/recipe.ts`](cook/recipe.ts)) | Your character stays your own |
-| **Bills each job** | The real cost of every piece is saved beside it. An empty wallet stops the work at once | We know what a boss really costs: $0.80 for FIVE O'CLOCK's pictures, films and voice, about 70 cents more for its sounds |
+| **Bills each job** | The real cost of every piece is saved beside it. An empty wallet stops the work at once | We know what a boss really costs. FIVE O'CLOCK: $0.80 for its pictures, films and voice, and $0.69 for its tune and seven noises |
 
 ### Convex: the workshop that keeps every piece moving
 

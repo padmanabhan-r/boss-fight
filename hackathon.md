@@ -11,41 +11,49 @@
 - **Partner stack:** convex, workos, assemblyai, sentry, hedra
 - **Convex features:** schema, tables, indexes, queries, realtime queries, mutations, actions, scheduled functions, transactions, file storage, file metadata, HTTP actions, registered components, typed environment variables
 - **Auth:** WorkOS
-- **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
+- **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo, minimax-speech-25-turbo-preview, and Hedra's sound-effect and music models, all through Hedra; assemblyai-stt-3-7
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-27T06:31:59Z
+- **Last updated:** 2026-12-27T12:15:36Z
 
 ## Partner evidence
 
 - **Convex:** runs the whole workshop, and there is no other server. Components are registered in
-  `convex/convex.config.ts:15`. Each picture, film and spoken line is its own scheduled job that starts when what it
-  needs is ready (`convex/bosses.ts:322`), is tried again if it fails (`convex/bosses.ts:371`) and is rescued if it goes
-  silent (`convex/bosses.ts:405`). Run side by side, 408 seconds of Hedra's work landed in 74. Finished files go into
-  Convex storage (`convex/make.ts:111`) and the page shows them live (`convex/bosses.ts:144`, `src/home.tsx:92`), even in
-  the middle of another fight (`src/main.ts:1027`). A transaction sets the money aside before Hedra is asked for a piece
-  (`convex/purse.ts:30`). The making-of page is a query over the jobs and the stored files' own timestamps
-  (`convex/bosses.ts:190`, `src/made.tsx:304`). Limits are in `convex/bosses.ts:23`, tables in `convex/schema.ts`, and
-  the site is served from the deployment in `convex/http.ts:5`.
+  `convex/convex.config.ts:15`. Each picture, film, spoken line, noise and the tune is its own scheduled job that starts
+  when what it needs is ready (`convex/bosses.ts:323`), is tried again if it fails (`convex/bosses.ts:403`) and is
+  rescued if it goes silent (`convex/bosses.ts:434`). Run side by side, 408 seconds of Hedra's work landed in 74. Hedra
+  says when a job is done by posting to an HTTP action (`convex/http.ts:7`); a Node action checks the signature
+  (`convex/make.ts:252`) and a scheduled job lands the piece (`convex/make.ts:227`), which also looks for itself if the
+  message never comes. Whichever arrives first claims the piece in a transaction (`convex/bosses.ts:363`), found by an
+  index on the job (`convex/schema.ts:48`). Finished files go into Convex storage (`convex/make.ts:124`) and the page
+  shows them live (`convex/bosses.ts:144`, `src/home.tsx:92`), even in the middle of another fight
+  (`src/main.ts:1027`). A transaction sets the money aside before Hedra is asked for a piece (`convex/purse.ts:34`).
+  The making-of page is a query over the jobs and the stored files' own timestamps (`convex/bosses.ts:190`,
+  `src/made.tsx:311`). Limits are in `convex/bosses.ts:23`, tables in `convex/schema.ts`, and the site is served from
+  the deployment in `convex/http.ts:23`.
 - **WorkOS:** players log in with AuthKit, through Convex's WorkOS integration: a checked email, or Google, Microsoft,
   GitHub or Apple. So a character belongs to one person. AuthKit is set up in `convex.json:10` and `src/home.tsx:393`,
   its tokens are accepted in `convex/auth.config.ts:8`, and Convex finds the player behind every request in
-  `convex/users.ts:5` before a character is made (`convex/bosses.ts:105`) or listed (`convex/bosses.ts:238`).
+  `convex/users.ts:5` before a character is made (`convex/bosses.ts:105`) or listed (`convex/bosses.ts:239`).
 - **AssemblyAI:** "Say it instead". The browser records up to ten seconds (`src/speak.tsx:28`), and a Convex action
   sends it to `https://api.assemblyai.com/v2/` with the `assemblyai-stt-3-7` model and returns the words
   (`convex/speak.ts:16`, `convex/speak.ts:40`).
 - **Sentry:** reports what breaks, with no names, words or voices in it. In the page with `@sentry/browser`
   (`src/watch.ts:5`), and in the workshop with `@sentry/node`, which says which part of which boss went wrong
-  (`convex/make.ts:28`, `convex/make.ts:43`).
-- **Hedra:** makes the monsters, 20 of the 30 pieces of each new boss: 6 pictures, 5 films and 9 spoken lines. Every
-  call goes to `https://api.hedra.com/v3` with `HEDRA_API_KEY` (`cook/hedra.ts:2`, `cook/hedra.ts:17`), with no SDK.
-  Four kinds of model are used. It writes the character as JSON (`cook/hedra.ts:102`), draws it (`cook/hedra.ts:71`),
-  films it (`cook/hedra.ts:85`) and gives it a voice (`cook/hedra.ts:99`). The puppet's picture is handed back to Hedra
-  (`cook/hedra.ts:39`) as the reference for its scenes (`convex/make.ts:145`) and as the first and last frame of each
-  fight film (`convex/make.ts:142`), so moves loop. The writer is asked a second time which famous character a design
-  might drift towards (`convex/make.ts:74`), and the entrance is then filmed another way (`cook/recipe.ts:45`). Each job
-  is followed to its end (`cook/hedra.ts:53`) and its real cost is kept beside the piece (`convex/bosses.ts:362`). The
-  jobs that use it are in `convex/make.ts`: the character at line 53, then pictures, voice and films from line 97. The
-  key is declared in `convex/convex.config.ts:9`.
+  (`convex/make.ts:41`, `convex/make.ts:56`).
+- **Hedra:** makes the monsters, 28 of the 30 pieces of each new boss: 6 pictures, 5 films, 9 spoken lines, 7 noises
+  and its tune. Every call goes to `https://api.hedra.com/v3` with `HEDRA_API_KEY` (`cook/hedra.ts:4`,
+  `cook/hedra.ts:23`), with no SDK. Six models are used. It writes the character as JSON (`cook/hedra.ts:175`), draws it
+  (`cook/hedra.ts:123`), films it (`cook/hedra.ts:139`), gives it a voice (`cook/hedra.ts:158`), its noises
+  (`cook/hedra.ts:162`) and its music (`cook/hedra.ts:166`). The puppet's picture is handed back to Hedra
+  (`cook/hedra.ts:45`) as the reference for its scenes (`convex/make.ts:150`) and as the first and last frame of each
+  fight film (`convex/make.ts:148`), so moves loop. The writer is asked a second time which famous character a design
+  might drift towards (`convex/make.ts:87`), and the entrance is then filmed another way (`cook/recipe.ts:45`). Each job
+  is sent with a webhook to the game's own address (`cook/hedra.ts:68`, `cook/hedra.ts:77`), and Hedra's ed25519
+  signature is checked with its published key before the result is believed (`cook/hedra.ts:96`,
+  `cook/hedra.ts:111`, tested in `test/hedra.test.ts`). The result and its real cost are read from the job
+  (`cook/hedra.ts:84`) and kept beside the piece (`convex/bosses.ts:394`). The jobs that use it are in
+  `convex/make.ts`: the character at line 77, then what to ask for each piece from line 132. The key is declared in
+  `convex/convex.config.ts:9`.
 
 ## Log
 
@@ -179,3 +187,10 @@ Opening films and the table picture are lighter to download (`public/bosses/`, `
 ### 2026-12-27 - 2d6fdbe
 Bosses no longer have a bright line around them. Each edge keeps its own cloth, paper or metal, lit by the room
 (`src/film.ts`). On the title screen, pressing a key shows a clear ring around "Tap to start" (`src/title.ts`).
+
+### 2026-12-27 - db3ad52
+Every sound of a new boss now comes from Hedra too: seven noises written for that character and a one-minute instrumental
+tune, each its own job, so one bad noise is made again alone. Hedra now posts to the game when each job is done, and the
+signature is checked against Hedra's key before anything is believed; Convex still looks for itself if a message is lost.
+Tried on FIVE O'CLOCK: all eight sounds landed by Hedra's message, the slowest in 9 seconds, for $0.69 (`cook/hedra.ts`,
+`convex/make.ts`, `convex/http.ts`, `convex/bosses.ts`, `test/hedra.test.ts`).
