@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo, minimax-speech-25-turbo-preview, and Hedra's sound-effect and music models, all through Hedra; assemblyai-stt-3-7
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-27T13:34:44Z
+- **Last updated:** 2026-12-27T15:08:09Z
 
 ## Partner evidence
 
@@ -201,3 +201,6 @@ ties the painted room, the table and the filmed boss together, the boss shows a 
 fire sparks cool from white-yellow to red as they die. Each touch can be switched off from the address (`?look=-mirror`),
 and a phone that falls behind drops them before the picture gets softer; `#fps` shows the speed. Together they cost about
 1 ms a frame (`src/look.ts`, `src/main.ts`, `src/film.ts`, `src/bits.ts`, `src/arena.ts`, `src/rules.ts`).
+
+### 2026-12-27 - 9067868
+A new demo video shows the fight as it looks now: https://www.youtube.com/watch?v=XTk_yU9hhpg (`README.md`).
