@@ -906,6 +906,13 @@ document.addEventListener('visibilitychange', () => {
 })
 
 // every picture
+/** `#fps` on the address shows how fast it runs, for testing on a phone. */
+const speed = location.hash.includes('fps')
+  ? document.body.appendChild(document.createElement('output'))
+  : null
+if (speed)
+  speed.style.cssText =
+    'position:fixed;left:8px;bottom:8px;z-index:99;font:12px system-ui;color:#fff;background:#000a;padding:4px 8px;border-radius:6px;pointer-events:none'
 const look = new T.Vector3(),
   fps = { n: 0, slow: 0, worst: 0 }
 let before = performance.now(),
@@ -932,6 +939,8 @@ function frame(now: number) {
     checked += real
     if (checked > 3) {
       checked = 0
+      if (speed)
+        speed.textContent = `${Math.round(1000 / avg)} fps · ${ratio.toFixed(2)}x · touches ${LOOK.grade ? 'on' : 'off'}`
       // Softer only while it helps: a phone that saves power runs at half speed whatever we draw.
       if (soft && avg > soft * 0.93) {
         ratio /= 0.82
@@ -940,10 +949,17 @@ function frame(now: number) {
       }
       soft = 0
       if (avg > 21 && !settled && ratio > 0.8) {
-        soft = avg
-        avg = 16
-        ratio *= 0.82
-        size()
+        if (LOOK.grade || LOOK.mirror) {
+          // the finishing touches go first, before the picture gets softer
+          LOOK.grade = LOOK.mirror = false
+          applyLook()
+          avg = 16
+        } else {
+          soft = avg
+          avg = 16
+          ratio *= 0.82
+          size()
+        }
       }
     }
   }
