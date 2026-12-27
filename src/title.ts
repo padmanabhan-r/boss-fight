@@ -2,6 +2,8 @@
 const files = ['thud', 'begin', 'tick', 'theme'] as const,
   raw = new Map(files.map((n) => [n, fetch(`/title/${n}.mp3`).then((r) => r.arrayBuffer())])),
   buf = new Map<string, AudioBuffer>()
+// A sound that never arrives is only missing. `wake` skips it, so it is not worth a report.
+for (const p of raw.values()) p.catch(() => {})
 const LOUD = { thud: 1.6, begin: 0.55, tick: 0.3, theme: 0.34 }
 let ctx: AudioContext | null = null,
   all: GainNode,

@@ -4,7 +4,8 @@ import * as Sentry from '@sentry/browser'
 const dsn = 'https://f53b3cd2b6c451f4f12795474bd25246@o4512628133724160.ingest.us.sentry.io/4512628137000963'
 Sentry.init({
   dsn,
-  enabled: !/^(localhost|127\.|\[::1\])/.test(location.hostname),
+  // Only people's browsers report. Robots and test runs say so themselves.
+  enabled: !navigator.webdriver && !/^(localhost|127\.|\[::1\])/.test(location.hostname),
   dataCollection: {
     userInfo: false,
     cookies: false,
