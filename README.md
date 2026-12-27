@@ -301,6 +301,7 @@ one by one from Convex's own records, add up to 408 seconds.
 | Page opened to ready to fight | Live site, laptop size | 8.5 seconds, 3.7 MB |
 | A whole fight: entrance, comeback, win, level 2 | Local build, 1280 x 720 | Won in about 55 seconds; 3 slow frames out of 3,933; no errors |
 | The practice, start to finish | Local build, 393 x 852 with touch | 22 seconds, no errors |
+| The finishing touches, all on against all off | Local build, Apple M6, frame cap off | About 0.3 ms more a frame at laptop size and 1 ms at phone size, against the 16.7 ms a frame can take at 60 fps; 60 fps with the cap on |
 | A recorded sentence turned into words | Live site | About 3 seconds, every word right |
 
 **Is it fair?** The rules run without any drawing, so whole fights can be played by simulated players
@@ -334,6 +335,7 @@ answer when the budget runs out (`npm test`).
 | Hosting | `@convex-dev/static-hosting` (`convex/http.ts`) | The game is served from the Convex deployment itself |
 | The fight's rules | Own code (`src/rules.ts`, `src/boss.ts`) | Runs 120 steps a second with no drawing in it, so it can be tested and played by simulated players |
 | The film on stage | three.js and own shaders (`src/film.ts`, `src/arena.ts`) | Removes the background, lights the boss, and cuts it into a 20 by 12 grid of pieces that burst and come back |
+| The finishing touches | three.js and own shaders (`src/look.ts`, `src/main.ts`, `src/film.ts`, `src/bits.ts`) | One colour grade over the room, the boss's faint reflection in the table, sparks that cool as they fly, and fallen things that settle before they fade. Each can be switched off from the address (`?look=-mirror`), and a phone that falls behind drops them first |
 | When things break | Sentry (`src/watch.ts`, `convex/make.ts`) | Reports errors with no names, words or voices in them |
 
 ## Run it yourself
