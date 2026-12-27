@@ -98,10 +98,10 @@ live from Convex, and see [how it was made](https://affable-wombat-185.convex.si
 2. Press **Fight it**. How to play comes first, then a short practice, then the real thing. You can skip straight to the
    fight.
 
-| | Move | Jump | Dodge | Big shot |
-|---|---|---|---|---|
-| **Laptop** | Arrow keys or WASD | Space | Q or Shift | E, or click |
-| **Phone** | Drag on the left | Jump | Dodge | Big shot |
+| | Move | Jump | Dodge | Big shot | Pause |
+|---|---|---|---|---|---|
+| **Laptop** | Arrow keys or WASD | Space | Q or Shift | E, or click | Esc or P |
+| **Phone** | Drag on the left | Jump | Dodge | Big shot | Top right |
 
 Your match fires on its own. Get past three attacks and your big shot is loaded.
 

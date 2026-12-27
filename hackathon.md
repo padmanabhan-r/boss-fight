@@ -22,7 +22,7 @@
   needs is ready (`convex/bosses.ts:298`), is tried again if it fails (`convex/bosses.ts:347`) and is rescued if it goes
   silent (`convex/bosses.ts:381`). Run side by side, 408 seconds of Hedra's work landed in 74. Finished files go into
   Convex storage (`convex/make.ts:93`) and the page shows them live (`convex/bosses.ts:136`, `src/home.tsx:91`), even in
-  the middle of another fight (`src/main.ts:947`). A transaction sets the money aside before Hedra is asked for a piece
+  the middle of another fight (`src/main.ts:997`). A transaction sets the money aside before Hedra is asked for a piece
   (`convex/purse.ts:30`). The making-of page is a query over the jobs and the stored files' own timestamps
   (`convex/bosses.ts:182`, `src/made.tsx:304`). Limits are in `convex/bosses.ts:21`, tables in `convex/schema.ts`, and
   the site is served from the deployment in `convex/http.ts:5`.
@@ -156,3 +156,7 @@ card. SPUD HOPPER's defeat no longer brings in two extra potatoes (`src/film.ts`
 ### 2026-12-27 - 8580181
 A boss is awake on the front page, one press from a fight, with no login. The page no longer jumps as it loads
 (`src/home.tsx`, `src/cut.tsx`).
+
+### 2026-12-27 - 47de7d5
+A fight can be paused with Esc, P or the button in the corner, and pauses by itself when you leave the tab. The big shot fills in
+three parts as you get past attacks (`src/main.ts`, `src/film.ts`, `src/style.css`).

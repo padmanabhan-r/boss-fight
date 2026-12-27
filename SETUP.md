@@ -65,10 +65,10 @@ whatever is using 5173 and start again.
 3. Press **Fight it**. The first time, **How to play** shows the moves, then a short practice lets you try them.
 4. Beat it, and level 2 is waiting.
 
-| | Move | Jump | Dodge | Big shot | Again |
-|---|---|---|---|---|---|
-| **Laptop** | Arrow keys or WASD | Space | Q or Shift | E, or click | R |
-| **Phone** | Drag on the left | Jump | Dodge | Big shot | Fight again |
+| | Move | Jump | Dodge | Big shot | Pause | Again |
+|---|---|---|---|---|---|---|
+| **Laptop** | Arrow keys or WASD | Space | Q or Shift | E, or click | Esc or P | R |
+| **Phone** | Drag on the left | Jump | Dodge | Big shot | Top right | Fight again |
 
 ## 5. Make your own characters (optional, costs money)
 
