@@ -195,10 +195,15 @@ export function opening() {
       calm ? 0 : 170,
     )
   }
+  // Nothing under the opening can be reached with the Tab key until it has gone.
+  const behind = (off: boolean) => {
+    for (const id of ['home', 'start']) document.getElementById(id)?.toggleAttribute('inert', off)
+  }
   // Browsers stay silent until a press, so the name waits for the tap and lands with its sound.
   const leave = () => {
       document.documentElement.classList.remove('held')
       bits?.stop()
+      behind(false)
       el.remove()
     },
     ready = el
@@ -206,6 +211,7 @@ export function opening() {
       .decode()
       .catch(() => {})
   el.classList.add('ready')
+  behind(true)
   let gone = false
   el.onclick = () => {
     if (gone) {

@@ -59,6 +59,11 @@ function level0(b: AudioBuffer, n: string) {
 }
 /** Sound was switched off on the front page. */
 export const silent = () => localStorage.getItem('sound') === 'off'
+/** Switch the sound off, or on again, from inside a fight. */
+export function hush(off: boolean) {
+  localStorage.setItem('sound', off ? 'off' : 'on')
+  if (ctx) out.gain.value = off ? 0 : 0.5
+}
 /** Browsers allow sound only after a press, so this runs from the first one. */
 export function wake() {
   if (ctx) {

@@ -242,6 +242,15 @@ void main(){float h=max(0.,v.y-.09);vec2 q=px*(2.+30.*h);
       setTimeout(show, 400)
     } else setTimeout(show, 60)
   }
+  private held: HTMLVideoElement[] = []
+  /** Stop on this picture, or carry on from it. */
+  hold(on: boolean) {
+    if (on) this.held = [...this.films.values()].map((f) => f.el).filter((el) => !el.paused && !el.ended)
+    for (const el of this.held)
+      if (on) el.pause()
+      else void el.play().catch(() => {})
+    if (!on) this.held = []
+  }
   /** Beaten, then not: it springs back up out of its own heap. */
   spring() {
     if (this.falling) {

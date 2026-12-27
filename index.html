@@ -54,9 +54,16 @@
     </div>
     <div id="boom" hidden></div>
     <button id="skip" hidden>Skip</button>
+    <button id="rest" aria-label="Pause" hidden><i></i><i></i></button>
     <div id="pad" hidden>
       <div id="stick"><i></i></div>
-      <button id="bjump">Jump</button><button id="bdash">Dodge</button><button id="bbig">Big shot</button>
+      <button id="bjump">Jump</button><button id="bdash">Dodge</button
+      ><button id="bbig">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" pathLength="99" />
+          <circle cx="50" cy="50" r="46" pathLength="99" /></svg
+        >Big shot
+      </button>
     </div>
     <main id="start" hidden>
       <div class="words">
@@ -83,6 +90,17 @@
         <p>That was the practice. Now the real one.</p>
         <h1 id="fightname"></h1>
         <button id="real">Start the fight</button>
+      </div>
+    </main>
+    <main id="paused" hidden>
+      <div class="words">
+        <h1>Paused</h1>
+        <p id="ptext"></p>
+        <button id="on">Keep fighting</button>
+        <nav>
+          <a href="#" id="over">Start again</a><a href="#" id="quiet">Turn sound off</a
+          ><a href="/">Fight another</a>
+        </nav>
       </div>
     </main>
     <main id="end" hidden>

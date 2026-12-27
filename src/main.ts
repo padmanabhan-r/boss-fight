@@ -16,7 +16,7 @@ import { BossFilm, whole } from './film'
 import { Hero } from './hero'
 import { CHARGE, fight, FOOT, HEARTS, type Ev, type Fight, type Keys } from './rules'
 import { practice, PRACTICE, SPOTS, type Step } from './practice'
-import { level, loadSounds, play, say, silent, sleep, startMusic, stopMusic, wake } from './sound'
+import { hush, level, loadSounds, play, say, silent, sleep, startMusic, stopMusic, wake } from './sound'
 
 const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E
 const touch = matchMedia('(pointer:coarse)').matches,
@@ -122,6 +122,11 @@ const MOVE: Record<string, [number, number]> = {
   ArrowRight: [1, 0],
 }
 addEventListener('keydown', (e) => {
+  if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+    rest(!resting)
+    return
+  }
+  if (resting) return // the keys belong to the pause page
   if (e.code in MOVE || e.code === 'Space') {
     if (mode === 'fight') e.preventDefault()
   }
@@ -142,7 +147,7 @@ $('game').addEventListener('pointerdown', (e) => {
 const stick = { id: -1, x0: 0, y0: 0, x: 0, z: 0 },
   knob = $('stick')
 addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'mouse' || mode !== 'fight') return
+  if (e.pointerType === 'mouse' || mode !== 'fight' || resting) return
   if (e.clientX > innerWidth * 0.6) {
     dashAsk = 0.14
     return
@@ -194,9 +199,10 @@ function tooSoon(dodge: boolean, big: boolean) {
   if (f.g.state !== 'fight' || !((dodge && h.cool > 0.14) || (big && h.charge < CHARGE))) return
   play('ding', 0.22, 0.55, 0.15)
   if (big) {
-    $('load').classList.remove('no')
-    void $('load').offsetWidth
-    $('load').classList.add('no')
+    const el = $(touch ? 'bbig' : 'load')
+    el.classList.remove('no')
+    void el.offsetWidth
+    el.classList.add('no')
   }
 }
 // what the screen says
@@ -225,8 +231,44 @@ function show() {
   const k = f.g.hp / f.g.max
   $('hp').style.transform = $('ghost').style.transform = `scaleX(${k})`
   const full = h.charge >= CHARGE
-  $('loadword').textContent = full && !touch ? 'E' : ''
+  $('load').classList.toggle('full', full)
+  $('loadword').textContent = full ? 'Press E' : 'Big shot'
   $('bbig').classList.toggle('on', full)
+  $('bbig').dataset.n = String(Math.min(CHARGE, h.charge))
+}
+
+// a rest in the middle of a fight
+let resting = false,
+  soon: { wait: number; go: () => void }[] = []
+/** Do this later in the fight. A pause holds it back, and a new fight forgets it. */
+const later = (wait: number, go: () => void) => soon.push({ wait, go })
+function rest(on: boolean) {
+  if (on === resting || (on && (mode !== 'fight' || lesson || !['fight', 'down'].includes(f.g.state)))) return
+  resting = on
+  film.hold(on)
+  sleep(on || document.hidden)
+  down.clear()
+  jumpAsk = dashAsk = bigAsk = 0
+  $('paused').hidden = !on
+  $('rest').hidden = on
+  $('pad').hidden = on || !touch
+  if (!on) return
+  $('ptext').textContent = `${boss.name} can wait. It isn't happy about it.`
+  $('quiet').textContent = silent() ? 'Turn sound on' : 'Turn sound off'
+  $('on').focus({ preventScroll: true })
+}
+$('rest').onclick = () => rest(true)
+$('rest').onpointerdown = (e) => e.stopPropagation()
+$('on').onclick = () => rest(false)
+$('over').onclick = (e) => {
+  e.preventDefault()
+  rest(false)
+  begin()
+}
+$('quiet').onclick = (e) => {
+  e.preventDefault()
+  hush(!silent())
+  $('quiet').textContent = silent() ? 'Turn sound on' : 'Turn sound off'
 }
 
 // making it felt
@@ -357,12 +399,10 @@ function feel(e: Ev) {
       play('wind', 0.6)
       {
         const a = f.g.hands.at(-1)!
-        setTimeout(() => {
-          if (mode === 'fight') {
-            play('swing', 0.95)
-            shake(0.25)
-          }
-        }, a.warn * 1000)
+        later(a.warn, () => {
+          play('swing', 0.95)
+          shake(0.25)
+        })
       }
       break
     case 'land':
@@ -409,6 +449,7 @@ function feel(e: Ev) {
       show()
       break
     case 'won':
+      $('rest').hidden = true
       film.play('die')
       film.flash = 1
       slow = 0.25
@@ -425,6 +466,7 @@ function feel(e: Ev) {
       show()
       break
     case 'lost':
+      $('rest').hidden = true
       slow = 0.35
       stopMusic(1)
       film.play('ring')
@@ -459,7 +501,7 @@ function finish(won: boolean) {
   mode = 'end'
   losses = won ? 0 : losses + 1
   beat = won
-  $('hud').hidden = $('pad').hidden = true
+  $('hud').hidden = $('pad').hidden = $('rest').hidden = true
   $('end').hidden = false
   const n = f.g.taken,
     s = Math.round(f.g.t - f.g.since) // the clock stops at the last blow, not after the collapse
@@ -650,8 +692,9 @@ function teach(real: number) {
 function begin() {
   $('start').hidden = $('end').hidden = $('card').hidden = $('enter').hidden = $('skip').hidden = true
   $<HTMLVideoElement>('enter').pause()
-  $('hud').hidden = false
+  $('hud').hidden = $('rest').hidden = false
   $('pad').hidden = !touch
+  soon = []
   f = fight(ease(angrier(boss, lv), losses), (Math.random() * 1e9) | 0)
   mode = 'fight'
   slow = 1
@@ -794,7 +837,8 @@ $('first').onclick = (e) => {
   if (!go.disabled) go.textContent = 'Fight it'
 }
 document.addEventListener('visibilitychange', () => {
-  sleep(document.hidden)
+  if (document.hidden) rest(true) // nobody should lose to another tab
+  sleep(document.hidden || resting)
   acc = 0
 })
 
@@ -811,6 +855,10 @@ function frame(now: number) {
   const real = Math.min(0.05, (now - before) / 1000),
     ms = now - before
   before = now
+  if (resting) {
+    comp.render(0)
+    return
+  }
   t += real
   if (mode === 'fight' && ms < 250) {
     // a longer gap is somebody looking at another tab
@@ -872,16 +920,18 @@ function frame(now: number) {
       }
     }
     if (lesson) teach(real)
+    if (mode === 'fight') {
+      for (const s of soon) if ((s.wait -= real) <= 0) s.go()
+      soon = soon.filter((s) => s.wait > 0)
+    }
     if (f.g.state === 'down' && !rose && f.g.since > 3.4) {
       rose = true
       say('nine')
       play('wind', 0.9, 0.7)
-      setTimeout(() => {
-        if (mode === 'fight') {
-          film.spring()
-          shake(0.5)
-        }
-      }, 1700)
+      later(1.7, () => {
+        film.spring()
+        shake(0.5)
+      })
     }
   }
   const h = f.g.hero,
