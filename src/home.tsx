@@ -61,7 +61,7 @@ function Waiting({ own }: { own?: One }) {
   const made = useQuery(api.bosses.get, own ? { slug: own.slug } : 'skip'),
     src = own ? made?.files.still : '/bosses/five-oclock/still.webp'
   return (
-    <a className="waiting" href={`/?boss=${own?.slug ?? 'five-oclock'}`}>
+    <div className="waiting">
       <span className="alive">
         {src && (
           <Cut
@@ -74,9 +74,11 @@ function Waiting({ own }: { own?: One }) {
       <span>
         <b>{own?.name ?? "FIVE O'CLOCK"}</b>
         <i>{own?.words ?? OURS[0][2]}</i>
-        <span className="button">{own ? 'Fight yours' : 'Fight it now'}</span>
+        <a className="button" href={`/?boss=${own?.slug ?? 'five-oclock'}`}>
+          {own ? 'Fight yours' : 'Fight it now'}
+        </a>
       </span>
-    </a>
+    </div>
   )
 }
 const STEPS = [
