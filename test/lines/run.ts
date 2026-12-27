@@ -1,5 +1,5 @@
 // Runs every line in lines.ts and unfit.ts through the writing step once, and through the simple list, and saves what came back.
-//   npx convex run purse:allow '{"names":["sheet"],"cents":40}'   one cent a line, and it cannot go over
+//   npx convex run purse:allow '{"names":["sheet"],"cents":48}'   one cent a line, and it cannot go over
 //   node test/lines/run.ts
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'

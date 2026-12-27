@@ -99,14 +99,14 @@ export async function film(prompt: string, start: Buffer, end: Buffer | null, sh
 export const speak = (voice: string, text: string) =>
   job(SPEECH, { text, voice_id: voice, stability: 0.3, language: 'en' }, 1500)
 /** Never repeated here: every answer is a new bill. */
-export async function write(prompt: string, most = 9000): Promise<string> {
+export async function write(prompt: string, most = 9000, temperature = 0.9): Promise<string> {
   const r = (await (
     await post(
       '/chat/completions',
       {
         model: WRITER,
         messages: [{ role: 'user', content: prompt }],
-        temperature: 0.9,
+        temperature,
         max_tokens: most,
         reasoning_effort: 'low',
         response_format: { type: 'json_object' },

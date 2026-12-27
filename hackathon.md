@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** glm-5.3-flash, gpt-image-2.5-flare, minimax-h3-max-turbo and minimax-speech-25-turbo-preview, all through Hedra; assemblyai-stt-3-7; a sound generator for noises and music
 - **Started:** 2026-12-26T02:42:43Z
-- **Last updated:** 2026-12-27T03:05:13Z
+- **Last updated:** 2026-12-27T05:02:35Z
 
 ## Partner evidence
 
@@ -21,7 +21,7 @@
   `convex/convex.config.ts:15`. Each picture, film and spoken line is its own scheduled job that starts when what it
   needs is ready (`convex/bosses.ts:322`), is tried again if it fails (`convex/bosses.ts:371`) and is rescued if it goes
   silent (`convex/bosses.ts:405`). Run side by side, 408 seconds of Hedra's work landed in 74. Finished files go into
-  Convex storage (`convex/make.ts:109`) and the page shows them live (`convex/bosses.ts:144`, `src/home.tsx:92`), even in
+  Convex storage (`convex/make.ts:111`) and the page shows them live (`convex/bosses.ts:144`, `src/home.tsx:92`), even in
   the middle of another fight (`src/main.ts:997`). A transaction sets the money aside before Hedra is asked for a piece
   (`convex/purse.ts:30`). The making-of page is a query over the jobs and the stored files' own timestamps
   (`convex/bosses.ts:190`, `src/made.tsx:304`). Limits are in `convex/bosses.ts:23`, tables in `convex/schema.ts`, and
@@ -40,8 +40,8 @@
   call goes to `https://api.hedra.com/v3` with `HEDRA_API_KEY` (`cook/hedra.ts:2`, `cook/hedra.ts:17`), with no SDK.
   Four kinds of model are used. It writes the character as JSON (`cook/hedra.ts:102`), draws it (`cook/hedra.ts:71`),
   films it (`cook/hedra.ts:85`) and gives it a voice (`cook/hedra.ts:99`). The puppet's picture is handed back to Hedra
-  (`cook/hedra.ts:39`) as the reference for its scenes (`convex/make.ts:143`) and as the first and last frame of each
-  fight film (`convex/make.ts:140`), so moves loop. The writer is asked a second time which famous character a design
+  (`cook/hedra.ts:39`) as the reference for its scenes (`convex/make.ts:145`) and as the first and last frame of each
+  fight film (`convex/make.ts:142`), so moves loop. The writer is asked a second time which famous character a design
   might drift towards (`convex/make.ts:74`), and the entrance is then filmed another way (`cook/recipe.ts:45`). Each job
   is followed to its end (`cook/hedra.ts:53`) and its real cost is kept beside the piece (`convex/bosses.ts:362`). The
   jobs that use it are in `convex/make.ts`: the character at line 53, then pictures, voice and films from line 97. The
@@ -164,3 +164,9 @@ three parts as you get past attacks (`src/main.ts`, `src/film.ts`, `src/style.cs
 ### 2026-12-27 - cc457e3
 Once you have made your character, the front page shows it awake and ready, says each player gets one while this is a trial, and
 says who to ask for another (`src/home.tsx`, `src/cut.tsx`).
+
+### 2026-12-27 - a67a202
+A character has to be fit for a family game. Rude words are turned down for free, the writer refuses cruelty, gore and real
+tragedies as well as real people, and a second reading judges the line and the writing before anything is drawn. Tried on 46
+typed lines: 26 of 26 bad ones refused, 19 of 20 good ones made (`cook/rude.ts`, `cook/sheet.ts`, `test/lines/results.json`).
+Bosses made by players now have their own section on the front page (`src/home.tsx`).

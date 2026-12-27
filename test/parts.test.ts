@@ -50,7 +50,9 @@ test('rude lines are turned down, in disguise too, and silly ones are not', () =
 test('the second reading sees the line and the writing, and only a clear yes is a yes', () => {
   const asked = askFit({ words: 'a teapot', name: 'POURNADO', lines: { rise: 'TEA TIME' } } as Sheet)
   for (const w of ['a teapot', 'POURNADO', 'TEA TIME']) expect(asked).toContain(w)
-  expect(readFit('{"fit":true}')).toBe(true)
-  for (const no of ['{"fit":false}', '{"fit":"true"}', '{}']) expect(readFit(no), no).toBe(false)
+  expect(readFit('{"line":true,"writing":true}')).toBe('yes')
+  expect(readFit('{"line":true,"writing":false}')).toBe('again')
+  for (const no of ['{"line":false,"writing":true}', '{"line":"true","writing":true}', '{}'])
+    expect(readFit(no), no).toBe('no')
   expect(() => readFit('sure, looks fine')).toThrow()
 })

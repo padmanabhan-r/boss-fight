@@ -71,8 +71,10 @@ export const write = internalAction({
       if ('refuse' in s)
         await ctx.runMutation(internal.bosses.stop, { boss: a.boss, status: 'refused', note: s.refuse })
       else {
-        const [fit, avoid] = await Promise.all([writer(askFit(s), 4000), writer(askAvoid(s.short), 4000)])
-        if (!readFit(fit))
+        const [fit, avoid] = await Promise.all([writer(askFit(s), 4000, 0), writer(askAvoid(s.short), 4000)])
+        const verdict = readFit(fit)
+        if (verdict === 'again') throw new Error('the writing was not fit')
+        if (verdict === 'no')
           await ctx.runMutation(internal.bosses.stop, { boss: a.boss, status: 'refused', note: UNFIT })
         else
           await ctx.runMutation(internal.bosses.begin, {
