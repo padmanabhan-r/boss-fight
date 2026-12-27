@@ -24,6 +24,8 @@ const OURS = [
   ['popcorn', 'KERNEL KHAN', 'a popcorn tub with a wand, a wizard hat and a snake-like tail'],
   ['clock', 'OLD SIX A.M.', 'my alarm clock'],
 ] as const
+/** The boss whose making is on show, and its address. */
+const SHOWN = { slug: 'php8kmfz', name: 'AUNT-O-MATIC 3000' }
 const IDEAS = [
   'a teapot who gossips about everyone',
   'a seagull who wants my chips',
@@ -169,6 +171,9 @@ function Home() {
     <div className="page">
       <header>
         <img className="mark" src="/title/logo.webp" alt="Boss Fight" />
+        <a className="plain making-of" href={`/?made=${SHOWN.slug}`}>
+          How it's made
+        </a>
         <Sound />
         {!isLoading &&
           (isAuthenticated ? (
@@ -302,6 +307,9 @@ function Home() {
       )}
       <section>
         <h2>Ready to fight</h2>
+        <p className="ask">
+          <a href={`/?made=${SHOWN.slug}`}>See how {SHOWN.name} was made</a>, from one line, in 74 seconds.
+        </p>
         <div className="line">
           {all
             ?.filter((b) => !mine?.bosses.some((m) => m.slug === b.slug))

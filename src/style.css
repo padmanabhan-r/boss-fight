@@ -532,6 +532,19 @@ button:disabled {
   align-items: center;
   margin-top: 16px;
 }
+.page .ask a {
+  color: var(--amber);
+  text-underline-offset: 4px;
+}
+.page .ask a:hover {
+  color: var(--cream);
+}
+.page .ask a:focus-visible,
+.page a.plain:focus-visible {
+  outline: 4px solid var(--amber);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
 .page .plain {
   background: none;
   color: var(--cream);
@@ -857,6 +870,9 @@ html.held {
   white-space: nowrap;
 }
 @media (max-width: 480px) {
+  .page header .making-of {
+    display: none; /* the same link stands above the list, and the logo needs the room */
+  }
   .page header {
     gap: 10px;
   }

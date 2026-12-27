@@ -33,7 +33,7 @@ You should see npm finish with `added … packages`. A warning about install scr
 npm test
 ```
 
-You should see `Tests  48 passed (48)`. This needs no accounts.
+You should see `Tests  49 passed (49)`. This needs no accounts.
 
 ## 3. Start the backend
 

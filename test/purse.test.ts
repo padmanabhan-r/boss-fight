@@ -167,3 +167,20 @@ test('a rush of spoken lines closes speaking for minutes, not for the day', asyn
   vi.advanceTimersByTime(6 * 60_000)
   expect(await say()).toBe(true)
 })
+
+test('how a boss was made is shown once it is ready, with the time of every piece', async () => {
+  const t = await world(1000)
+  await begun(t)
+  const boss = await newest(t)
+  expect(await t.query(api.bosses.made, { slug: boss.slug })).toBeNull()
+  vi.advanceTimersByTime(5000)
+  await finish(t, 'still')
+  await t.run((ctx) => ctx.db.patch('bosses', boss._id, { status: 'ready' }))
+  const m = (await t.query(api.bosses.made, { slug: boss.slug }))!,
+    piece = (n: string) => m.parts.find((p) => p.name === n)!
+  expect(m.words).toBe('a teapot')
+  expect(piece('still').from).toBeLessThan(piece('still').to!)
+  expect(piece('still').url).toBeTruthy()
+  expect(piece('scene1').url).toBeNull() // the full-size scenes are never handed out
+  expect(await t.query(api.bosses.made, { slug: 'nobody' })).toBeNull()
+})

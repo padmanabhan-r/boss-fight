@@ -19,14 +19,14 @@
 
 - **Convex:** runs the whole workshop. Components are registered in `convex/convex.config.ts:15`.
   Each picture, film and sound is its own scheduled job that starts when what it needs is ready
-  (`convex/bosses.ts:268`), is tried again if it fails (`convex/bosses.ts:317`) and is rescued if it goes silent
-  (`convex/bosses.ts:351`). Finished files go into Convex storage (`convex/make.ts:93`) and the page counts them live
-  (`convex/bosses.ts:136`, `src/home.tsx:63`). A transaction guards every purchase (`convex/purse.ts:30`). Limits are in `convex/bosses.ts:21`, tables in `convex/schema.ts`, and the site is served from the
+  (`convex/bosses.ts:298`), is tried again if it fails (`convex/bosses.ts:347`) and is rescued if it goes silent
+  (`convex/bosses.ts:381`). Finished files go into Convex storage (`convex/make.ts:93`) and the page counts them live
+  (`convex/bosses.ts:136`, `src/home.tsx:65`). A transaction guards every purchase (`convex/purse.ts:30`). Limits are in `convex/bosses.ts:21`, tables in `convex/schema.ts`, and the site is served from the
   deployment in `convex/http.ts:5`.
 - **WorkOS:** players log in with AuthKit, through Convex's WorkOS integration: a checked email, or Google, Microsoft, GitHub or Apple. So a
   character belongs to one person. AuthKit is set up in `convex.json:13`
-  and `src/home.tsx:332`, its tokens are accepted in `convex/auth.config.ts:8`, and Convex finds the player behind every
-  request in `convex/users.ts:5` before a character is made (`convex/bosses.ts:98`) or listed (`convex/bosses.ts:198`).
+  and `src/home.tsx:340`, its tokens are accepted in `convex/auth.config.ts:8`, and Convex finds the player behind every
+  request in `convex/users.ts:5` before a character is made (`convex/bosses.ts:98`) or listed (`convex/bosses.ts:228`).
 - **AssemblyAI:** "Say it instead". The browser records up to ten seconds (`src/speak.tsx:28`), and a Convex action sends it to
   `https://api.assemblyai.com/v2/` with the `assemblyai-stt-3-7` model and returns the words
   (`convex/speak.ts:16`, `convex/speak.ts:40`).

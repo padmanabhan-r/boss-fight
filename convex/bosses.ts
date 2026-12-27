@@ -178,6 +178,36 @@ export const get = query({
     }
   },
 })
+/** How a finished boss was made: every piece, when it was started and when it landed, in seconds from the typed line. */
+export const made = query({
+  args: { slug: v.string() },
+  handler: async (ctx, { slug }) => {
+    const b = await bySlug(ctx, slug)
+    if (b?.status !== 'ready' || !b.sheet) return null
+    const s = JSON.parse(b.sheet) as Sheet,
+      after = (t: number) => (t - b._creationTime) / 1000,
+      parts = await partsOf(ctx, b._id)
+    return {
+      ...(await shown(ctx, b)),
+      lines: s.lines,
+      throws: s.throws,
+      falls: s.falls,
+      swings: s.swings,
+      dollars: parts.reduce((sum, p) => sum + (p.cost ?? 0), 0),
+      parts: await Promise.all(
+        parts.map(async (p) => {
+          const kept = p.file && (await ctx.db.system.get('_storage', p.file))
+          return {
+            name: p.name,
+            from: p.since ? after(p.since) : null, // a small copy is never started, it comes with its scene
+            to: kept ? after(kept._creationTime) : null,
+            url: p.file && !WORKING.includes(p.name) ? await ctx.storage.getUrl(p.file) : null,
+          }
+        }),
+      ),
+    }
+  },
+})
 /** The newest bosses that are ready to fight. */
 export const latest = query({
   args: {},

@@ -17,10 +17,12 @@ function sorry(e: unknown) {
   go.onclick = () => location.reload()
 }
 // A link to a boss opens its fight, and "Fight another" from there goes straight to the list. Everything else opens the front page.
-if (new URLSearchParams(location.search).get('boss')) {
+const asked = new URLSearchParams(location.search)
+if (asked.get('boss')) {
   sessionStorage.setItem('opened', '1')
   import('./main').catch(sorry)
-} else {
+} else if (asked.get('made')) void import('./made')
+else {
   if (!sessionStorage.getItem('opened'))
     new Image().src = `/title/${innerWidth / innerHeight < 0.75 ? 'tall' : 'wide'}.webp`
   void import('./home')

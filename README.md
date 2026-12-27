@@ -184,8 +184,11 @@ You shoot by yourself. Get past three attacks and your big shot is loaded.
 
 ## Inside the workshop
 
-One typed line becomes **30 pieces**. Hedra makes 22 of them: 8 pictures, 5 films and 9 spoken lines. The other 8 are 7
-noises and a tune.
+One typed line becomes **30 pieces**. Hedra makes 20 of them: 6 pictures, 5 films and 9 spoken lines. Then there are 7 noises,
+a tune, and small copies of two pictures so the page opens fast.
+
+**[See how AUNT-O-MATIC 3000 was made](https://affable-wombat-185.convex.site/?made=php8kmfz)**: the typed line, every
+piece at the second it landed, and the pictures, films and voice themselves. No login.
 
 ```mermaid
 flowchart LR
@@ -254,7 +257,7 @@ before anything is written (`cook/famous.ts`).
 
 A beginner wins level 1 about 3 times in 10 at first, 5 or 6 in 10 after one loss, and more than 7 in 10 after two.
 
-48 tests cover the rules, the levels, the practice, the character sheet and the money: one character each, no overspending, and a clear
+49 tests cover the rules, the levels, the practice, the character sheet and the money: one character each, no overspending, and a clear
 answer when the budget runs out (`npm test`).
 
 ## The tech, part by part
