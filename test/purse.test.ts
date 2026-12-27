@@ -184,3 +184,28 @@ test('how a boss was made is shown once it is ready, with the time of every piec
   expect(piece('scene1').url).toBeNull() // the full-size scenes are never handed out
   expect(await t.query(api.bosses.made, { slug: 'nobody' })).toBeNull()
 })
+test('a rude line costs nothing, not even a try', async () => {
+  const t = await world(500)
+  expect(await why(as(t, 'a').mutation(api.bosses.make, { words: 'a sexy lamp' }))).toMatch(
+    /fit for everyone/,
+  )
+  expect((await purse(t)).taken).toBe(0)
+  expect(await newest(t)).toBeNull()
+})
+test('a boss that is taken down is gone everywhere, and its maker does not get another', async () => {
+  const t = await world(500)
+  await begun(t)
+  const b = await newest(t)
+  await t.run((ctx) => ctx.db.patch(b._id, { status: 'ready' }))
+  expect(await t.query(api.bosses.latest, {})).toHaveLength(1)
+  await t.mutation(internal.bosses.hide, { slug: b.slug, hidden: true })
+  expect(await t.query(api.bosses.latest, {})).toHaveLength(0)
+  expect(await t.query(api.bosses.get, { slug: b.slug })).toBeNull()
+  expect(await t.query(api.bosses.made, { slug: b.slug })).toBeNull()
+  expect(await as(t, 'a').query(api.bosses.mine, {})).toEqual({ each: 0, bosses: [] })
+  expect(await why(as(t, 'a').mutation(api.bosses.make, { words: 'a teapot' }))).toMatch(
+    /made your character/,
+  )
+  await t.mutation(internal.bosses.hide, { slug: b.slug, hidden: false })
+  expect(await t.query(api.bosses.latest, {})).toHaveLength(1)
+})

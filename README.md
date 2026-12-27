@@ -176,7 +176,7 @@ Your match fires on its own. Get past three attacks and your big shot is loaded.
 
 **Five bosses come with the game, and the ones players create get their own shelf below. Fight any of them, with no login:**
 
-<img src="assets/screens/bosses.jpg" width="100%" alt="Ready to fight: AUNT-O-MATIC 3000, my old aunt, armed with a cooking ladle, keeps nagging me to meet the relatives; FIVE O'CLOCK, my boss books meetings at 5 on a Friday; SPUD HOPPER, a potato with chicken legs and bunny ears; SOAKZILLA, a sponge with a clown nose and egg eyes; KERNEL KHAN, a popcorn tub with a wand, a wizard hat and a snake-like tail; and OLD SIX A.M., my alarm clock." />
+<img src="assets/screens/bosses.jpg" width="100%" alt="Ready to fight: FIVE O'CLOCK, my boss books meetings at 5 on a Friday; SPUD HOPPER, a potato with chicken legs and bunny ears; SOAKZILLA, a sponge with a clown nose and egg eyes; KERNEL KHAN, a popcorn tub with a wand, a wizard hat and a snake-like tail; and OLD SIX A.M., my alarm clock. Below, created by players: THE BIG ROAST, meat; and AUNT-O-MATIC 3000, my old aunt, armed with a cooking ladle, keeps nagging me to meet the relatives." />
 
 **And they all fit in your pocket:**
 

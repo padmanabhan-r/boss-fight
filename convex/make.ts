@@ -6,7 +6,18 @@ import sharp from 'sharp'
 import { v } from 'convex/values'
 import { cutOut, stand } from '../cook/cut.ts'
 import { NOISES, PROPS, recipe } from '../cook/recipe.ts'
-import { aloud, ask, askAvoid, check, readAvoid, VOICES, type Sheet } from '../cook/sheet.ts'
+import {
+  aloud,
+  ask,
+  askAvoid,
+  askFit,
+  check,
+  readAvoid,
+  readFit,
+  UNFIT,
+  VOICES,
+  type Sheet,
+} from '../cook/sheet.ts'
 import { Empty, film, picture, speak, write as writer } from '../cook/hedra.ts'
 import { music, noise } from '../cook/studio.ts'
 import { internal } from './_generated/api'
@@ -59,12 +70,17 @@ export const write = internalAction({
       const s = check(a.words, await writer(ask(a.words)))
       if ('refuse' in s)
         await ctx.runMutation(internal.bosses.stop, { boss: a.boss, status: 'refused', note: s.refuse })
-      else
-        await ctx.runMutation(internal.bosses.begin, {
-          boss: a.boss,
-          sheet: JSON.stringify(s),
-          avoid: readAvoid(await writer(askAvoid(s.short))),
-        })
+      else {
+        const [fit, avoid] = await Promise.all([writer(askFit(s), 4000), writer(askAvoid(s.short), 4000)])
+        if (!readFit(fit))
+          await ctx.runMutation(internal.bosses.stop, { boss: a.boss, status: 'refused', note: UNFIT })
+        else
+          await ctx.runMutation(internal.bosses.begin, {
+            boss: a.boss,
+            sheet: JSON.stringify(s),
+            avoid: readAvoid(avoid),
+          })
+      }
     } catch (e) {
       await report(e, 'sheet', a.boss)
       if (e instanceof Empty)

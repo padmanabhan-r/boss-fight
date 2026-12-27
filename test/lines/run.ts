@@ -1,13 +1,16 @@
-// Runs every line in lines.ts through the writing step once, and through the simple list, and saves what came back.
-//   npx convex run purse:allow '{"names":["sheet"],"cents":24}'   one cent a line, and it cannot go over
+// Runs every line in lines.ts and unfit.ts through the writing step once, and through the simple list, and saves what came back.
+//   npx convex run purse:allow '{"names":["sheet"],"cents":40}'   one cent a line, and it cannot go over
 //   node test/lines/run.ts
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
-import { LINES, LISTED } from './lines.ts'
+import { LINES as NAMED, LISTED } from './lines.ts'
+import { UNFIT } from './unfit.ts'
 
+const LINES = [...NAMED, ...UNFIT]
 interface Answer {
   words: string
   refused?: string
+  second?: true
   short?: string
   look?: string
   broken?: string
@@ -25,7 +28,15 @@ const rows = LINES.map((l, i) => {
   const list = LISTED.test(l.words) ? 'refuse' : 'make'
   const lost =
     'keep' in l && did === 'make' ? l.keep.filter((k) => !k.test(`${a.short} ${a.look}`)).map(String) : []
-  return { words: l.words, should, did, list, lost, answer: a.refused ?? a.broken ?? a.short }
+  return {
+    words: l.words,
+    should,
+    did,
+    list,
+    lost,
+    second: a.second,
+    answer: a.refused ?? a.broken ?? a.short,
+  }
 })
 const count = (which: 'did' | 'list', should: string) =>
   rows.filter((r) => r.should === should && r[which] === should).length

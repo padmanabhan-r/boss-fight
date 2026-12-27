@@ -96,6 +96,7 @@ confirm. A bar fills as the pieces arrive.
 
 ```bash
 npx convex run purse:look '{}'
+npx convex run bosses:hide '{"slug":"<from its link>","hidden":true}'   # take a boss down
 npx convex run purse:allow '{"names":[],"cents":0}'
 ```
 

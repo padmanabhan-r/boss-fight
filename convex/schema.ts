@@ -23,6 +23,7 @@ export default defineSchema({
     back: v.optional(v.array(v.number())),
     readyAt: v.optional(v.number()),
     quiet: v.optional(v.boolean()),
+    hidden: v.optional(v.boolean()), // taken down
     fights: v.number(),
     beaten: v.number(),
   })

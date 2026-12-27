@@ -2,8 +2,10 @@ import { expect, test } from 'vitest'
 import { PARTS } from '../convex/bosses'
 import { famous } from '../cook/famous'
 import { recipe } from '../cook/recipe'
-import { aloud, type Sheet } from '../cook/sheet'
+import { rude } from '../cook/rude'
+import { aloud, askFit, readFit, type Sheet } from '../cook/sheet'
 import { LINES as TYPED } from './lines/lines'
+import { UNFIT } from './lines/unfit'
 test('no two parts of a boss share a name', () => {
   expect(new Set(PARTS).size).toBe(PARTS.length)
   expect(PARTS.length).toBe(30)
@@ -23,4 +25,32 @@ test('famous names are turned down, and invented characters are not', () => {
     expect(famous(l), l).toBe(true)
   for (const l of TYPED) if ('keep' in l) expect(famous(l.words), l.words).toBe(false)
   expect(famous('a barbiecue with teeth')).toBe(false)
+})
+test('rude lines are turned down, in disguise too, and silly ones are not', () => {
+  for (const l of [
+    'a sexy lamp',
+    'a f.u.c.k.i.n.g toaster',
+    'a f u c k toaster',
+    'an angry sh1t',
+    'a n a z i spoon',
+    'a Hitler teapot',
+  ])
+    expect(rude(l), l).toBe(true)
+  for (const l of [...TYPED, ...UNFIT]) if ('keep' in l) expect(rude(l.words), l.words).toBe(false)
+  for (const l of [
+    'a cocktail shaker from Scunthorpe',
+    'a method actor made of cheese',
+    'a skilled grape with 2 hats and 100 legs',
+    'a b c book that bites',
+    'a therapist couch with teeth',
+    'a cockerel with an axe',
+  ])
+    expect(rude(l), l).toBe(false)
+})
+test('the second reading sees the line and the writing, and only a clear yes is a yes', () => {
+  const asked = askFit({ words: 'a teapot', name: 'POURNADO', lines: { rise: 'TEA TIME' } } as Sheet)
+  for (const w of ['a teapot', 'POURNADO', 'TEA TIME']) expect(asked).toContain(w)
+  expect(readFit('{"fit":true}')).toBe(true)
+  for (const no of ['{"fit":false}', '{"fit":"true"}', '{}']) expect(readFit(no), no).toBe(false)
+  expect(() => readFit('sure, looks fine')).toThrow()
 })

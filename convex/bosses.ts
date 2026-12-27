@@ -1,6 +1,8 @@
 import { HOUR, RateLimiter } from '@convex-dev/rate-limiter'
 import { ConvexError, v } from 'convex/values'
 import { famous } from '../cook/famous.ts'
+import { rude } from '../cook/rude'
+import { UNFIT } from '../cook/sheet'
 import { NOISES } from '../cook/recipe.ts'
 import { LINES, type Sheet } from '../cook/sheet.ts'
 import { components, internal } from './_generated/api'
@@ -62,11 +64,16 @@ const partOf = (ctx: QueryCtx, boss: Id<'bosses'>, name: string) =>
     .query('parts')
     .withIndex('by_boss_and_name', (q) => q.eq('boss', boss).eq('name', name))
     .unique()
-const bySlug = (ctx: QueryCtx, slug: string) =>
+const anySlug = (ctx: QueryCtx, slug: string) =>
   ctx.db
     .query('bosses')
     .withIndex('by_slug', (q) => q.eq('slug', slug))
     .unique()
+/** A boss that was taken down is gone for everybody, by its link too. */
+const bySlug = async (ctx: QueryCtx, slug: string) => {
+  const b = await anySlug(ctx, slug)
+  return b?.hidden ? null : b
+}
 const owned = (ctx: QueryCtx, owner: Id<'users'>) =>
   ctx.db
     .query('bosses')
@@ -104,6 +111,7 @@ export const make = mutation({
     const words = a.words.replace(/\s+/g, ' ').trim()
     if (words.length < 3) throw new ConvexError('Tell me a little more about it.')
     if (words.length > 160) throw new ConvexError('Keep it to 160 letters.')
+    if (rude(words)) throw new ConvexError(UNFIT)
     if (famous(words)) throw new ConvexError('Nobody famous, please. Dream up a character of your own.')
     const have = (await owned(ctx, owner)).filter(counts),
       busy = have.find((b) => b.status !== 'ready')
@@ -219,7 +227,9 @@ export const latest = query({
           .withIndex('by_status', (q) => q.eq('status', 'ready'))
           .order('desc')
           .take(24)
-      ).map((b) => shown(ctx, b)),
+      )
+        .filter((b) => !b.hidden)
+        .map((b) => shown(ctx, b)),
     ),
 })
 /** Is the workshop taking new characters? */
@@ -231,7 +241,10 @@ export const mine = query({
     const owner = await player(ctx)
     if (!owner) return null
     const all = await owned(ctx, owner)
-    return { each: EACH, bosses: await Promise.all(all.filter(counts).map((b) => shown(ctx, b))) }
+    // One that was taken down is not shown, and does not hand the turn back.
+    const kept = all.filter((b) => counts(b) && !b.hidden),
+      gone = all.filter((b) => counts(b) && b.hidden).length
+    return { each: EACH - gone, bosses: await Promise.all(kept.map((b) => shown(ctx, b))) }
   },
 })
 /** A fight ended. Counted for the card, and limited so nobody can run the numbers up. */
@@ -253,6 +266,17 @@ export const read = internalQuery({
   handler: async (ctx, { boss }) => {
     const b = await ctx.db.get('bosses', boss)
     return b && { ...b, parts: await partsOf(ctx, boss) }
+  },
+})
+/** Take a boss down, or put it back: `npx convex run bosses:hide '{"slug":"…","hidden":true}'`. */
+export const hide = internalMutation({
+  args: { slug: v.string(), hidden: v.boolean() },
+  returns: v.string(),
+  handler: async (ctx, { slug, hidden }) => {
+    const b = await anySlug(ctx, slug)
+    if (!b) throw new Error('no such boss')
+    await ctx.db.patch('bosses', b._id, { hidden })
+    return `${b.name ?? b.words} is ${hidden ? 'hidden' : 'back'}`
   },
 })
 /** Give a boss up, and say why. */
