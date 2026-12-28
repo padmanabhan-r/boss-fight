@@ -224,9 +224,7 @@ flowchart LR
 ### Hedra: from a sentence to a living thing
 
 Six models, one key, one small file of plain `fetch` calls ([`cook/hedra.ts`](cook/hedra.ts)). FIVE O'CLOCK and
-AUNT-O-MATIC 3000 were made this way, each from one line, and so is every character a player makes. The other four ready
-bosses were made earlier, with other film tools. FIVE O'CLOCK's noises and tune are Hedra's too; the other ready bosses
-got theirs from a sound generator, before Hedra made sounds as well.
+AUNT-O-MATIC 3000 were made this way, each from one line, and so is every character a player makes. FIVE O'CLOCK's noises and tune are Hedra's too.
 
 | What Hedra does | How the game uses it | Why it matters |
 |---|---|---|
@@ -234,7 +232,7 @@ got theirs from a sound generator, before Hedra made sounds as well.
 | **Draws** with `gpt-image-2.5-flare` | The puppet comes first. Code measures it, stands it on its mark, and sends a bad one back to be drawn again ([`cook/cut.ts`](cook/cut.ts)). Its two entrance scenes are drawn with that picture as the reference | It is the same creature in every scene |
 | **Films** with `minimax-h3-max-turbo` | Each fight move starts and ends on the puppet's own picture. The entrance runs from the first scene to the second | Moves loop and cut into each other without a jump, so film can be played like a game |
 | **Speaks** with `minimax-speech-25-turbo-preview` | Nine shouted lines, in the voice picked for that character | It taunts you, roars, and has the last word |
-| **Sounds** with Hedra's sound-effect and music models | Seven noises written for this character, each cut to the length the fight needs, and a one-minute instrumental tune that loops | A popcorn bucket pops when it lands. Every boss has its own battle music |
+| **Sounds** with Hedra's sound-effect and music models | Seven noises written for this character, each cut to the length the fight needs, and a one-minute instrumental tune that loops | FIVE O'CLOCK's noises are written for a desk calendar, and it has its own battle music |
 | **Says when it is done** with a signed webhook | Every job is sent with our own address. Hedra posts there when it finishes, and the ed25519 signature is checked before anything is believed ([`convex/http.ts`](convex/http.ts), [`cook/hedra.ts`](cook/hedra.ts)) | A piece lands the moment it is ready, and no one can fake one |
 | **Thinks ahead** with the writer again | Before anything is drawn, it is asked which famous character this one might drift towards. If there is one, the entrance is filmed a different way, from the finished monster ([`cook/recipe.ts`](cook/recipe.ts)) | Your character stays your own |
 | **Bills each job** | The real cost of every piece is saved beside it. An empty wallet stops the work at once | We know what a boss really costs. FIVE O'CLOCK: $0.80 for its pictures, films and voice, and $0.69 for its tune and seven noises |
