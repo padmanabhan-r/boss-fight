@@ -304,7 +304,8 @@ one by one from Convex's own records, add up to 408 seconds.
 | A whole fight: entrance, comeback, win, level 2 | Local build, 1280 x 720 | Won in about 55 seconds; 3 slow frames out of 3,933; no errors |
 | The practice, start to finish | Local build, 393 x 852 with touch | 22 seconds, no errors |
 | The finishing touches, all on against all off | Local build, Apple M6, frame cap off | About 0.3 ms more a frame at laptop size and 1 ms at phone size, against the 16.7 ms a frame can take at 60 fps; 60 fps with the cap on |
-| The finishing touches on a real phone, 27 December | Live site, Samsung Galaxy S26 Ultra | Around 60 fps, 48 at its lowest |
+| A fight on a real iPhone, 28 December | Live site, iPhone 18 Pro | A steady 60 to 63 fps |
+| A fight on a real Android phone, 27 December | Live site, Samsung Galaxy S26 Ultra | Around 60 fps, 48 at its lowest |
 | A recorded sentence turned into words | Live site | About 3 seconds, every word right |
 
 **Is it fair?** The rules run without any drawing, so whole fights can be played by simulated players
