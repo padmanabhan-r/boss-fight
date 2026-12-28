@@ -29,12 +29,12 @@ Now you can finally fight that boss who books meetings at 5 on a Friday.
     <td align="center" valign="top" width="440">
       <img src="assets/logos/hedra.svg" width="88" height="88" alt="Hedra" /><br />
       <b><a href="#hedra-from-a-sentence-to-a-living-thing">Hedra makes the monster</a></b><br />
-      <sub>One typed line in. A written character, 6 pictures, 5 films and 9 shouted lines out, from one API and one key.</sub>
+      <sub>One typed line in. A written character, 6 pictures, 5 films, 9 shouted lines, 7 noises and a battle tune out, from one API and one key.</sub>
     </td>
     <td align="center" valign="top" width="440">
       <img src="assets/logos/convex.svg" width="88" height="88" alt="Convex" /><br />
       <b><a href="#convex-the-workshop-that-keeps-every-piece-moving">Convex runs the show</a></b><br />
-      <sub>Every picture, film and line is its own job. Convex starts it, retries it, pays for it, stores it, shows it live, and hosts the game.</sub>
+      <sub>Every picture, film, line and noise is its own job. Convex starts it, retries it, pays for it, stores it, shows it live, and hosts the game.</sub>
     </td>
   </tr>
 </table>
@@ -143,7 +143,8 @@ Your match fires on its own. Get past three attacks and your big shot is loaded.
 </table>
 
 4. **You fight it.** What it throws, drops and swings belongs to it. FIVE O'CLOCK throws invitations, drops staplers and
-   sweeps the table with a strip of linked calendar pages. Its temper decides how it fights: heavy, quick, wild or sly.
+   sweeps the table with a strip of linked calendar pages. Its temper decides how it fights: heavy, quick, wild or sly. You
+   can see it faintly in the polished table, and whatever it drops lands, lies there a moment and fades.
 
 <table>
   <tr>
@@ -151,13 +152,14 @@ Your match fires on its own. Get past three attacks and your big shot is loaded.
     <th width="50%">It sweeps the table</th>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/screens/throw.jpg" width="100%" alt="In the fight, the calendar monster flings a fan of paper invitations at a tiny hero in striped pyjamas and a nightcap, holding a lit match." /></td>
-    <td valign="top"><img src="assets/screens/sweep.jpg" width="100%" alt="A long glowing strip of calendar pages swings low across the wooden table towards the hero." /></td>
+    <td valign="top"><img src="assets/screens/throw.jpg" width="100%" alt="In the fight, four glowing paper invitations slide across the polished table from the calendar monster towards a tiny hero in striped pyjamas and a nightcap, holding a lit match." /></td>
+    <td valign="top"><img src="assets/screens/sweep.jpg" width="100%" alt="A long glowing strip of calendar pages swings low across the wooden table as the hero dodges through it in a trail of sparks." /></td>
   </tr>
 </table>
 
 5. **It falls to pieces, and gets back up.** Beat it and it bursts into bits of itself. Then the lamp goes out, the
-   wreck glows red, and the bits pull together for one more round. Win that, and you are dealt a trophy card with its picture, your time and the hits you took.
+   wreck glows red, and the bits pull together for one more round. Win that, and you are dealt a trophy card with its picture,
+   your time and the hits you took.
 
 <table>
   <tr>
@@ -166,7 +168,7 @@ Your match fires on its own. Get past three attacks and your big shot is loaded.
     <th width="33%">And that's that</th>
   </tr>
   <tr>
-    <td valign="top"><img src="assets/screens/shatter.jpg" width="100%" alt="The boss explodes in a burst of golden light, with pieces of its own face, tie and pages flying across the room." /></td>
+    <td valign="top"><img src="assets/screens/shatter.jpg" width="100%" alt="The boss explodes in a burst of golden light, with pieces of its own face and pages flying across the room." /></td>
     <td valign="top"><img src="assets/screens/comeback.jpg" width="100%" alt="In a dark room lit red from the table, torn pieces of the calendar pull back together into an angry face above the small wizard." /></td>
     <td valign="top"><img src="assets/screens/won.jpg" width="100%" alt="The winning screen: Meeting Declined. Forever. Level 2 is faster and angrier. Beside it a trophy card stamped Beaten, with FIVE O'CLOCK's picture, the line it began as, the time, the hits taken and the level." /></td>
   </tr>
@@ -224,7 +226,8 @@ flowchart LR
 ### Hedra: from a sentence to a living thing
 
 Six models, one key, one small file of plain `fetch` calls ([`cook/hedra.ts`](cook/hedra.ts)). FIVE O'CLOCK and
-AUNT-O-MATIC 3000 were made this way, each from one line, and so is every character a player makes. FIVE O'CLOCK's noises and tune are Hedra's too.
+AUNT-O-MATIC 3000 were made this way, each from one line, and so is every character a player makes. FIVE O'CLOCK's
+noises and tune are Hedra's too.
 
 | What Hedra does | How the game uses it | Why it matters |
 |---|---|---|
@@ -286,8 +289,9 @@ and only a clear yes goes on (`cook/sheet.ts`).
 | What | Result |
 |---|---|
 | Four fight films, made side by side | 27 seconds |
-| Pictures of its scenes and props, nine spoken lines, noises and music | 24 seconds |
-| Hedra's bill for its pictures, films and voice | $0.80 |
+| Pictures of its scenes and props, and nine spoken lines | Within 24 seconds |
+| Seven noises and its battle tune, on 27 December | All eight in 9 seconds |
+| Hedra's bill | $0.80 for its pictures, films and voice, and $0.69 for its noises and tune |
 
 **Making AUNT-O-MATIC 3000 from one line, start to finish:** all 30 pieces in 74 seconds. Hedra's 20, timed
 one by one from Convex's own records, add up to 408 seconds.
@@ -300,6 +304,7 @@ one by one from Convex's own records, add up to 408 seconds.
 | A whole fight: entrance, comeback, win, level 2 | Local build, 1280 x 720 | Won in about 55 seconds; 3 slow frames out of 3,933; no errors |
 | The practice, start to finish | Local build, 393 x 852 with touch | 22 seconds, no errors |
 | The finishing touches, all on against all off | Local build, Apple M6, frame cap off | About 0.3 ms more a frame at laptop size and 1 ms at phone size, against the 16.7 ms a frame can take at 60 fps; 60 fps with the cap on |
+| The finishing touches on a real phone, 27 December | Live site, Samsung Galaxy S26 Ultra | Around 60 fps, 48 at its lowest |
 | A recorded sentence turned into words | Live site | About 3 seconds, every word right |
 
 **Is it fair?** The rules run without any drawing, so whole fights can be played by simulated players
@@ -312,7 +317,7 @@ one by one from Convex's own records, add up to 408 seconds.
 
 A beginner wins level 1 about 3 times in 10 at first, 5 or 6 in 10 after one loss, and more than 7 in 10 after two.
 
-54 tests cover the rules, the levels, the practice, the character sheet and the money: one character each, no overspending, and a clear
+59 tests cover the rules, the levels, the practice, the character sheet, Hedra's messages and the money: one character each, no overspending, and a clear
 answer when the budget runs out (`npm test`).
 
 ## The tech, part by part
