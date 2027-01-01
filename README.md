@@ -13,15 +13,15 @@ Now you can finally fight that boss who books meetings at 5 on a Friday.
 
 [![Build Break: week 2 entry](assets/badges/build-break-week-2.svg)](https://buildbreak.sh/)
 
-[![Play it now](https://img.shields.io/badge/Play_it_now-e2442b?style=for-the-badge&logo=googlechrome&logoColor=white)](https://affable-wombat-185.convex.site)
-[![Fight FIVE O'CLOCK, no login](https://img.shields.io/badge/Fight_FIVE_O'CLOCK-no_login-c26a00?style=for-the-badge&logo=threedotjs&logoColor=white)](https://affable-wombat-185.convex.site/?boss=five-oclock)
+[![Play it now](https://img.shields.io/badge/Play_it_now-e2442b?style=for-the-badge&logo=googlechrome&logoColor=white)](https://bossfight.padmanabhan.xyz)
+[![Fight FIVE O'CLOCK, no login](https://img.shields.io/badge/Fight_FIVE_O'CLOCK-no_login-c26a00?style=for-the-badge&logo=threedotjs&logoColor=white)](https://bossfight.padmanabhan.xyz/?boss=five-oclock)
 [![Watch the demo (1:56)](https://img.shields.io/badge/Watch_the_demo-1:56-c8281c?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=XTk_yU9hhpg)
 [![Set up and run](https://img.shields.io/badge/Set_up_and_run-24506e?style=for-the-badge&logo=gitbook&logoColor=white)](SETUP.md)
 [![Build log](https://img.shields.io/badge/Build_log-3a3a52?style=for-the-badge&logo=readdotcv&logoColor=white)](hackathon.md)
 
 [![Build Break](https://img.shields.io/badge/Build_Break-week_2-e2442b?style=flat-square&labelColor=0a0a10)](https://buildbreak.sh/)
 [![Status](https://img.shields.io/badge/status-live-2e7d32?style=flat-square&labelColor=0a0a10)](#real-runs)
-[![Live](https://img.shields.io/badge/live-affable--wombat--185.convex.site-c26a00?style=flat-square&labelColor=0a0a10)](https://affable-wombat-185.convex.site)
+[![Live](https://img.shields.io/badge/live-bossfight.padmanabhan.xyz-c26a00?style=flat-square&labelColor=0a0a10)](https://bossfight.padmanabhan.xyz)
 [![License](https://img.shields.io/badge/license-MIT-3a3a52?style=flat-square&labelColor=0a0a10)](LICENSE)
 
 <table align="center">
@@ -83,7 +83,7 @@ can fight it.
 <img src="assets/screens/wakes.jpg" width="100%" alt="Four moments from FIVE O'CLOCK's entrance: an ordinary desk calendar wearing a tie; two eyes open on its cover; it stands up with arms and a scowl; it roars, fists up, paper flying." />
 
 Built for **Build Break**, week 2. **For the judges:** open
-[FIVE O'CLOCK's fight](https://affable-wombat-185.convex.site/?boss=five-oclock) and press **Fight it**. It needs no
+[FIVE O'CLOCK's fight](https://bossfight.padmanabhan.xyz/?boss=five-oclock) and press **Fight it**. It needs no
 login and works on a phone.
 
 Then meet one that was born on the live site:
@@ -93,7 +93,7 @@ live from Convex, and see [how it was made](https://affable-wombat-185.convex.si
 
 ## Try it in ten seconds
 
-1. Open **https://affable-wombat-185.convex.site/?boss=five-oclock**. On a laptop the fight was ready 8.5 seconds after
+1. Open **https://bossfight.padmanabhan.xyz/?boss=five-oclock**. On a laptop the fight was ready 8.5 seconds after
    opening.
 2. Press **Fight it**. How to play comes first, then a short practice, then the real thing. You can skip straight to the
    fight.
